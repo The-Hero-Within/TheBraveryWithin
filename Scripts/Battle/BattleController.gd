@@ -12,10 +12,10 @@ signal next_wave_revealed(next_wave_number: int, total_waves: int)
 @onready var enemy_slots_root: Node2D = $EnemySlots
 @onready var turn_ring: Node2D = $TurnRing
 @onready var camera: Camera2D = $Camera2D
+@onready var battle_ui: BattleUI = $BattleUI
 
 var battle_logic   # BattleLogic
 var wave_manager   # WaveManager
-var battle_ui      # BattleUI
 
 @export var encounter_data: Resource
 @export var intended_wave_count: int = 1
@@ -42,10 +42,6 @@ func _ready() -> void:
 	wave_manager = preload("res://Scripts/Battle/WaveManager.gd").new()
 	wave_manager.name = "WaveManager"
 	add_child(wave_manager)
-
-	battle_ui = preload("res://Scripts/Battle/BattleUI.gd").new()
-	battle_ui.name = "BattleUI"
-	add_child(battle_ui)
 
 	turn_ring.visible = false
 	wave_manager.actor_will_be_cleared.connect(_on_actor_will_be_cleared)
@@ -74,7 +70,6 @@ func _input(event: InputEvent) -> void:
 
 
 func start_battle(wave_count_override: int = -1, encounter_override: Resource = null) -> void:
-	battle_ui.create_ui()
 	camera.zoom = battle_camera_zoom
 
 	if encounter_override != null:
@@ -103,7 +98,7 @@ func setup_current_wave(begin_immediately: bool = true) -> void:
 	else:
 		battle_active = false
 		turn_ring.visible = false
-		battle_ui.hide()
+		battle_ui.hide_ui()
 
 
 func reveal_next_wave() -> void:
@@ -150,7 +145,7 @@ func _end_battle_state() -> void:
 	wave_manager.waiting_for_wave_start = false
 	wave_manager.wave_is_revealed_waiting_to_start = false
 	turn_ring.visible = false
-	battle_ui.hide()
+	battle_ui.hide_ui()
 
 
 func _on_actor_will_be_cleared(actor: BattleActor) -> void:
@@ -229,7 +224,7 @@ func begin_turn() -> void:
 		pending_attacker = actor
 		battle_ui.show_main_menu()
 	else:
-		battle_ui.hide()
+		battle_ui.hide_ui()
 		call_deferred("run_enemy_turn", actor)
 
 
@@ -264,7 +259,7 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData) 
 	if attacker == null or target == null or move == null:
 		return
 
-	battle_ui.hide()
+	battle_ui.hide_ui()
 	menu_mode = "busy"
 	await _play_move_animation(attacker, move)
 

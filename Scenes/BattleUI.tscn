@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://bb52f8q0iqmya"]
+
+[ext_resource type="Script" uid="uid://o22agsfnvnro" path="res://Scripts/Battle/BattleUI.gd" id="1_gl3jw"]
+
+[node name="BattleUI" type="CanvasLayer" unique_id=613002740]
+layer = 100
+script = ExtResource("1_gl3jw")
+
+[node name="ActionPanel" type="PanelContainer" parent="." unique_id=256939146]
+custom_minimum_size = Vector2(70, 58)
+offset_left = 16.0
+offset_top = 249.0
+offset_right = 86.0
+offset_bottom = 350.0
+
+[node name="ActionBox" type="VBoxContainer" parent="ActionPanel" unique_id=1099426320]
+layout_mode = 2
+
+[node name="AttackButton" type="Button" parent="ActionPanel/ActionBox" unique_id=921034350]
+layout_mode = 2
+text = "Attack"
+
+[node name="ItemButton" type="Button" parent="ActionPanel/ActionBox" unique_id=761426388]
+layout_mode = 2
+text = "Item"
+
+[node name="FleeButton" type="Button" parent="ActionPanel/ActionBox" unique_id=567056036]
+layout_mode = 2
+text = "Flee"
+
+[node name="InfoPanel" type="PanelContainer" parent="." unique_id=544284946]
+custom_minimum_size = Vector2(530, 58)
+offset_left = 94.0
+offset_top = 249.0
+offset_right = 624.0
+offset_bottom = 348.0
+
+[node name="InfoBox" type="VBoxContainer" parent="InfoPanel" unique_id=175458924]
+layout_mode = 2
+
+[node name="InfoLabel" type="Label" parent="InfoPanel/InfoBox" unique_id=302283866]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+text = "Choose an action."
+autowrap_mode = 3
+
+[node name="TurnOrderStrip" type="HBoxContainer" parent="." unique_id=1267267980]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 8.0
+offset_bottom = 8.0

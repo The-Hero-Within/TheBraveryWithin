@@ -1,4 +1,4 @@
-extends Node
+extends CanvasLayer
 class_name BattleUI
 
 signal attack_pressed
@@ -28,15 +28,13 @@ signal move_chosen(move: BattleMoveData)
 @export_group("Timing")
 @export var enemy_turn_pause_seconds: float = 0.5
 
-var _ui_layer: CanvasLayer
-var _menu_panel: PanelContainer
-var _menu_box: VBoxContainer
-var _attack_button: Button
-var _item_button: Button
-var _flee_button: Button
-var _info_panel: PanelContainer
-var _info_label: Label
-var _turn_order_strip: HBoxContainer
+@onready var _menu_panel: PanelContainer = $ActionPanel
+@onready var _attack_button: Button = $ActionPanel/ActionBox/AttackButton
+@onready var _item_button: Button = $ActionPanel/ActionBox/ItemButton
+@onready var _flee_button: Button = $ActionPanel/ActionBox/FleeButton
+@onready var _info_panel: PanelContainer = $InfoPanel
+@onready var _info_label: Label = $InfoPanel/InfoBox/InfoLabel
+@onready var _turn_order_strip: HBoxContainer = $TurnOrderStrip
 
 var _actor_health_bars: Dictionary = {}
 var _current_moves: Array[BattleMoveData] = []
@@ -44,81 +42,18 @@ var _display_mode: String = "main"
 var _selected_move_button: Button = null
 
 
-func create_ui() -> void:
-	if _ui_layer != null:
-		return
-
-	_ui_layer = CanvasLayer.new()
-	_ui_layer.layer = 100
-	add_child(_ui_layer)
-
-	_build_action_panel()
-	_build_info_panel()
-	_build_turn_order_strip()
-
+func _ready() -> void:
 	_menu_panel.visible = false
 	_info_panel.visible = false
-	call_deferred("_sync_panel_heights")
-
-
-func _build_action_panel() -> void:
-	_menu_panel = PanelContainer.new()
-	_menu_panel.position = Vector2(16, 276)
-	_menu_panel.custom_minimum_size = Vector2(70, 58)
-	_ui_layer.add_child(_menu_panel)
-
-	_menu_box = VBoxContainer.new()
-	_menu_panel.add_child(_menu_box)
-
-	_attack_button = _make_button("Attack", 0)
-	_item_button = _make_button("Item", 1)
-	_flee_button = _make_button("Flee", 2)
-	_menu_box.add_child(_attack_button)
-	_menu_box.add_child(_item_button)
-	_menu_box.add_child(_flee_button)
-
-
-func _build_info_panel() -> void:
-	_info_panel = PanelContainer.new()
-	_info_panel.position = Vector2(94, 276)
-	_info_panel.custom_minimum_size = Vector2(410, 58)
-	_ui_layer.add_child(_info_panel)
-
-	var box := VBoxContainer.new()
-	_info_panel.add_child(box)
-
-	_info_label = Label.new()
-	_info_label.text = "Choose an action."
-	_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info_label.add_theme_font_size_override("font_size", 10)
-	box.add_child(_info_label)
-
-
-func _build_turn_order_strip() -> void:
-	_turn_order_strip = HBoxContainer.new()
-	_turn_order_strip.position = Vector2(8, 8)
-	_ui_layer.add_child(_turn_order_strip)
-
-
-func _make_button(label: String, index: int) -> Button:
-	var btn := Button.new()
-	btn.text = label
-	btn.custom_minimum_size = Vector2(62, 16)
-	btn.add_theme_font_size_override("font_size", 11)
-	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	btn.pressed.connect(_on_button_pressed.bind(index))
-	btn.mouse_entered.connect(_on_button_hovered.bind(index))
-	btn.mouse_exited.connect(_on_button_unhovered.bind(index))
-	return btn
-
-
-func _sync_panel_heights() -> void:
-	if _menu_panel == null or _info_panel == null:
-		return
-	_info_panel.position.y = _menu_panel.position.y
-	_info_panel.custom_minimum_size.y = _menu_panel.size.y
-	_info_panel.size.y = _menu_panel.size.y
+	_attack_button.pressed.connect(_on_button_pressed.bind(0))
+	_item_button.pressed.connect(_on_button_pressed.bind(1))
+	_flee_button.pressed.connect(_on_button_pressed.bind(2))
+	_attack_button.mouse_entered.connect(_on_button_hovered.bind(0))
+	_item_button.mouse_entered.connect(_on_button_hovered.bind(1))
+	_flee_button.mouse_entered.connect(_on_button_hovered.bind(2))
+	_attack_button.mouse_exited.connect(_on_button_unhovered.bind(0))
+	_item_button.mouse_exited.connect(_on_button_unhovered.bind(1))
+	_flee_button.mouse_exited.connect(_on_button_unhovered.bind(2))
 
 
 func show_main_menu() -> void:
@@ -158,15 +93,15 @@ func enter_targeting_mode(_move: BattleMoveData) -> void:
 		_selected_move_button.modulate = Color(1.2, 1.2, 0.55, 1.0)
 
 
-func hide() -> void:
-	if _menu_panel != null: _menu_panel.visible = false
-	if _info_panel != null: _info_panel.visible = false
+func hide_ui() -> void:
+	_menu_panel.visible = false
+	_info_panel.visible = false
 
 
 func show_message(text: String) -> void:
-	if _menu_panel != null: _menu_panel.visible = false
-	if _info_panel != null: _info_panel.visible = true
-	if _info_label != null: _info_label.text = text
+	_menu_panel.visible = false
+	_info_panel.visible = true
+	_info_label.text = text
 
 
 func _on_button_pressed(index: int) -> void:
@@ -212,8 +147,7 @@ func _get_buttons() -> Array[Button]:
 
 func _reset_highlights() -> void:
 	for btn in _get_buttons():
-		if btn != null:
-			btn.modulate = Color(1, 1, 1, 1)
+		btn.modulate = Color(1, 1, 1, 1)
 
 
 func create_health_bars(actors: Array[BattleActor]) -> void:
@@ -327,8 +261,6 @@ func show_damage(target: BattleActor, result: Dictionary) -> void:
 
 
 func refresh_turn_order(upcoming: Array[BattleActor]) -> void:
-	if _turn_order_strip == null:
-		return
 	for child in _turn_order_strip.get_children():
 		child.queue_free()
 	for i in range(upcoming.size()):

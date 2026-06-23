@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://b760cajba2yux" path="res://Assets/Characters/Sheriff/SheriffWalk.png" id="5_j5wjh"]
 [ext_resource type="Script" uid="uid://i0jnvypxph8a" path="res://Scripts/Cutscenes/IntroSnakeCutscene.gd" id="8_j5wjh"]
 [ext_resource type="PackedScene" uid="uid://6783reoyf7h8" path="res://Characters/BattleActors/SnakeBattleActor.tscn" id="9_hve3p"]
+[ext_resource type="PackedScene" uid="uid://bb52f8q0iqmya" path="res://Scenes/BattleUI.tscn" id="12_iotsf"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_e2o6t"]
 texture = ExtResource("1_80nbo")
@@ -383,3 +384,5 @@ position = Vector2(577, 200)
 
 [node name="EnemySlot5" type="Marker2D" parent="EnemySlots" unique_id=979484889]
 position = Vector2(555, 262)
+
+[node name="BattleUI" parent="." unique_id=613002740 instance=ExtResource("12_iotsf")]
