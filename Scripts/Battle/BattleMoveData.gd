@@ -1,0 +1,17 @@
+extends Resource
+class_name BattleMoveData
+
+@export var display_name: String = "Move"
+@export var animation_name: String = ""
+
+@export var damage_multiplier: float = 1.0
+@export var random_damage_min: int = 0
+@export var random_damage_max: int = 0
+
+@export_range(0.0, 1.0, 0.01) var accuracy: float = 1.0
+@export_range(0.0, 1.0, 0.01) var crit_chance_bonus: float = 0.0
+@export var crit_multiplier: float = 2.0
+@export_range(0.0, 1.0, 0.01) var weak_hit_chance: float = 0.0
+@export var weak_hit_multiplier: float = 0.5
+
+@export var target_enemies: bool = true

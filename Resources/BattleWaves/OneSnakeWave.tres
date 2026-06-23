@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BattleWaveData" format=3 uid="uid://b0stdqb8chewo"]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleWaveData.gd" id="1_4fhtl"]
+[ext_resource type="PackedScene" uid="uid://6783reoyf7h8" path="res://Characters/BattleActors/SnakeBattleActor.tscn" id="1_ca3n4"]
+
+[resource]
+script = ExtResource("1_4fhtl")
+enemy_slot_1 = ExtResource("1_ca3n4")
+metadata/_custom_type_script = "uid://dms1srnrouhqs"

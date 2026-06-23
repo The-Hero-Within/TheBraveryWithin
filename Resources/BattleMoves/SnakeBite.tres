@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BattleMoveData" format=3 uid="uid://xvbln8brp3ps"]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_sxs8f"]
+
+[resource]
+script = ExtResource("1_sxs8f")
+id = "snakebite"
+display_name = "Bite"
+random_damage_max = 2
+accuracy = 0.9
+weak_hit_chance = 0.08
+metadata/_custom_type_script = "uid://d4neqfse07b35"

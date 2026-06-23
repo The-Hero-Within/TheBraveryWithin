@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://be7flr78winso"]
+
+[ext_resource type="Script" uid="uid://bmbwhclrfp8vt" path="res://Scripts/FreeRoam/FreeRoamController.gd" id="1_ubj34"]
+[ext_resource type="Texture2D" uid="uid://bb2hm51n50ulq" path="res://Assets/Characters/Sheriff/SheriffIdle.png" id="2_3haho"]
+[ext_resource type="Texture2D" uid="uid://b760cajba2yux" path="res://Assets/Characters/Sheriff/SheriffWalk.png" id="3_36mj2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2o35h"]
+size = Vector2(8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_htoma"]
+atlas = ExtResource("2_3haho")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7tr03"]
+atlas = ExtResource("2_3haho")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fjnsv"]
+atlas = ExtResource("2_3haho")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6su7y"]
+atlas = ExtResource("2_3haho")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5b6sa"]
+atlas = ExtResource("2_3haho")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xjblf"]
+atlas = ExtResource("2_3haho")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yn7rr"]
+atlas = ExtResource("3_36mj2")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qlh1w"]
+atlas = ExtResource("3_36mj2")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l2era"]
+atlas = ExtResource("3_36mj2")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vifp3"]
+atlas = ExtResource("3_36mj2")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_rwilu"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_htoma")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7tr03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fjnsv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6su7y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5b6sa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xjblf")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yn7rr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qlh1w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l2era")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vifp3")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[node name="FreeRoam" type="Node2D" unique_id=179578441]
+script = ExtResource("1_ubj34")
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=533421025]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=752353968]
+shape = SubResource("RectangleShape2D_2o35h")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Player" unique_id=1808490984]
+sprite_frames = SubResource("SpriteFrames_rwilu")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=291974021]
+position_smoothing_enabled = true

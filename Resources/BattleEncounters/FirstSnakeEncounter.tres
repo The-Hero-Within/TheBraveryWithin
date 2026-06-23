@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BattleEncounterData" format=3 uid="uid://bbkb6rgxra2dk"]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleEncounterData.gd" id="1_yjrjw"]
+[ext_resource type="Resource" uid="uid://b0stdqb8chewo" path="res://Resources/BattleWaves/OneSnakeWave.tres" id="2_fgwk8"]
+
+[resource]
+script = ExtResource("1_yjrjw")
+wave_1 = ExtResource("2_fgwk8")
+wave_2 = ExtResource("2_fgwk8")
+metadata/_custom_type_script = "uid://n50knfg2rjm3"

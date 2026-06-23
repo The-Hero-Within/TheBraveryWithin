@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__godot-ai__editor_state",
+      "mcp__godot-ai__scene_manage",
+      "mcp__godot-ai__script_attach",
+      "mcp__godot-ai__node_create",
+      "mcp__godot-ai__node_set_property",
+      "mcp__godot-ai__scene_save"
+    ]
+  }
+}

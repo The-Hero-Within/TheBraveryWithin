@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BattleUnitData" format=3 uid="uid://8jjotjr3544h"]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_biefp"]
+[ext_resource type="Script" uid="uid://ci3p28lx80p7r" path="res://Scripts/Battle/BattleUnitData.gd" id="2_akq3l"]
+[ext_resource type="Resource" uid="uid://b03ypq2myu4x7" path="res://Resources/BattleMoves/Shoot.tres" id="2_hgk27"]
+
+[resource]
+script = ExtResource("2_akq3l")
+id = "sheriff"
+display_name = "Sheriff"
+base_damage = 12
+defense = 2
+moves = Array[ExtResource("1_biefp")]([ExtResource("2_hgk27")])
+metadata/_custom_type_script = "uid://ci3p28lx80p7r"
