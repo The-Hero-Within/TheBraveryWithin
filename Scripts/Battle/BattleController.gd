@@ -3,13 +3,10 @@ class_name BattleController
 
 signal battle_won
 signal battle_lost
-signal battle_fled
 signal wave_won(wave_number: int, total_waves: int)
 signal waiting_for_next_wave(next_wave_number: int, total_waves: int)
 signal next_wave_revealed(next_wave_number: int, total_waves: int)
 
-@onready var player_slots_root: Node2D = $PlayerSlots
-@onready var enemy_slots_root: Node2D = $EnemySlots
 @onready var turn_ring: Node2D = $TurnRing
 @onready var camera: Camera2D = $Camera2D
 @onready var battle_ui: BattleUI = $BattleUI
@@ -19,9 +16,9 @@ var wave_manager   # WaveManager
 
 @export var encounter_data: Resource
 @export var intended_wave_count: int = 1
-@export var flee_success_chance: float = 1.0
 @export var target_click_radius: float = 32.0
 @export var battle_camera_zoom: Vector2 = Vector2(1.5, 1.5)
+@export_file("*.tscn") var next_scene_path: String = "res://Scenes/FreeRoam.tscn"
 
 var battle_active: bool = false
 var player_actors: Array[BattleActor] = []
@@ -81,14 +78,13 @@ func start_battle(wave_count_override: int = -1, encounter_override: Resource = 
 
 func setup_current_wave(begin_immediately: bool = true) -> void:
 	if wave_manager.active_encounter_waves.size() > 0:
-		wave_manager.spawn_current_wave(enemy_slots_root)
+		wave_manager.spawn_current_wave(self)
 
 	collect_battle_actors()
 
 	for actor in player_actors + enemy_actors:
 		_play_idle_animation(actor)
 
-	move_units_to_battle_slots()
 	battle_ui.create_health_bars(player_actors + enemy_actors)
 	build_turn_order()
 
@@ -135,6 +131,7 @@ func handle_wave_won() -> void:
 	wave_won.emit(wave_manager.current_wave_number, wave_manager.intended_wave_count)
 	if wave_manager.current_wave_number >= wave_manager.intended_wave_count:
 		battle_won.emit()
+		get_tree().change_scene_to_file(next_scene_path)
 		return
 	wave_manager.waiting_for_wave_start = true
 	waiting_for_next_wave.emit(wave_manager.current_wave_number + 1, wave_manager.intended_wave_count)
@@ -170,19 +167,6 @@ func collect_battle_actors() -> void:
 			if actor.unit_data != null and actor.current_hp <= 0:
 				actor.current_hp = actor.unit_data.max_hp
 			enemy_actors.append(actor)
-
-
-func move_units_to_battle_slots() -> void:
-	var player_slots: Array[Node] = player_slots_root.get_children()
-	var enemy_slots: Array[Node] = enemy_slots_root.get_children()
-
-	for i in range(player_actors.size()):
-		if i < player_slots.size() and player_slots[i] is Node2D:
-			player_actors[i].global_position = (player_slots[i] as Node2D).global_position
-
-	for i in range(enemy_actors.size()):
-		if i < enemy_slots.size() and enemy_slots[i] is Node2D:
-			enemy_actors[i].global_position = (enemy_slots[i] as Node2D).global_position
 
 
 func build_turn_order() -> void:
@@ -304,17 +288,11 @@ func _on_attack_pressed() -> void:
 
 
 func _on_item_pressed() -> void:
-	battle_ui.show_message("Items are not set up yet.")
+	battle_ui.show_info("Items are not available yet.")
 
 
 func _on_flee_pressed() -> void:
-	if randf() <= flee_success_chance:
-		_end_battle_state()
-		battle_fled.emit()
-	else:
-		battle_ui.show_message("Couldn't get away!")
-		menu_mode = "main"
-		battle_ui.show_main_menu()
+	handle_wave_won()
 
 
 func _on_move_chosen(move: BattleMoveData) -> void:
@@ -352,12 +330,8 @@ func _get_first_living_player() -> BattleActor:
 
 
 func _play_move_animation(attacker: BattleActor, move: BattleMoveData) -> void:
-	if attacker == null or move == null or move.animation_name == "":
-		await get_tree().create_timer(0.35).timeout
-		return
-
-	var sprite: AnimatedSprite2D = attacker.get_sprite()
-	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(move.animation_name):
+	var sprite: AnimatedSprite2D = attacker.get_sprite() if attacker != null else null
+	if sprite == null or move == null or move.animation_name == "" or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(move.animation_name):
 		await get_tree().create_timer(0.35).timeout
 		return
 

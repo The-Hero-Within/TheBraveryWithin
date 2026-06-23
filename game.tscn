@@ -355,34 +355,4 @@ position = Vector2(56, -12)
 
 [node name="RingSprite" type="Sprite2D" parent="TurnRing" unique_id=1106130403]
 
-[node name="PlayerSlots" type="Node2D" parent="." unique_id=480254488]
-position = Vector2(40, -12)
-
-[node name="PlayerSlot1" type="Marker2D" parent="PlayerSlots" unique_id=186834923]
-position = Vector2(394, 208)
-
-[node name="PlayerSlot2" type="Marker2D" parent="PlayerSlots" unique_id=44853261]
-position = Vector2(353, 153)
-
-[node name="PlayerSlot3" type="Marker2D" parent="PlayerSlots" unique_id=1812387792]
-position = Vector2(373, 242)
-
-[node name="EnemySlots" type="Node2D" parent="." unique_id=116540810]
-position = Vector2(3, -15)
-
-[node name="EnemySlot1" type="Marker2D" parent="EnemySlots" unique_id=1545852827]
-position = Vector2(518, 214)
-
-[node name="EnemySlot2" type="Marker2D" parent="EnemySlots" unique_id=1101411678]
-position = Vector2(516, 174)
-
-[node name="EnemySlot3" type="Marker2D" parent="EnemySlots" unique_id=1077627028]
-position = Vector2(573, 137)
-
-[node name="EnemySlot4" type="Marker2D" parent="EnemySlots" unique_id=1287204488]
-position = Vector2(577, 200)
-
-[node name="EnemySlot5" type="Marker2D" parent="EnemySlots" unique_id=979484889]
-position = Vector2(555, 262)
-
 [node name="BattleUI" parent="." unique_id=613002740 instance=ExtResource("12_iotsf")]

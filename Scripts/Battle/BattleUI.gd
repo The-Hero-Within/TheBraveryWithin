@@ -104,6 +104,10 @@ func show_message(text: String) -> void:
 	_info_label.text = text
 
 
+func show_info(text: String) -> void:
+	_info_label.text = text
+
+
 func _on_button_pressed(index: int) -> void:
 	if _display_mode == "main":
 		match index:

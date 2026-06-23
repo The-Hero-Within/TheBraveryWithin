@@ -4,5 +4,6 @@
 
 [resource]
 script = ExtResource("1_55jsj")
+display_name = "Shoot"
 animation_name = "SheriffShoot"
 metadata/_custom_type_script = "uid://d4neqfse07b35"
