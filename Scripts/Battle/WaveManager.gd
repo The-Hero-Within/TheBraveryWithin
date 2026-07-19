@@ -7,6 +7,10 @@ signal actor_will_be_cleared(actor: BattleActor)
 
 @export var remove_scene_enemies_on_spawn: bool = true
 
+# Spread multiple enemies of one wave apart so they do not overlap.
+# Each enemy after the first shifts right by x and staggers on y.
+@export var enemy_spawn_spacing: Vector2 = Vector2(52, 12)
+
 var current_wave_number: int = 0
 var intended_wave_count: int = 1
 var waiting_for_wave_start: bool = false
@@ -46,8 +50,9 @@ func spawn_current_wave(parent: Node) -> void:
 		push_warning("Wave data missing get_enemy_scenes()")
 		return
 
+	var enemy_scenes: Array[PackedScene] = wave.get_enemy_scenes()
 	var i: int = 0
-	for packed in wave.get_enemy_scenes():
+	for packed in enemy_scenes:
 		i += 1
 		var scene := packed as PackedScene
 		if scene == null:
@@ -56,10 +61,22 @@ func spawn_current_wave(parent: Node) -> void:
 		instance.name = "Wave" + str(current_wave_number) + "Enemy" + str(i)
 		parent.add_child(instance)
 		instance.add_to_group("battle_enemies")
+
+		if instance is Node2D and i > 1:
+			var offset := Vector2(
+				enemy_spawn_spacing.x * float(i - 1),
+				enemy_spawn_spacing.y * float((i - 1) % 2)
+			)
+			(instance as Node2D).position += offset
+
 		if instance is BattleActor:
 			var actor := instance as BattleActor
 			if actor.unit_data != null:
 				actor.current_hp = actor.unit_data.max_hp
+				# Duplicate enemies get lettered labels (Snake A, Snake B, ...)
+				# so the timeline and targeting stay readable.
+				if enemy_scenes.size() > 1:
+					actor.display_label = actor.unit_data.display_name + " " + char(64 + i)
 
 
 func clear_all_enemies() -> void:

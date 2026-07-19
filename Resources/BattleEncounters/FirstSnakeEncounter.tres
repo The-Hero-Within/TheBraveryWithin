@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" path="res://Scripts/Battle/BattleEncounterData.gd" id="1_yjrjw"]
 [ext_resource type="Resource" uid="uid://b0stdqb8chewo" path="res://Resources/BattleWaves/OneSnakeWave.tres" id="2_fgwk8"]
+[ext_resource type="Resource" path="res://Resources/BattleWaves/TwoSnakeWave.tres" id="3_tsnk1"]
 
 [resource]
 script = ExtResource("1_yjrjw")
 wave_1 = ExtResource("2_fgwk8")
-wave_2 = ExtResource("2_fgwk8")
+wave_2 = ExtResource("3_tsnk1")
 metadata/_custom_type_script = "uid://n50knfg2rjm3"

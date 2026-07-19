@@ -13,6 +13,9 @@ class_name IntroSnakeCutscene
 @onready var sheriff: Node2D = $"../Sheriff"
 @onready var sheriff_sprite: AnimatedSprite2D = $"../Sheriff/SheriffSprite"
 
+@onready var deputy: Node2D = get_node_or_null("../Deputy")
+@onready var deputy_sprite: AnimatedSprite2D = get_node_or_null("../Deputy/DeputySprite")
+
 @onready var snake: Node2D = $"../Snake"
 @onready var snake_sprite: AnimatedSprite2D = $"../Snake/SnakeSprite"
 
@@ -28,6 +31,7 @@ class_name IntroSnakeCutscene
 
 @export var sheriff_speed: float = 55.0
 @export var stop_distance_from_snake: float = 80.0
+@export var deputy_follow_distance: float = 34.0
 
 @export var intro_camera_zoom: Vector2 = Vector2(1.8, 1.8)
 @export var dialogue_camera_zoom: Vector2 = Vector2(2.5, 2.5)
@@ -55,7 +59,8 @@ var dialogue_lines: Array[String] = [
 	"Sheriff: If this keeps up...",
 	"Sheriff: I'll get a new pair o' snakeskin boots in no time.",
 	"Snake: Hssss...",
-	"Sheriff: Damn I hate snakes."
+	"Sheriff: Damn I hate snakes.",
+	"Deputy: Easy now, Sheriff. We got this one together."
 ]
 
 
@@ -71,6 +76,7 @@ func _ready() -> void:
 	camera.global_position = sheriff.global_position + intro_camera_offset
 
 	play_animation_if_available(sheriff_sprite, "SheriffIdle")
+	play_animation_if_available(deputy_sprite, "SheriffIdle")
 	play_animation_if_available(snake_sprite, "SnakeIdle")
 	connect_battle_signals()
 
@@ -114,6 +120,7 @@ func start_walking() -> void:
 
 	walking_to_snake = true
 	play_animation_if_available(sheriff_sprite, "SheriffWalk")
+	play_animation_if_available(deputy_sprite, "SheriffWalk")
 
 
 func move_sheriff(delta: float) -> void:
@@ -124,6 +131,9 @@ func move_sheriff(delta: float) -> void:
 	if sheriff.global_position.x >= target_x:
 		sheriff.global_position.x = target_x
 		stop_sheriff()
+
+	if deputy != null:
+		deputy.global_position.x = sheriff.global_position.x - deputy_follow_distance
 
 
 func follow_sheriff() -> void:
@@ -136,6 +146,7 @@ func stop_sheriff() -> void:
 
 	walking_to_snake = false
 	play_animation_if_available(sheriff_sprite, "SheriffIdle")
+	play_animation_if_available(deputy_sprite, "SheriffIdle")
 
 	kill_active_tween()
 
@@ -225,10 +236,13 @@ func skip_intro_to_dialogue() -> void:
 
 	walking_to_snake = false
 	sheriff.global_position.x = get_sheriff_dialogue_x_position()
+	if deputy != null:
+		deputy.global_position.x = sheriff.global_position.x - deputy_follow_distance
 	camera.global_position = get_dialogue_camera_position()
 	camera.zoom = dialogue_camera_zoom
 
 	play_animation_if_available(sheriff_sprite, "SheriffIdle")
+	play_animation_if_available(deputy_sprite, "SheriffIdle")
 	play_animation_if_available(snake_sprite, "SnakeIdle")
 
 	start_dialogue()

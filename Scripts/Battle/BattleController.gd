@@ -23,8 +23,8 @@ var wave_manager   # WaveManager
 var battle_active: bool = false
 var player_actors: Array[BattleActor] = []
 var enemy_actors: Array[BattleActor] = []
-var turn_order: Array[BattleActor] = []
-var current_turn_index: int = 0
+var turn_times: Dictionary = {}   # BattleActor -> float (tick when it acts next)
+var current_actor: BattleActor = null
 var menu_mode: String = "main"
 var pending_attacker: BattleActor = null
 var selected_move: BattleMoveData = null
@@ -83,10 +83,10 @@ func setup_current_wave(begin_immediately: bool = true) -> void:
 	collect_battle_actors()
 
 	for actor in player_actors + enemy_actors:
-		_play_idle_animation(actor)
+		actor.play_idle()
+		actor.refresh_health_bar()
 
-	battle_ui.create_health_bars(player_actors + enemy_actors)
-	build_turn_order()
+	build_timeline()
 
 	if begin_immediately:
 		battle_active = true
@@ -147,8 +147,7 @@ func _end_battle_state() -> void:
 
 func _on_actor_will_be_cleared(actor: BattleActor) -> void:
 	enemy_actors.erase(actor)
-	turn_order.erase(actor)
-	battle_ui.remove_health_bar(actor)
+	turn_times.erase(actor)
 
 
 func collect_battle_actors() -> void:
@@ -169,53 +168,47 @@ func collect_battle_actors() -> void:
 			enemy_actors.append(actor)
 
 
-func build_turn_order() -> void:
-	turn_order.clear()
-	current_turn_index = 0
+func build_timeline() -> void:
+	turn_times.clear()
+	current_actor = null
 	for actor in player_actors + enemy_actors:
 		if actor != null and not actor.is_defeated():
-			turn_order.append(actor)
-	turn_order.sort_custom(battle_logic.sort_by_speed_descending)
-
-
-func get_current_actor() -> BattleActor:
-	if turn_order.is_empty():
-		return null
-	current_turn_index = clamp(current_turn_index, 0, turn_order.size() - 1)
-	return turn_order[current_turn_index]
+			turn_times[actor] = battle_logic.turn_delay(actor)
 
 
 func begin_turn() -> void:
-	var actor: BattleActor = get_current_actor()
+	current_actor = battle_logic.pick_next_actor(turn_times)
+	var actor: BattleActor = current_actor
 	if actor == null:
 		return
 	if actor.is_defeated():
-		next_turn()
+		turn_times.erase(actor)
+		begin_turn()
 		return
 
 	turn_ring.global_position = actor.global_position
 	turn_ring.visible = true
 
-	var upcoming: Array[BattleActor] = []
-	for i in range(battle_ui.turn_order_visible_slots):
-		var idx: int = (current_turn_index + i) % turn_order.size()
-		if not turn_order[idx].is_defeated():
-			upcoming.append(turn_order[idx])
-	battle_ui.refresh_turn_order(upcoming)
+	battle_ui.refresh_turn_order(battle_logic.forecast_turns(turn_times, battle_ui.turn_order_visible_slots), player_actors)
 
 	if player_actors.has(actor):
 		menu_mode = "main"
 		pending_attacker = actor
 		battle_ui.show_main_menu()
+		battle_ui.show_info("It's " + actor.get_display_name() + "'s turn. Choose an action.")
 	else:
 		battle_ui.hide_ui()
 		call_deferred("run_enemy_turn", actor)
 
 
+# Called after the current actor has finished acting: pushes its next turn
+# further down the timeline by its speed-based delay, then hands control to
+# whichever unit is now soonest.
 func next_turn() -> void:
-	if turn_order.is_empty():
+	if turn_times.is_empty():
 		return
-	current_turn_index = (current_turn_index + 1) % turn_order.size()
+	if current_actor != null and turn_times.has(current_actor):
+		turn_times[current_actor] = turn_times[current_actor] + battle_logic.turn_delay(current_actor)
 	begin_turn()
 
 
@@ -227,14 +220,14 @@ func run_enemy_turn(actor: BattleActor) -> void:
 		next_turn()
 		return
 
-	var target: BattleActor = _get_first_living_player()
+	var target: BattleActor = _get_random_living_player()
 	if target == null:
 		_end_battle_state()
 		battle_lost.emit()
 		return
 
 	var move: BattleMoveData = actor.unit_data.moves[0]
-	battle_ui.show_message(actor.unit_data.display_name + " used " + move.display_name + "!")
+	battle_ui.show_message(actor.get_display_name() + " used " + move.display_name + "!")
 	await get_tree().create_timer(battle_ui.enemy_turn_pause_seconds).timeout
 	await use_move(actor, target, move)
 
@@ -245,7 +238,7 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData) 
 
 	battle_ui.hide_ui()
 	menu_mode = "busy"
-	await _play_move_animation(attacker, move)
+	await attacker.play_move_animation(move)
 
 	if randf() > move.accuracy:
 		battle_ui.show_damage(target, { "missed": true })
@@ -256,15 +249,14 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData) 
 
 	var result: Dictionary = battle_logic.calculate_damage(attacker, target, move)
 	target.current_hp = max(target.current_hp - result["damage"], 0)
-	battle_ui.update_health_bar(target)
+	target.refresh_health_bar()
 	battle_ui.show_damage(target, result)
 
 	if target.is_defeated():
 		await get_tree().create_timer(0.45).timeout
 		player_actors.erase(target)
 		enemy_actors.erase(target)
-		turn_order.erase(target)
-		battle_ui.remove_health_bar(target)
+		turn_times.erase(target)
 		target.visible = false
 
 		if enemy_actors.is_empty():
@@ -280,7 +272,7 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData) 
 
 
 func _on_attack_pressed() -> void:
-	pending_attacker = get_current_actor()
+	pending_attacker = current_actor
 	if pending_attacker == null:
 		return
 	menu_mode = "moves"
@@ -297,7 +289,7 @@ func _on_flee_pressed() -> void:
 
 func _on_move_chosen(move: BattleMoveData) -> void:
 	selected_move = move
-	pending_attacker = get_current_actor()
+	pending_attacker = current_actor
 	menu_mode = "targeting"
 	target_candidates.clear()
 	var pool: Array[BattleActor] = enemy_actors if move.target_enemies else player_actors
@@ -322,30 +314,13 @@ func _get_target_under_mouse() -> BattleActor:
 	return closest
 
 
-func _get_first_living_player() -> BattleActor:
+func _get_random_living_player() -> BattleActor:
+	var living: Array[BattleActor] = []
 	for player in player_actors:
 		if player != null and not player.is_queued_for_deletion() and not player.is_defeated():
-			return player
-	return null
+			living.append(player)
+	if living.is_empty():
+		return null
+	return living.pick_random()
 
 
-func _play_move_animation(attacker: BattleActor, move: BattleMoveData) -> void:
-	var sprite: AnimatedSprite2D = attacker.get_sprite() if attacker != null else null
-	if sprite == null or move == null or move.animation_name == "" or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(move.animation_name):
-		await get_tree().create_timer(0.35).timeout
-		return
-
-	var frame_count: int = sprite.sprite_frames.get_frame_count(move.animation_name)
-	var speed: float = max(sprite.sprite_frames.get_animation_speed(move.animation_name), 8.0)
-	sprite.play(move.animation_name)
-	await get_tree().create_timer(float(frame_count) / speed).timeout
-	_play_idle_animation(attacker)
-
-
-func _play_idle_animation(actor: BattleActor) -> void:
-	var sprite: AnimatedSprite2D = actor.get_sprite()
-	if sprite == null:
-		return
-	var idle: StringName = actor.get_idle_animation_name()
-	if idle != StringName(""):
-		sprite.play(idle)

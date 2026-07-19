@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://by1biy2j5do02"]
+
+[ext_resource type="Script" uid="uid://de34hn5hyokm0" path="res://Scripts/Battle/BattleActor.gd" id="1_dpty"]
+[ext_resource type="Resource" path="res://Resources/BattleUnits/Deputy.tres" id="2_dpty"]
+[ext_resource type="SpriteFrames" uid="uid://cn7kcdu713ubu" path="res://Assets/Characters/Sheriff/SheriffFrames.tres" id="3_dpty"]
+[ext_resource type="PackedScene" path="res://Scenes/HealthBar.tscn" id="4_dpty"]
+
+[node name="DeputyBattleActor" type="Sprite2D" unique_id=1936187677 groups=["battle_players"]]
+script = ExtResource("1_dpty")
+unit_data = ExtResource("2_dpty")
+
+[node name="DeputySprite" type="AnimatedSprite2D" parent="." unique_id=12285443]
+modulate = Color(0.75, 0.85, 1, 1)
+position = Vector2(-1, -19)
+sprite_frames = ExtResource("3_dpty")
+animation = &"SheriffDefeat"
+autoplay = "SheriffIdle"
+
+[node name="HealthBar" parent="." unique_id=653552030 instance=ExtResource("4_dpty")]
+position = Vector2(0, -3)

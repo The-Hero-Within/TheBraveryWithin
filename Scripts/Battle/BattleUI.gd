@@ -6,13 +6,6 @@ signal item_pressed
 signal flee_pressed
 signal move_chosen(move: BattleMoveData)
 
-@export_group("Health Bars")
-@export var show_hp_text_in_bar: bool = true
-@export var health_bar_base_width: float = 22.0
-@export var health_bar_min_width: float = 14.0
-@export var health_bar_max_width: float = 46.0
-@export var health_bar_height: float = 2.0
-
 @export_group("Damage Indicators")
 @export var damage_float_distance: float = 12.0
 @export var damage_float_duration: float = 0.45
@@ -24,6 +17,9 @@ signal move_chosen(move: BattleMoveData)
 
 @export_group("Turn Order")
 @export var turn_order_visible_slots: int = 7
+@export var current_turn_color: Color = Color(1.0, 1.0, 0.3, 1.0)
+@export var ally_turn_color: Color = Color(0.55, 0.95, 0.6, 1.0)
+@export var enemy_turn_color: Color = Color(1.0, 0.55, 0.5, 1.0)
 
 @export_group("Timing")
 @export var enemy_turn_pause_seconds: float = 0.5
@@ -36,7 +32,6 @@ signal move_chosen(move: BattleMoveData)
 @onready var _info_label: Label = $InfoPanel/InfoBox/InfoLabel
 @onready var _turn_order_strip: HBoxContainer = $TurnOrderStrip
 
-var _actor_health_bars: Dictionary = {}
 var _current_moves: Array[BattleMoveData] = []
 var _display_mode: String = "main"
 var _selected_move_button: Button = null
@@ -154,83 +149,6 @@ func _reset_highlights() -> void:
 		btn.modulate = Color(1, 1, 1, 1)
 
 
-func create_health_bars(actors: Array[BattleActor]) -> void:
-	for actor in actors:
-		create_health_bar(actor)
-
-
-func create_health_bar(actor: BattleActor) -> void:
-	if actor == null or actor.unit_data == null or _actor_health_bars.has(actor):
-		return
-
-	var bar_width: float = clamp(
-		health_bar_base_width * actor.unit_data.unit_size_rating * actor.unit_data.health_bar_width_multiplier,
-		health_bar_min_width,
-		health_bar_max_width
-	)
-
-	var holder := Node2D.new()
-	holder.name = "HealthBarHolder"
-	holder.position = actor.unit_data.health_bar_offset
-	actor.add_child(holder)
-
-	var bg := Polygon2D.new()
-	bg.color = Color(0.08, 0.02, 0.02, 1.0)
-	holder.add_child(bg)
-
-	var fill := Polygon2D.new()
-	fill.color = Color(0.8, 0.05, 0.05, 1.0)
-	holder.add_child(fill)
-
-	var hp_label: Label = null
-	if show_hp_text_in_bar:
-		hp_label = Label.new()
-		hp_label.add_theme_font_size_override("font_size", 6)
-		hp_label.position = Vector2(-bar_width * 0.5, 0)
-		hp_label.custom_minimum_size = Vector2(bar_width, health_bar_height + 2)
-		holder.add_child(hp_label)
-
-	_set_bar_polygon(bg, bar_width)
-	_set_bar_polygon(fill, bar_width)
-
-	_actor_health_bars[actor] = { "holder": holder, "fill": fill, "max_width": bar_width, "hp_label": hp_label }
-	update_health_bar(actor)
-
-
-func remove_health_bar(actor: BattleActor) -> void:
-	if not _actor_health_bars.has(actor):
-		return
-	var data: Dictionary = _actor_health_bars[actor]
-	if data["holder"] != null:
-		data["holder"].queue_free()
-	_actor_health_bars.erase(actor)
-
-
-func update_health_bar(actor: BattleActor) -> void:
-	if actor == null or not _actor_health_bars.has(actor):
-		return
-	var data: Dictionary = _actor_health_bars[actor]
-	var max_width: float = data["max_width"]
-	var fill_width: float = max_width * clamp(float(actor.current_hp) / float(actor.unit_data.max_hp), 0.0, 1.0)
-
-	data["fill"].polygon = PackedVector2Array([
-		Vector2(-max_width * 0.5, 0),
-		Vector2(-max_width * 0.5 + fill_width, 0),
-		Vector2(-max_width * 0.5 + fill_width, health_bar_height),
-		Vector2(-max_width * 0.5, health_bar_height),
-	])
-
-	if show_hp_text_in_bar and data["hp_label"] != null:
-		data["hp_label"].text = str(actor.current_hp) + "/" + str(actor.unit_data.max_hp)
-
-
-func _set_bar_polygon(poly: Polygon2D, width: float) -> void:
-	poly.polygon = PackedVector2Array([
-		Vector2(-width * 0.5, 0), Vector2(width * 0.5, 0),
-		Vector2(width * 0.5, health_bar_height), Vector2(-width * 0.5, health_bar_height),
-	])
-
-
 func show_damage(target: BattleActor, result: Dictionary) -> void:
 	if target == null:
 		return
@@ -264,13 +182,25 @@ func show_damage(target: BattleActor, result: Dictionary) -> void:
 	tween.tween_callback(label.queue_free)
 
 
-func refresh_turn_order(upcoming: Array[BattleActor]) -> void:
+# Renders the CTB timeline: the exact order the next turns will resolve in.
+# The first entry is the unit acting right now; allies and enemies get
+# distinct colors so the queue reads at a glance.
+func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[BattleActor] = []) -> void:
 	for child in _turn_order_strip.get_children():
 		child.queue_free()
 	for i in range(upcoming.size()):
+		var actor: BattleActor = upcoming[i]
+		var is_player: bool = player_actors.has(actor) or actor.is_in_group("battle_players")
+
 		var lbl := Label.new()
-		lbl.text = upcoming[i].unit_data.display_name
+		lbl.text = ("▶ " if i == 0 else "") + actor.get_display_name()
 		lbl.add_theme_font_size_override("font_size", 8)
 		lbl.custom_minimum_size = Vector2(40, 12)
-		lbl.modulate = Color(1.0, 1.0, 0.3, 1.0) if i == 0 else Color(0.8, 0.8, 0.8, 1.0)
+
+		if i == 0:
+			lbl.modulate = current_turn_color
+		elif is_player:
+			lbl.modulate = ally_turn_color
+		else:
+			lbl.modulate = enemy_turn_color
 		_turn_order_strip.add_child(lbl)

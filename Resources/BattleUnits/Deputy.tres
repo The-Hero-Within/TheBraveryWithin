@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BattleUnitData" format=3]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_dpmv"]
+[ext_resource type="Script" uid="uid://ci3p28lx80p7r" path="res://Scripts/Battle/BattleUnitData.gd" id="2_dpun"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/Quickdraw.tres" id="3_dpqd"]
+
+[resource]
+script = ExtResource("2_dpun")
+id = "deputy"
+display_name = "Deputy"
+max_hp = 80
+speed = 14
+idle_animation = "SheriffIdle"
+base_damage = 9
+defense = 1
+crit_chance = 0.08
+weak_chance = 0.05
+moves = Array[ExtResource("1_dpmv")]([ExtResource("3_dpqd")])
+metadata/_custom_type_script = "uid://ci3p28lx80p7r"

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://de34hn5hyokm0" path="res://Scripts/Battle/BattleActor.gd" id="1_jq5vc"]
 [ext_resource type="Resource" uid="uid://b23624fuytopn" path="res://Resources/BattleUnits/Snake.tres" id="2_xilid"]
 [ext_resource type="Texture2D" uid="uid://dafrdaherbrnb" path="res://Assets/Characters/Snake/SnakeIdle.png" id="3_146o8"]
+[ext_resource type="PackedScene" path="res://Scenes/HealthBar.tscn" id="4_hbar"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ryrav"]
 atlas = ExtResource("3_146o8")
@@ -114,3 +115,6 @@ position = Vector2(8, -13)
 sprite_frames = SubResource("SpriteFrames_2tki7")
 animation = &"SnakeIdle"
 autoplay = "SnakeIdle"
+
+[node name="HealthBar" parent="." unique_id=311594462 instance=ExtResource("4_hbar")]
+position = Vector2(8, -1)

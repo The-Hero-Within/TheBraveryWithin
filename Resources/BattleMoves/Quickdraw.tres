@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BattleMoveData" format=3]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_qkdrw"]
+
+[resource]
+script = ExtResource("1_qkdrw")
+display_name = "Quickdraw"
+animation_name = "SheriffShoot"
+damage_multiplier = 0.8
+random_damage_max = 3
+accuracy = 0.95
+crit_chance_bonus = 0.1
+metadata/_custom_type_script = "uid://d4neqfse07b35"

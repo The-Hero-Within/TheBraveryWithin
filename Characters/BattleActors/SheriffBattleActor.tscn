@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cs4ifh2iixfa5"]
+
+[ext_resource type="Script" uid="uid://de34hn5hyokm0" path="res://Scripts/Battle/BattleActor.gd" id="1_shrf"]
+[ext_resource type="Resource" uid="uid://8jjotjr3544h" path="res://Resources/BattleUnits/Sheriff.tres" id="2_shrf"]
+[ext_resource type="SpriteFrames" uid="uid://cn7kcdu713ubu" path="res://Assets/Characters/Sheriff/SheriffFrames.tres" id="3_shrf"]
+[ext_resource type="PackedScene" path="res://Scenes/HealthBar.tscn" id="4_shrf"]
+
+[node name="SheriffBattleActor" type="Sprite2D" unique_id=1240383509 groups=["battle_players"]]
+script = ExtResource("1_shrf")
+unit_data = ExtResource("2_shrf")
+
+[node name="SheriffSprite" type="AnimatedSprite2D" parent="." unique_id=1795745091]
+position = Vector2(-1, -19)
+sprite_frames = ExtResource("3_shrf")
+animation = &"SheriffDefeat"
+autoplay = "SheriffIdle"
+
+[node name="HealthBar" parent="." unique_id=1397600547 instance=ExtResource("4_shrf")]
+position = Vector2(0, -3)
