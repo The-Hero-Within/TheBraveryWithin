@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="EndlessSnakeEncounterData" format=3 uid="uid://c137puor3k8ik"]
+
+[ext_resource type="Script" uid="uid://cs0o5k6p0v55k" path="res://Scripts/Battle/EndlessSnakeEncounterData.gd" id="1_aea5b"]
+[ext_resource type="PackedScene" uid="uid://6783reoyf7h8" path="res://Scenes/BattleActors/SnakeBattleActor.tscn" id="2_x8yf2"]
+
+[resource]
+script = ExtResource("1_aea5b")
+snake_scene = ExtResource("2_x8yf2")

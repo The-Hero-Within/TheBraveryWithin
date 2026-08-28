@@ -13,6 +13,9 @@ signal next_wave_revealed(next_wave_number: int, total_waves: int)
 
 var battle_logic   # BattleLogic
 var wave_manager   # WaveManager
+var _minigame: MiniGame
+var _dodge_prompt: CanvasLayer
+var _dodge_key_label: Label
 
 @export var encounter_data: Resource
 @export var intended_wave_count: int = 1
@@ -23,12 +26,21 @@ var wave_manager   # WaveManager
 var battle_active: bool = false
 var player_actors: Array[BattleActor] = []
 var enemy_actors: Array[BattleActor] = []
-var turn_times: Dictionary = {}   # BattleActor -> float (tick when it acts next)
+var turn_times: Dictionary = {}
 var current_actor: BattleActor = null
 var menu_mode: String = "main"
 var pending_attacker: BattleActor = null
 var selected_move: BattleMoveData = null
 var target_candidates: Array[BattleActor] = []
+
+# Combo state — reset each turn
+var _combo_active: bool = false
+var _any_crit_this_turn: bool = false
+
+# Dodge state
+var _dodge_window_active: bool = false
+var _dodge_key_expected: StringName = &""
+var _dodge_succeeded_flag: bool = false
 
 
 func _ready() -> void:
@@ -40,6 +52,12 @@ func _ready() -> void:
 	wave_manager.name = "WaveManager"
 	add_child(wave_manager)
 
+	_minigame = preload("res://Scripts/Battle/MiniGame.gd").new()
+	_minigame.name = "MiniGame"
+	add_child(_minigame)
+
+	_build_dodge_prompt()
+
 	turn_ring.visible = false
 	wave_manager.actor_will_be_cleared.connect(_on_actor_will_be_cleared)
 	battle_ui.attack_pressed.connect(_on_attack_pressed)
@@ -48,9 +66,40 @@ func _ready() -> void:
 	battle_ui.move_chosen.connect(_on_move_chosen)
 
 
+func _build_dodge_prompt() -> void:
+	_dodge_prompt = CanvasLayer.new()
+	_dodge_prompt.layer = 150
+	_dodge_prompt.visible = false
+	add_child(_dodge_prompt)
+
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -90
+	panel.offset_right = 90
+	panel.offset_top = -28
+	panel.offset_bottom = 28
+	_dodge_prompt.add_child(panel)
+
+	_dodge_key_label = Label.new()
+	_dodge_key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dodge_key_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	panel.add_child(_dodge_key_label)
+
+
 func _input(event: InputEvent) -> void:
 	if not battle_active:
 		return
+
+	if _dodge_window_active and event is InputEventKey and (event as InputEventKey).pressed:
+		if event.is_action_pressed(_dodge_key_expected):
+			_dodge_succeeded_flag = true
+			_dodge_window_active = false
+			_dodge_prompt.visible = false
+			get_viewport().set_input_as_handled()
+			return
 
 	if event.is_action_pressed("ui_cancel"):
 		if menu_mode == "moves" or menu_mode == "targeting":
@@ -63,7 +112,7 @@ func _input(event: InputEvent) -> void:
 			if menu_mode == "targeting":
 				var clicked: BattleActor = _get_target_under_mouse()
 				if clicked != null:
-					await use_move(pending_attacker, clicked, selected_move)
+					await use_move(pending_attacker, clicked, selected_move, false)
 
 
 func start_battle(wave_count_override: int = -1, encounter_override: Resource = null) -> void:
@@ -77,7 +126,7 @@ func start_battle(wave_count_override: int = -1, encounter_override: Resource = 
 
 
 func setup_current_wave(begin_immediately: bool = true) -> void:
-	if wave_manager.active_encounter_waves.size() > 0:
+	if wave_manager.can_spawn_wave():
 		wave_manager.spawn_current_wave(self)
 
 	collect_battle_actors()
@@ -129,12 +178,25 @@ func handle_wave_won() -> void:
 		return
 	_end_battle_state()
 	wave_won.emit(wave_manager.current_wave_number, wave_manager.intended_wave_count)
-	if wave_manager.current_wave_number >= wave_manager.intended_wave_count:
+	if not _is_endless_encounter() and wave_manager.current_wave_number >= wave_manager.intended_wave_count:
 		battle_won.emit()
 		get_tree().change_scene_to_file(next_scene_path)
 		return
 	wave_manager.waiting_for_wave_start = true
 	waiting_for_next_wave.emit(wave_manager.current_wave_number + 1, wave_manager.intended_wave_count)
+	if _is_endless_encounter():
+		_auto_advance_next_wave()
+
+
+func _auto_advance_next_wave() -> void:
+	battle_ui.show_message("Wave " + str(wave_manager.current_wave_number) + " cleared! Next wave incoming...")
+	await get_tree().create_timer(2.5).timeout
+	if wave_manager.waiting_for_wave_start:
+		start_next_wave()
+
+
+func _is_endless_encounter() -> bool:
+	return encounter_data != null and encounter_data.has_method("is_endless") and encounter_data.call("is_endless")
 
 
 func _end_battle_state() -> void:
@@ -186,6 +248,8 @@ func begin_turn() -> void:
 		begin_turn()
 		return
 
+	actor.tick_cooldowns()
+
 	turn_ring.global_position = actor.global_position
 	turn_ring.visible = true
 
@@ -201,10 +265,10 @@ func begin_turn() -> void:
 		call_deferred("run_enemy_turn", actor)
 
 
-# Called after the current actor has finished acting: pushes its next turn
-# further down the timeline by its speed-based delay, then hands control to
-# whichever unit is now soonest.
 func next_turn() -> void:
+	_combo_active = false
+	_any_crit_this_turn = false
+
 	if turn_times.is_empty():
 		return
 	if current_actor != null and turn_times.has(current_actor):
@@ -227,12 +291,57 @@ func run_enemy_turn(actor: BattleActor) -> void:
 		return
 
 	var move: BattleMoveData = actor.unit_data.moves[0]
+
+	# Flash target and announce
+	_flash_actor_red(target)
+	battle_ui.show_message(actor.get_display_name() + " targets " + target.get_display_name() + "!")
+	await get_tree().create_timer(0.6).timeout
+
+	if not battle_active:
+		return
+
+	# Dodge window
+	var dodged: bool = await _run_dodge_window(target)
+	if dodged:
+		battle_ui.show_message(target.get_display_name() + " dodged!")
+		await get_tree().create_timer(0.4).timeout
+		if battle_active:
+			next_turn()
+		return
+
 	battle_ui.show_message(actor.get_display_name() + " used " + move.display_name + "!")
 	await get_tree().create_timer(battle_ui.enemy_turn_pause_seconds).timeout
-	await use_move(actor, target, move)
+	await use_move(actor, target, move, false)
 
 
-func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData) -> void:
+func _flash_actor_red(actor: BattleActor) -> void:
+	var tween := create_tween().set_loops(2)
+	tween.tween_property(actor, "modulate", Color(1.5, 0.3, 0.3), 0.15)
+	tween.tween_property(actor, "modulate", Color(1.0, 1.0, 1.0), 0.15)
+
+
+func _run_dodge_window(_target: BattleActor) -> bool:
+	var actions: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+	var labels: Array[String] = ["A", "D", "W", "S"]
+	var pick: int = randi() % 4
+
+	_dodge_key_expected = actions[pick]
+	_dodge_succeeded_flag = false
+	_dodge_window_active = true
+	_dodge_key_label.text = "Press [" + labels[pick] + "] to dodge!"
+	_dodge_prompt.visible = true
+
+	var elapsed: float = 0.0
+	while elapsed < 1.5 and _dodge_window_active:
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+
+	_dodge_window_active = false
+	_dodge_prompt.visible = false
+	return _dodge_succeeded_flag
+
+
+func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, is_combo: bool) -> void:
 	if attacker == null or target == null or move == null:
 		return
 
@@ -240,17 +349,45 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData) 
 	menu_mode = "busy"
 	await attacker.play_move_animation(move)
 
+	# Mini-game
+	_minigame.run(move.minigame_type)
+	var mg: Dictionary = await _minigame.completed
+
+	# Combo broken on mini-game failure
+	if not mg["success"] and _combo_active:
+		battle_ui.show_message("Combo broken!")
+		await get_tree().create_timer(0.4).timeout
+		if battle_active:
+			next_turn()
+		return
+
 	if randf() > move.accuracy:
-		battle_ui.show_damage(target, { "missed": true })
+		battle_ui.show_damage(target, {"missed": true})
 		await get_tree().create_timer(0.25).timeout
+		attacker.start_move_cooldown(move, not is_combo)
 		if battle_active:
 			next_turn()
 		return
 
 	var result: Dictionary = battle_logic.calculate_damage(attacker, target, move)
+
+	# Apply quality bonus from mini-game
+	var quality_mult: float = 1.0 + mg["quality"] * 0.5
+	result["damage"] = roundi(float(result["damage"]) * quality_mult)
+
+	# Track crit for combo conditions
+	if result["was_crit"]:
+		_any_crit_this_turn = true
+
+	# Apply status effect
+	if move.on_hit_apply_status != "":
+		target.apply_status(move.on_hit_apply_status)
+
 	target.current_hp = max(target.current_hp - result["damage"], 0)
 	target.refresh_health_bar()
 	battle_ui.show_damage(target, result)
+
+	attacker.start_move_cooldown(move, not is_combo)
 
 	if target.is_defeated():
 		await get_tree().create_timer(0.45).timeout
@@ -268,7 +405,48 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData) 
 			return
 
 	if battle_active:
+		var move_index: int = attacker.unit_data.moves.find(move)
+		_try_chain_next_combo(attacker, target, move_index)
+
+
+func _try_chain_next_combo(attacker: BattleActor, target: BattleActor, current_move_index: int) -> void:
+	if attacker.unit_data == null:
 		next_turn()
+		return
+
+	var moves: Array[BattleMoveData] = attacker.unit_data.moves
+	var next_index: int = current_move_index + 1
+
+	if next_index >= moves.size():
+		next_turn()
+		return
+
+	var next_move: BattleMoveData = moves[next_index]
+
+	if attacker.is_move_combo_blocked(next_move):
+		next_turn()
+		return
+
+	if not _combo_condition_met(next_move, target):
+		next_turn()
+		return
+
+	_combo_active = true
+	battle_ui.show_message("Combo!")
+	await get_tree().create_timer(0.3).timeout
+	await use_move(attacker, target, next_move, true)
+
+
+func _combo_condition_met(move: BattleMoveData, target: BattleActor) -> bool:
+	match move.combo_condition:
+		"":
+			return true
+		"target_burning":
+			return target.has_status("burning")
+		"any_crit_this_turn":
+			return _any_crit_this_turn
+		_:
+			return false
 
 
 func _on_attack_pressed() -> void:
@@ -276,7 +454,7 @@ func _on_attack_pressed() -> void:
 	if pending_attacker == null:
 		return
 	menu_mode = "moves"
-	battle_ui.show_move_buttons(pending_attacker.unit_data.moves)
+	battle_ui.show_move_buttons(pending_attacker.unit_data.moves, pending_attacker)
 
 
 func _on_item_pressed() -> void:
@@ -322,5 +500,3 @@ func _get_random_living_player() -> BattleActor:
 	if living.is_empty():
 		return null
 	return living.pick_random()
-
-

@@ -66,7 +66,7 @@ func show_main_menu() -> void:
 	_info_panel.visible = true
 
 
-func show_move_buttons(moves: Array[BattleMoveData]) -> void:
+func show_move_buttons(moves: Array[BattleMoveData], attacker: BattleActor = null) -> void:
 	_current_moves = moves
 	_display_mode = "moves"
 	_selected_move_button = null
@@ -74,11 +74,15 @@ func show_move_buttons(moves: Array[BattleMoveData]) -> void:
 	var btns := _get_buttons()
 	for i in range(btns.size()):
 		if i < moves.size() and moves[i] != null:
-			btns[i].text = moves[i].display_name
-			btns[i].disabled = false
+			var move: BattleMoveData = moves[i]
+			var on_cd: bool = attacker != null and attacker.is_move_on_cooldown(move)
+			btns[i].text = move.display_name + (" (CD)" if on_cd else "")
+			btns[i].disabled = on_cd
+			btns[i].modulate = Color(0.55, 0.55, 0.55) if on_cd else Color(1, 1, 1)
 		else:
 			btns[i].text = "---"
 			btns[i].disabled = true
+			btns[i].modulate = Color(1, 1, 1)
 	_info_label.text = "Choose an attack."
 
 
@@ -147,6 +151,7 @@ func _get_buttons() -> Array[Button]:
 func _reset_highlights() -> void:
 	for btn in _get_buttons():
 		btn.modulate = Color(1, 1, 1, 1)
+		btn.disabled = false
 
 
 func show_damage(target: BattleActor, result: Dictionary) -> void:

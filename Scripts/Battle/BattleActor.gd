@@ -6,9 +6,11 @@ class_name BattleActor
 @onready var health_bar: HealthBar = get_node_or_null("HealthBar")
 
 var current_hp: int = 0
-
-# Optional per-instance label (e.g. "Snake A" when a wave spawns duplicates).
 var display_label: String = ""
+
+var active_statuses: Array[String] = []
+var _move_cooldowns: Dictionary = {}
+var _combo_blocked_moves: Array = []
 
 
 func _ready() -> void:
@@ -66,6 +68,43 @@ func play_move_animation(move: BattleMoveData) -> void:
 	sprite.play(move.animation_name)
 	await get_tree().create_timer(float(frame_count) / speed).timeout
 	play_idle()
+
+
+func has_status(status: String) -> bool:
+	return active_statuses.has(status)
+
+
+func apply_status(status: String) -> void:
+	if not active_statuses.has(status):
+		active_statuses.append(status)
+
+
+func clear_status(status: String) -> void:
+	active_statuses.erase(status)
+
+
+func is_move_on_cooldown(move: BattleMoveData) -> bool:
+	return _move_cooldowns.get(move, 0) > 0
+
+
+func is_move_combo_blocked(move: BattleMoveData) -> bool:
+	return _combo_blocked_moves.has(move) and is_move_on_cooldown(move)
+
+
+func start_move_cooldown(move: BattleMoveData, was_manual: bool) -> void:
+	if move.cooldown <= 0:
+		return
+	_move_cooldowns[move] = move.cooldown
+	if was_manual and not _combo_blocked_moves.has(move):
+		_combo_blocked_moves.append(move)
+
+
+func tick_cooldowns() -> void:
+	for move in _move_cooldowns.keys():
+		_move_cooldowns[move] -= 1
+		if _move_cooldowns[move] <= 0:
+			_move_cooldowns.erase(move)
+			_combo_blocked_moves.erase(move)
 
 
 func get_idle_animation_name() -> StringName:

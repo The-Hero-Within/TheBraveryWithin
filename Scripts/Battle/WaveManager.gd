@@ -1,14 +1,9 @@
 extends Node
 class_name WaveManager
 
-# Emitted before each enemy is freed when clearing a wave.
-# BattleController listens to clean up health bars and actor arrays.
 signal actor_will_be_cleared(actor: BattleActor)
 
 @export var remove_scene_enemies_on_spawn: bool = true
-
-# Spread multiple enemies of one wave apart so they do not overlap.
-# Each enemy after the first shifts right by x and staggers on y.
 @export var enemy_spawn_spacing: Vector2 = Vector2(52, 12)
 
 var current_wave_number: int = 0
@@ -17,8 +12,11 @@ var waiting_for_wave_start: bool = false
 var wave_is_revealed_waiting_to_start: bool = false
 var active_encounter_waves: Array[Resource] = []
 
+var _encounter: Resource = null
+
 
 func initialize(encounter: Resource, wave_count_fallback: int) -> void:
+	_encounter = encounter
 	active_encounter_waves.clear()
 	current_wave_number = 1
 	waiting_for_wave_start = false
@@ -32,23 +30,36 @@ func initialize(encounter: Resource, wave_count_fallback: int) -> void:
 		if wave is Resource and wave.has_method("get_enemy_scenes"):
 			active_encounter_waves.append(wave)
 
-	intended_wave_count = active_encounter_waves.size() if active_encounter_waves.size() > 0 else max(wave_count_fallback, 1)
+	if _is_endless():
+		intended_wave_count = 9999
+	elif active_encounter_waves.size() > 0:
+		intended_wave_count = active_encounter_waves.size()
+	else:
+		intended_wave_count = max(wave_count_fallback, 1)
+
+
+func can_spawn_wave() -> bool:
+	return active_encounter_waves.size() > 0 or _is_endless()
 
 
 func spawn_current_wave(parent: Node) -> void:
 	var wave_index: int = current_wave_number - 1
+	var wave: Resource = null
 
-	if wave_index < 0 or wave_index >= active_encounter_waves.size():
+	if wave_index >= 0 and wave_index < active_encounter_waves.size():
+		wave = active_encounter_waves[wave_index]
+	elif _is_endless() and _encounter.has_method("get_wave_for_number"):
+		wave = _encounter.call("get_wave_for_number", current_wave_number)
+	else:
 		push_warning("No wave data for wave number " + str(current_wave_number))
+		return
+
+	if not wave.has_method("get_enemy_scenes"):
+		push_warning("Wave data missing get_enemy_scenes()")
 		return
 
 	if remove_scene_enemies_on_spawn:
 		clear_all_enemies()
-
-	var wave: Resource = active_encounter_waves[wave_index]
-	if not wave.has_method("get_enemy_scenes"):
-		push_warning("Wave data missing get_enemy_scenes()")
-		return
 
 	var enemy_scenes: Array[PackedScene] = wave.get_enemy_scenes()
 	var i: int = 0
@@ -73,22 +84,20 @@ func spawn_current_wave(parent: Node) -> void:
 			var actor := instance as BattleActor
 			if actor.unit_data != null:
 				actor.current_hp = actor.unit_data.max_hp
-				# Duplicate enemies get lettered labels (Snake A, Snake B, ...)
-				# so the timeline and targeting stay readable.
 				if enemy_scenes.size() > 1:
 					actor.display_label = actor.unit_data.display_name + " " + char(64 + i)
 
 
 func clear_all_enemies() -> void:
 	var enemies: Array[Node] = get_tree().get_nodes_in_group("battle_enemies")
-
 	for enemy in enemies:
 		if enemy == null:
 			continue
-
 		enemy.remove_from_group("battle_enemies")
-
 		if enemy is BattleActor:
 			actor_will_be_cleared.emit(enemy as BattleActor)
-
 		enemy.queue_free()
+
+
+func _is_endless() -> bool:
+	return _encounter != null and _encounter.has_method("is_endless") and _encounter.call("is_endless")

@@ -15,3 +15,8 @@ class_name BattleMoveData
 @export var weak_hit_multiplier: float = 0.5
 
 @export var target_enemies: bool = true
+
+@export var cooldown: int = 0
+@export var combo_condition: String = ""  # "" | "target_burning" | "any_crit_this_turn"
+@export var minigame_type: String = "timing_bar"
+@export var on_hit_apply_status: String = ""
