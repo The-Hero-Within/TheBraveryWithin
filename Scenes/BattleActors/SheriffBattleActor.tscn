@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://de34hn5hyokm0" path="res://Scripts/Battle/BattleActor.gd" id="1_shrf"]
 [ext_resource type="Resource" uid="uid://8jjotjr3544h" path="res://Resources/BattleUnits/Sheriff.tres" id="2_shrf"]
-[ext_resource type="SpriteFrames" uid="uid://cn7kcdu713ubu" path="res://Assets/Characters/Sheriff/SheriffFrames.tres" id="3_shrf"]
+[ext_resource type="SpriteFrames" uid="uid://cn7kcdu713ubu" path="res://Resources/SheriffFrames.tres" id="3_shrf"]
 [ext_resource type="PackedScene" path="res://Scenes/HealthBar.tscn" id="4_shrf"]
 
 [node name="SheriffBattleActor" type="Sprite2D" unique_id=1240383509 groups=["battle_players"]]

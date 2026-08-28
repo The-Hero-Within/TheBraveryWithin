@@ -4,11 +4,11 @@
 [ext_resource type="Script" uid="uid://bpev565tf8qqb" path="res://Scripts/Battle/BattleController.gd" id="1_eow3j"]
 [ext_resource type="Resource" uid="uid://bbkb6rgxra2dk" path="res://Resources/BattleEncounters/FirstSnakeEncounter.tres" id="2_mfdv2"]
 [ext_resource type="Script" uid="uid://i0jnvypxph8a" path="res://Scripts/Cutscenes/IntroSnakeCutscene.gd" id="8_j5wjh"]
-[ext_resource type="PackedScene" uid="uid://6783reoyf7h8" path="res://Characters/BattleActors/SnakeBattleActor.tscn" id="9_hve3p"]
+[ext_resource type="PackedScene" uid="uid://6783reoyf7h8" path="res://Scenes/BattleActors/SnakeBattleActor.tscn" id="9_hve3p"]
 [ext_resource type="PackedScene" uid="uid://bb52f8q0iqmya" path="res://Scenes/BattleUI.tscn" id="12_iotsf"]
-[ext_resource type="PackedScene" path="res://Characters/BattleActors/SheriffBattleActor.tscn" id="15_shrf"]
-[ext_resource type="PackedScene" path="res://Characters/BattleActors/DeputyBattleActor.tscn" id="16_dpty"]
 [ext_resource type="Script" uid="uid://b32v6uvujyccb" path="res://Scripts/Battle/TurnIndicator.gd" id="14_turnind"]
+[ext_resource type="PackedScene" uid="uid://cs4ifh2iixfa5" path="res://Scenes/BattleActors/SheriffBattleActor.tscn" id="15_shrf"]
+[ext_resource type="PackedScene" uid="uid://by1biy2j5do02" path="res://Scenes/BattleActors/DeputyBattleActor.tscn" id="16_dpty"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iotsf"]
 texture = ExtResource("1_80nbo")
@@ -19,7 +19,6 @@ texture = ExtResource("1_80nbo")
 
 [sub_resource type="TileSet" id="TileSet_feb5d"]
 sources/0 = SubResource("TileSetAtlasSource_iotsf")
-
 
 [node name="Game" type="Node2D" unique_id=735094951]
 script = ExtResource("1_eow3j")

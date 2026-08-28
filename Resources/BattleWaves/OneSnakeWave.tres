@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BattleWaveData" format=3 uid="uid://b0stdqb8chewo"]
 
-[ext_resource type="Script" path="res://Scripts/Battle/BattleWaveData.gd" id="1_4fhtl"]
-[ext_resource type="PackedScene" uid="uid://6783reoyf7h8" path="res://Characters/BattleActors/SnakeBattleActor.tscn" id="1_ca3n4"]
+[ext_resource type="Script" uid="uid://dms1srnrouhqs" path="res://Scripts/Battle/BattleWaveData.gd" id="1_4fhtl"]
+[ext_resource type="PackedScene" uid="uid://6783reoyf7h8" path="res://Scenes/BattleActors/SnakeBattleActor.tscn" id="1_ca3n4"]
 
 [resource]
 script = ExtResource("1_4fhtl")
