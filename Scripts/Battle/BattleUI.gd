@@ -49,8 +49,8 @@ var _status_actor: BattleActor = null
 
 func _ready() -> void:
 	BattleHudLayout.apply(_hud_root)
-	BraveryUITypography.apply_placeholder_label(_name_label, BattleHudLayout.NAME_LABEL_FONT_SIZE)
-	BraveryUITypography.apply_placeholder_label(_description_label)
+	_apply_placeholder_typography()
+	call_deferred("_apply_placeholder_typography")
 	_description_label.visible = false
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_item_button.disabled = true
@@ -70,6 +70,11 @@ func _ready() -> void:
 	_settings_button.pressed.connect(func() -> void:
 		push_warning("BattleUI: Settings / pause not implemented yet.")
 	)
+
+
+func _apply_placeholder_typography() -> void:
+	BraveryUITypography.apply_placeholder_label(_name_label, BattleHudLayout.NAME_LABEL_FONT_SIZE)
+	BraveryUITypography.apply_placeholder_label(_description_label)
 
 
 func _set_action_buttons_visible(visible: bool) -> void:
@@ -118,6 +123,7 @@ func refresh_actor_status(actor: BattleActor) -> void:
 func _apply_actor_status(actor: BattleActor) -> void:
 	if actor == null or actor.unit_data == null:
 		_portrait.texture = null
+		_portrait.visible = false
 		return
 	_name_label.text = actor.get_display_name().to_upper()
 	_hp_bar.max_value = actor.unit_data.max_hp
