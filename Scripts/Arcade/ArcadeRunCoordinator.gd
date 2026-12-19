@@ -19,17 +19,27 @@ func _ready() -> void:
 		push_error("ArcadeRunCoordinator must be a child of BattleController.")
 		return
 
-	_game_over_ui = get_node_or_null("../GameOverUI") as GameOverUI
+	_game_over_ui = get_parent().get_node_or_null("GameOverUI") as GameOverUI
 	if _game_over_ui == null:
 		push_warning("ArcadeRunCoordinator: GameOverUI sibling not found.")
 
-	_battle.battle_lost.connect(_on_battle_lost)
-	_battle.wave_won.connect(_on_wave_won)
-	_battle.battle_ui.set_flee_enabled(false)
+	call_deferred("_bind_battle")
 
+
+func _bind_battle() -> void:
+	if _battle == null:
+		return
+	if not _battle.battle_lost.is_connected(_on_battle_lost):
+		_battle.battle_lost.connect(_on_battle_lost)
+	if not _battle.wave_won.is_connected(_on_wave_won):
+		_battle.wave_won.connect(_on_wave_won)
+	if _battle.battle_ui != null:
+		_battle.battle_ui.set_flee_enabled(false)
 	if _game_over_ui != null:
-		_game_over_ui.retry_pressed.connect(reload_arcade_run)
-		_game_over_ui.main_menu_pressed.connect(go_to_main_menu)
+		if not _game_over_ui.retry_pressed.is_connected(reload_arcade_run):
+			_game_over_ui.retry_pressed.connect(reload_arcade_run)
+		if not _game_over_ui.main_menu_pressed.is_connected(go_to_main_menu):
+			_game_over_ui.main_menu_pressed.connect(go_to_main_menu)
 
 
 func _on_wave_won(wave_number: int, _total_waves: int) -> void:
