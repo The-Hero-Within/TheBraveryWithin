@@ -386,6 +386,7 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, 
 
 	target.current_hp = max(target.current_hp - result["damage"], 0)
 	target.refresh_health_bar()
+	battle_ui.refresh_actor_status(target)
 	battle_ui.show_damage(target, result)
 
 	attacker.start_move_cooldown(move, not is_combo)

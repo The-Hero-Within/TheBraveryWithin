@@ -41,6 +41,7 @@ var _current_moves: Array[BattleMoveData] = []
 var _display_mode: String = "main"
 var _selected_move_button: BaseButton = null
 var _flee_enabled: bool = true
+var _status_actor: BattleActor = null
 var _border_texture: Texture2D = preload("res://Assets/UI/Source/borders_1 - 9slice.png")
 
 
@@ -74,6 +75,18 @@ func set_flee_enabled(enabled: bool) -> void:
 
 
 func set_active_actor(actor: BattleActor) -> void:
+	_status_actor = actor
+	_apply_actor_status(actor)
+
+
+func refresh_actor_status(actor: BattleActor) -> void:
+	if actor == null:
+		return
+	if _status_actor == actor:
+		_apply_actor_status(actor)
+
+
+func _apply_actor_status(actor: BattleActor) -> void:
 	if actor == null or actor.unit_data == null:
 		return
 	_name_label.text = actor.get_display_name().to_upper()

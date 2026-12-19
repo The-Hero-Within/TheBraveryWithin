@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://bb52f8q0iqmya"]
+[gd_scene load_steps=14 format=3 uid="uid://bb52f8q0iqmya"]
 
 [ext_resource type="Script" uid="uid://o22agsfnvnro" path="res://Scripts/Battle/BattleUI.gd" id="1_gl3jw"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/settings.png" id="2_settings"]
@@ -11,11 +11,14 @@
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_buttons_Attack_pressed.png" id="9_attack_p"]
 [ext_resource type="Texture2D" path="res://Assets/Characters/Sheriff/SheriffIdle.png" id="10_portrait"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.12, 0.08, 0.07, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
-bg_color = Color(0.55, 0.12, 0.1, 1)
+bg_color = Color(0.62, 0.14, 0.11, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bp"]
-bg_color = Color(0.15, 0.35, 0.62, 1)
+bg_color = Color(0.18, 0.38, 0.68, 1)
 
 [node name="BattleUI" type="CanvasLayer"]
 layer = 100
@@ -28,53 +31,55 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+mouse_filter = 0
 
 [node name="SettingsButton" type="TextureButton" parent="HudRoot"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -26.0
+layout_mode = 0
+offset_left = 614.0
 offset_top = 6.0
-offset_right = -10.0
+offset_right = 630.0
 offset_bottom = 22.0
-grow_horizontal = 0
 texture_normal = ExtResource("2_settings")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="TurnOrderPanel" type="TextureRect" parent="HudRoot"]
+[node name="TurnOrderPanel" type="Control" parent="HudRoot"]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 36.0
 offset_right = 73.0
 offset_bottom = 180.0
+
+[node name="HolsterArt" type="TextureRect" parent="HudRoot/TurnOrderPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("3_holster")
-stretch_mode = 1
+stretch_mode = 5
 
 [node name="TurnOrderStrip" type="VBoxContainer" parent="HudRoot/TurnOrderPanel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = -8.0
-offset_bottom = -8.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="BottomHud" type="Control" parent="HudRoot"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -76.0
-grow_horizontal = 2
-grow_vertical = 0
+layout_mode = 0
+offset_left = 80.0
+offset_top = 284.0
+offset_right = 560.0
+offset_bottom = 360.0
 
 [node name="BottomBar" type="TextureRect" parent="HudRoot/BottomHud"]
 layout_mode = 1
@@ -83,19 +88,20 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("4_bottom")
-stretch_mode = 5
+stretch_mode = 0
 
 [node name="PlayerStatus" type="VBoxContainer" parent="HudRoot/BottomHud"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 6.0
-offset_right = 120.0
-offset_bottom = 70.0
+offset_left = 6.0
+offset_top = 8.0
+offset_right = 118.0
+offset_bottom = 72.0
 theme_override_constants/separation = 2
 
 [node name="PortraitFrame" type="NinePatchRect" parent="HudRoot/BottomHud/PlayerStatus"]
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("5_border")
 patch_margin_left = 8
@@ -119,16 +125,18 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="HpBar" type="ProgressBar" parent="HudRoot/BottomHud/PlayerStatus"]
-custom_minimum_size = Vector2(90, 6)
+custom_minimum_size = Vector2(96, 8)
 layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
 max_value = 100.0
 value = 100.0
 show_percentage = false
 
 [node name="BpBar" type="ProgressBar" parent="HudRoot/BottomHud/PlayerStatus"]
-custom_minimum_size = Vector2(90, 6)
+custom_minimum_size = Vector2(96, 8)
 layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_bp")
 max_value = 100.0
 value = 100.0
@@ -138,13 +146,14 @@ show_percentage = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "NAME"
+horizontal_alignment = 1
 
 [node name="ActionPanel" type="Control" parent="HudRoot/BottomHud"]
 layout_mode = 0
-offset_left = 128.0
-offset_top = 10.0
-offset_right = 192.0
-offset_bottom = 66.0
+offset_left = 126.0
+offset_top = 14.0
+offset_right = 190.0
+offset_bottom = 64.0
 
 [node name="ActionBox" type="VBoxContainer" parent="HudRoot/BottomHud/ActionPanel"]
 layout_mode = 1
@@ -153,9 +162,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 2
 
 [node name="ItemButton" type="TextureButton" parent="HudRoot/BottomHud/ActionPanel/ActionBox"]
+custom_minimum_size = Vector2(58, 23)
 layout_mode = 2
 texture_normal = ExtResource("6_items")
 texture_pressed = ExtResource("7_items_p")
@@ -163,6 +173,7 @@ ignore_texture_size = true
 stretch_mode = 5
 
 [node name="AttackButton" type="TextureButton" parent="HudRoot/BottomHud/ActionPanel/ActionBox"]
+custom_minimum_size = Vector2(58, 23)
 layout_mode = 2
 texture_normal = ExtResource("8_attack")
 texture_pressed = ExtResource("9_attack_p")
@@ -176,20 +187,21 @@ text = "Flee"
 
 [node name="InfoPanel" type="PanelContainer" parent="HudRoot/BottomHud"]
 layout_mode = 0
-offset_left = 200.0
+offset_left = 198.0
 offset_top = 12.0
-offset_right = 468.0
-offset_bottom = 68.0
+offset_right = 472.0
+offset_bottom = 70.0
 
 [node name="InfoBox" type="MarginContainer" parent="HudRoot/BottomHud/InfoPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 6
+theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 6
+theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 4
 
 [node name="InfoLabel" type="Label" parent="HudRoot/BottomHud/InfoPanel/InfoBox"]
 custom_minimum_size = Vector2(1, 1)
 layout_mode = 2
+theme_override_font_sizes/font_size = 9
 text = "Choose an action."
 autowrap_mode = 3
