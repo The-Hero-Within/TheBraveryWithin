@@ -14,13 +14,13 @@ const OUTLINE_SIZE: int = 1
 const SHADOW_OFFSET: Vector2i = Vector2i(1, 1)
 
 
-static func apply_placeholder_label(label: Label) -> void:
+static func apply_placeholder_label(label: Label, font_size: int = PLACEHOLDER_FONT_SIZE) -> void:
 	var theme: Theme = load(THEME_PATH) as Theme
 	if theme == null:
 		push_warning("BraveryUITypography: missing theme at %s" % THEME_PATH)
 		return
 	label.add_theme_font_override("font", theme.get_font(&"font", &"Label"))
-	label.add_theme_font_size_override("font_size", theme.get_font_size(&"font_size", &"Label"))
+	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", theme.get_color(&"font_color", &"Label"))
 	label.add_theme_color_override("font_outline_color", theme.get_color(&"font_outline_color", &"Label"))
 	label.add_theme_color_override("font_shadow_color", theme.get_color(&"font_shadow_color", &"Label"))

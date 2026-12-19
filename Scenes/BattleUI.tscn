@@ -85,7 +85,6 @@ offset_left = 280.0
 offset_top = 415.0
 offset_right = 880.0
 offset_bottom = 480.0
-mouse_filter = 2
 text = "Combat messages appear here."
 autowrap_mode = 3
 
@@ -127,13 +126,12 @@ show_percentage = false
 [node name="NameLabel" type="Label" parent="HudRoot" unique_id=834512366]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 6.0
-offset_top = 505.0
-offset_right = 148.0
-offset_bottom = 532.0
-theme_override_font_sizes/font_size = 8
-text = "
-NAME"
+offset_left = 8.0
+offset_top = 511.0
+offset_right = 150.0
+offset_bottom = 538.0
+theme_override_font_sizes/font_size = 12
+text = "NAME"
 horizontal_alignment = 1
 
 [node name="ItemButton" type="TextureButton" parent="HudRoot" unique_id=680205118]
