@@ -254,6 +254,7 @@ func begin_turn() -> void:
 	turn_ring.visible = true
 
 	battle_ui.refresh_turn_order(battle_logic.forecast_turns(turn_times, battle_ui.turn_order_visible_slots), player_actors)
+	battle_ui.set_active_actor(actor)
 
 	if player_actors.has(actor):
 		menu_mode = "main"

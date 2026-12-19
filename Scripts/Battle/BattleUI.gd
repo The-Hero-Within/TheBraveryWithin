@@ -16,7 +16,7 @@ signal move_chosen(move: BattleMoveData)
 @export var normal_color: Color = Color(1.0, 1.0, 1.0, 1.0)
 
 @export_group("Turn Order")
-@export var turn_order_visible_slots: int = 7
+@export var turn_order_visible_slots: int = 3
 @export var current_turn_color: Color = Color(1.0, 1.0, 0.3, 1.0)
 @export var ally_turn_color: Color = Color(0.55, 0.95, 0.6, 1.0)
 @export var enemy_turn_color: Color = Color(1.0, 0.55, 0.5, 1.0)
@@ -24,32 +24,42 @@ signal move_chosen(move: BattleMoveData)
 @export_group("Timing")
 @export var enemy_turn_pause_seconds: float = 0.5
 
-@onready var _menu_panel: PanelContainer = $ActionPanel
-@onready var _attack_button: Button = $ActionPanel/ActionBox/AttackButton
-@onready var _item_button: Button = $ActionPanel/ActionBox/ItemButton
-@onready var _flee_button: Button = $ActionPanel/ActionBox/FleeButton
-@onready var _info_panel: PanelContainer = $InfoPanel
-@onready var _info_label: Label = $InfoPanel/InfoBox/InfoLabel
-@onready var _turn_order_strip: HBoxContainer = $TurnOrderStrip
+@onready var _action_panel: Control = $HudRoot/BottomHud/ActionPanel
+@onready var _attack_button: BaseButton = $HudRoot/BottomHud/ActionPanel/ActionBox/AttackButton
+@onready var _item_button: BaseButton = $HudRoot/BottomHud/ActionPanel/ActionBox/ItemButton
+@onready var _flee_button: BaseButton = $HudRoot/BottomHud/ActionPanel/ActionBox/FleeButton
+@onready var _info_panel: PanelContainer = $HudRoot/BottomHud/InfoPanel
+@onready var _info_label: Label = $HudRoot/BottomHud/InfoPanel/InfoBox/InfoLabel
+@onready var _turn_order_strip: VBoxContainer = $HudRoot/TurnOrderPanel/TurnOrderStrip
+@onready var _portrait: TextureRect = $HudRoot/BottomHud/PlayerStatus/PortraitFrame/Portrait
+@onready var _hp_bar: ProgressBar = $HudRoot/BottomHud/PlayerStatus/HpBar
+@onready var _bp_bar: ProgressBar = $HudRoot/BottomHud/PlayerStatus/BpBar
+@onready var _name_label: Label = $HudRoot/BottomHud/PlayerStatus/NameLabel
+@onready var _settings_button: BaseButton = $HudRoot/SettingsButton
 
 var _current_moves: Array[BattleMoveData] = []
 var _display_mode: String = "main"
-var _selected_move_button: Button = null
+var _selected_move_button: BaseButton = null
 var _flee_enabled: bool = true
+var _border_texture: Texture2D = preload("res://Assets/UI/Source/borders_1 - 9slice.png")
 
 
 func _ready() -> void:
-	_menu_panel.visible = false
+	_action_panel.visible = false
 	_info_panel.visible = false
 	_attack_button.pressed.connect(_on_button_pressed.bind(0))
 	_item_button.pressed.connect(_on_button_pressed.bind(1))
 	_flee_button.pressed.connect(_on_button_pressed.bind(2))
-	_attack_button.mouse_entered.connect(_on_button_hovered.bind(0))
-	_item_button.mouse_entered.connect(_on_button_hovered.bind(1))
-	_flee_button.mouse_entered.connect(_on_button_hovered.bind(2))
-	_attack_button.mouse_exited.connect(_on_button_unhovered.bind(0))
-	_item_button.mouse_exited.connect(_on_button_unhovered.bind(1))
-	_flee_button.mouse_exited.connect(_on_button_unhovered.bind(2))
+	if _attack_button.has_signal("mouse_entered"):
+		_attack_button.mouse_entered.connect(_on_button_hovered.bind(0))
+		_item_button.mouse_entered.connect(_on_button_hovered.bind(1))
+		_flee_button.mouse_entered.connect(_on_button_hovered.bind(2))
+		_attack_button.mouse_exited.connect(_on_button_unhovered.bind(0))
+		_item_button.mouse_exited.connect(_on_button_unhovered.bind(1))
+		_flee_button.mouse_exited.connect(_on_button_unhovered.bind(2))
+	_settings_button.pressed.connect(func() -> void:
+		push_warning("BattleUI: Settings / pause not implemented yet.")
+	)
 
 
 func is_flee_enabled() -> bool:
@@ -63,22 +73,36 @@ func set_flee_enabled(enabled: bool) -> void:
 		_flee_button.disabled = true
 
 
+func set_active_actor(actor: BattleActor) -> void:
+	if actor == null or actor.unit_data == null:
+		return
+	_name_label.text = actor.get_display_name().to_upper()
+	_hp_bar.max_value = actor.unit_data.max_hp
+	_hp_bar.value = actor.current_hp
+	_bp_bar.max_value = actor.unit_data.max_hp
+	_bp_bar.value = actor.unit_data.max_hp
+
+	var sprite: AnimatedSprite2D = actor.get_sprite()
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	var idle: StringName = actor.get_idle_animation_name()
+	if idle != StringName("") and sprite.sprite_frames.has_animation(idle):
+		_portrait.texture = sprite.sprite_frames.get_frame_texture(idle, 0)
+
+
 func show_main_menu() -> void:
 	_display_mode = "main"
 	_selected_move_button = null
 	_reset_highlights()
-	_attack_button.text = "Attack"
-	_attack_button.disabled = false
-	_item_button.text = "Item"
 	_item_button.disabled = false
+	_attack_button.disabled = false
 	_flee_button.visible = _flee_enabled
 	if _flee_enabled:
-		_flee_button.text = "Flee"
 		_flee_button.disabled = false
 	else:
 		_flee_button.disabled = true
 	_info_label.text = "Choose an action."
-	_menu_panel.visible = true
+	_action_panel.visible = true
 	_info_panel.visible = true
 
 
@@ -88,18 +112,18 @@ func show_move_buttons(moves: Array[BattleMoveData], attacker: BattleActor = nul
 	_selected_move_button = null
 	_reset_highlights()
 	var btns := _get_buttons()
+	var move_summary: PackedStringArray = []
 	for i in range(btns.size()):
 		if i < moves.size() and moves[i] != null:
 			var move: BattleMoveData = moves[i]
 			var on_cd: bool = attacker != null and attacker.is_move_on_cooldown(move)
-			btns[i].text = move.display_name + (" (CD)" if on_cd else "")
 			btns[i].disabled = on_cd
 			btns[i].modulate = Color(0.55, 0.55, 0.55) if on_cd else Color(1, 1, 1)
+			move_summary.append(str(i + 1) + ". " + move.display_name + (" (CD)" if on_cd else ""))
 		else:
-			btns[i].text = "---"
 			btns[i].disabled = true
 			btns[i].modulate = Color(1, 1, 1)
-	_info_label.text = "Choose an attack."
+	_info_label.text = "Choose an attack.\n" + "\n".join(move_summary)
 
 
 func enter_targeting_mode(_move: BattleMoveData) -> void:
@@ -109,12 +133,12 @@ func enter_targeting_mode(_move: BattleMoveData) -> void:
 
 
 func hide_ui() -> void:
-	_menu_panel.visible = false
+	_action_panel.visible = false
 	_info_panel.visible = false
 
 
 func show_message(text: String) -> void:
-	_menu_panel.visible = false
+	_action_panel.visible = false
 	_info_panel.visible = true
 	_info_label.text = text
 
@@ -148,7 +172,8 @@ func _on_button_hovered(index: int) -> void:
 func _on_button_unhovered(_index: int) -> void:
 	if _display_mode != "moves":
 		return
-	_info_label.text = "Choose an attack." if _selected_move_button == null else "Select a target."
+	if _selected_move_button == null:
+		_info_label.text = "Choose an attack."
 
 
 func _show_move_stats(move: BattleMoveData) -> void:
@@ -162,7 +187,7 @@ func _show_move_stats(move: BattleMoveData) -> void:
 	)
 
 
-func _get_buttons() -> Array[Button]:
+func _get_buttons() -> Array[BaseButton]:
 	return [_attack_button, _item_button, _flee_button]
 
 
@@ -205,25 +230,50 @@ func show_damage(target: BattleActor, result: Dictionary) -> void:
 	tween.tween_callback(label.queue_free)
 
 
-# Renders the CTB timeline: the exact order the next turns will resolve in.
-# The first entry is the unit acting right now; allies and enemies get
-# distinct colors so the queue reads at a glance.
 func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[BattleActor] = []) -> void:
 	for child in _turn_order_strip.get_children():
 		child.queue_free()
-	for i in range(upcoming.size()):
+
+	for i in range(mini(upcoming.size(), turn_order_visible_slots)):
 		var actor: BattleActor = upcoming[i]
 		var is_player: bool = player_actors.has(actor) or actor.is_in_group("battle_players")
 
-		var lbl := Label.new()
-		lbl.text = ("▶ " if i == 0 else "") + actor.get_display_name()
-		lbl.add_theme_font_size_override("font_size", 8)
-		lbl.custom_minimum_size = Vector2(40, 12)
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override("separation", 2)
+		_turn_order_strip.add_child(row)
 
+		var frame := NinePatchRect.new()
+		frame.custom_minimum_size = Vector2(28, 28)
+		frame.texture = _border_texture
+		frame.patch_margin_left = 8
+		frame.patch_margin_top = 8
+		frame.patch_margin_right = 8
+		frame.patch_margin_bottom = 8
+		row.add_child(frame)
+
+		var portrait := TextureRect.new()
+		portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
+		portrait.offset_left = 3
+		portrait.offset_top = 3
+		portrait.offset_right = -3
+		portrait.offset_bottom = -3
+		portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var sprite: AnimatedSprite2D = actor.get_sprite()
+		if sprite != null and sprite.sprite_frames != null:
+			var idle: StringName = actor.get_idle_animation_name()
+			if idle != StringName("") and sprite.sprite_frames.has_animation(idle):
+				portrait.texture = sprite.sprite_frames.get_frame_texture(idle, 0)
+		frame.add_child(portrait)
+
+		var lbl := Label.new()
+		lbl.text = ("▶ " if i == 0 else "") + actor.get_display_name().to_upper()
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", 6)
 		if i == 0:
 			lbl.modulate = current_turn_color
 		elif is_player:
 			lbl.modulate = ally_turn_color
 		else:
 			lbl.modulate = enemy_turn_color
-		_turn_order_strip.add_child(lbl)
+		row.add_child(lbl)

@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3 uid="uid://cmainmenustubarcade"]
+[gd_scene load_steps=9 format=3 uid="uid://cmainmenustubarcade"]
 
 [ext_resource type="Script" path="res://Scripts/MainMenu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Title.png" id="2_title"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Play_greyed.png" id="3_play"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Arcade.png" id="4_arcade"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Arcade_Pressed.png" id="5_arcade_p"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_YT.png" id="6_yt"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_DC.png" id="7_dc"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/settings.png" id="8_settings"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -18,36 +25,86 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.12, 0.09, 0.07, 1)
+color = Color(0, 0, 0, 1)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
+alignment = 1
 
-[node name="Title" type="Label" parent="Center/VBox"]
+[node name="TitleArt" type="TextureRect" parent="Center/VBox"]
 layout_mode = 2
-text = "The Hero Within"
+texture = ExtResource("2_title")
+stretch_mode = 4
+
+[node name="PlayButton" type="TextureButton" parent="Center/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 46)
+layout_mode = 2
+texture_normal = ExtResource("3_play")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ArcadeButton" type="TextureButton" parent="Center/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 40)
+layout_mode = 2
+texture_normal = ExtResource("4_arcade")
+texture_pressed = ExtResource("5_arcade_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ComingSoonLabel" type="Label" parent="Center/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Story mode coming soon."
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Center/VBox"]
-layout_mode = 2
-text = "Arcade (stub menu)"
-horizontal_alignment = 1
+[node name="Footer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -72.0
+offset_top = -28.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 6
 
-[node name="PlayButton" type="Button" parent="Center/VBox"]
+[node name="YoutubeButton" type="TextureButton" parent="Footer"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 14)
 layout_mode = 2
-text = "Play"
+texture_normal = ExtResource("6_yt")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="QuitButton" type="Button" parent="Center/VBox"]
+[node name="DiscordButton" type="TextureButton" parent="Footer"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(15, 15)
 layout_mode = 2
-text = "Quit"
+texture_normal = ExtResource("7_dc")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="SettingsButton" type="TextureButton" parent="Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_normal = ExtResource("8_settings")
+ignore_texture_size = true
+stretch_mode = 5

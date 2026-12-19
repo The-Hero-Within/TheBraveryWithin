@@ -1,52 +1,195 @@
-[gd_scene format=3 uid="uid://bb52f8q0iqmya"]
+[gd_scene load_steps=13 format=3 uid="uid://bb52f8q0iqmya"]
 
 [ext_resource type="Script" uid="uid://o22agsfnvnro" path="res://Scripts/Battle/BattleUI.gd" id="1_gl3jw"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/settings.png" id="2_settings"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Holster.png" id="3_holster"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Bottom_nobuttons.png" id="4_bottom"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/borders_1 - 9slice.png" id="5_border"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_buttons_items.png" id="6_items"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Items_pressed.png" id="7_items_p"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_buttons_Attack.png" id="8_attack"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_buttons_Attack_pressed.png" id="9_attack_p"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Sheriff/SheriffIdle.png" id="10_portrait"]
 
-[node name="BattleUI" type="CanvasLayer" unique_id=613002740]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
+bg_color = Color(0.55, 0.12, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bp"]
+bg_color = Color(0.15, 0.35, 0.62, 1)
+
+[node name="BattleUI" type="CanvasLayer"]
 layer = 100
 script = ExtResource("1_gl3jw")
 
-[node name="ActionPanel" type="PanelContainer" parent="." unique_id=256939146]
-offset_left = 19.999998
-offset_top = 274.0
-offset_right = 90.00001
-offset_bottom = 375.0
-scale = Vector2(0.8, 0.8)
+[node name="HudRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="ActionBox" type="VBoxContainer" parent="ActionPanel" unique_id=1099426320]
+[node name="SettingsButton" type="TextureButton" parent="HudRoot"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -26.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = 22.0
+grow_horizontal = 0
+texture_normal = ExtResource("2_settings")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="TurnOrderPanel" type="TextureRect" parent="HudRoot"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 36.0
+offset_right = 73.0
+offset_bottom = 180.0
+texture = ExtResource("3_holster")
+stretch_mode = 1
+
+[node name="TurnOrderStrip" type="VBoxContainer" parent="HudRoot/TurnOrderPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="BottomHud" type="Control" parent="HudRoot"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="BottomBar" type="TextureRect" parent="HudRoot/BottomHud"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_bottom")
+stretch_mode = 5
+
+[node name="PlayerStatus" type="VBoxContainer" parent="HudRoot/BottomHud"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 120.0
+offset_bottom = 70.0
+theme_override_constants/separation = 2
+
+[node name="PortraitFrame" type="NinePatchRect" parent="HudRoot/BottomHud/PlayerStatus"]
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
+texture = ExtResource("5_border")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
 
-[node name="AttackButton" type="Button" parent="ActionPanel/ActionBox" unique_id=921034350]
+[node name="Portrait" type="TextureRect" parent="HudRoot/BottomHud/PlayerStatus/PortraitFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("10_portrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HpBar" type="ProgressBar" parent="HudRoot/BottomHud/PlayerStatus"]
+custom_minimum_size = Vector2(90, 6)
 layout_mode = 2
-text = "Attack"
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
+max_value = 100.0
+value = 100.0
+show_percentage = false
 
-[node name="ItemButton" type="Button" parent="ActionPanel/ActionBox" unique_id=761426388]
+[node name="BpBar" type="ProgressBar" parent="HudRoot/BottomHud/PlayerStatus"]
+custom_minimum_size = Vector2(90, 6)
 layout_mode = 2
-text = "Item"
+theme_override_styles/fill = SubResource("StyleBoxFlat_bp")
+max_value = 100.0
+value = 100.0
+show_percentage = false
 
-[node name="FleeButton" type="Button" parent="ActionPanel/ActionBox" unique_id=567056036]
+[node name="NameLabel" type="Label" parent="HudRoot/BottomHud/PlayerStatus"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "NAME"
+
+[node name="ActionPanel" type="Control" parent="HudRoot/BottomHud"]
+layout_mode = 0
+offset_left = 128.0
+offset_top = 10.0
+offset_right = 192.0
+offset_bottom = 66.0
+
+[node name="ActionBox" type="VBoxContainer" parent="HudRoot/BottomHud/ActionPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="ItemButton" type="TextureButton" parent="HudRoot/BottomHud/ActionPanel/ActionBox"]
+layout_mode = 2
+texture_normal = ExtResource("6_items")
+texture_pressed = ExtResource("7_items_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="AttackButton" type="TextureButton" parent="HudRoot/BottomHud/ActionPanel/ActionBox"]
+layout_mode = 2
+texture_normal = ExtResource("8_attack")
+texture_pressed = ExtResource("9_attack_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="FleeButton" type="Button" parent="HudRoot/BottomHud/ActionPanel/ActionBox"]
+visible = false
 layout_mode = 2
 text = "Flee"
 
-[node name="InfoPanel" type="PanelContainer" parent="." unique_id=544284946]
-custom_minimum_size = Vector2(530, 58)
-offset_left = 131.0
-offset_top = 276.0
-offset_right = 661.0
-offset_bottom = 373.0
-scale = Vector2(0.8, 0.8)
+[node name="InfoPanel" type="PanelContainer" parent="HudRoot/BottomHud"]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 12.0
+offset_right = 468.0
+offset_bottom = 68.0
 
-[node name="InfoBox" type="VBoxContainer" parent="InfoPanel" unique_id=175458924]
+[node name="InfoBox" type="MarginContainer" parent="HudRoot/BottomHud/InfoPanel"]
 layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
 
-[node name="InfoLabel" type="Label" parent="InfoPanel/InfoBox" unique_id=302283866]
+[node name="InfoLabel" type="Label" parent="HudRoot/BottomHud/InfoPanel/InfoBox"]
 custom_minimum_size = Vector2(1, 1)
 layout_mode = 2
 text = "Choose an action."
 autowrap_mode = 3
-
-[node name="TurnOrderStrip" type="HBoxContainer" parent="." unique_id=1267267980]
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 8.0
-offset_bottom = 8.0
