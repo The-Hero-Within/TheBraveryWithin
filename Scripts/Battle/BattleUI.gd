@@ -35,6 +35,7 @@ signal move_chosen(move: BattleMoveData)
 @onready var _bp_bar: ProgressBar = %BpBar
 @onready var _name_label: Label = %NameLabel
 @onready var _description_label: Label = %DescriptionLabel
+@onready var _portrait: TextureRect = %Portrait
 @onready var _settings_button: BaseButton = %SettingsButton
 
 var _hud_visible: bool = false
@@ -44,7 +45,6 @@ var _display_mode: String = "main"
 var _selected_move_button: BaseButton = null
 var _flee_enabled: bool = true
 var _status_actor: BattleActor = null
-var _portrait: TextureRect = null
 
 
 func _ready() -> void:
@@ -52,7 +52,7 @@ func _ready() -> void:
 	BraveryUITypography.apply_placeholder_label(_name_label, BattleHudLayout.NAME_LABEL_FONT_SIZE)
 	BraveryUITypography.apply_placeholder_label(_description_label)
 	_description_label.visible = false
-	_portrait = _hud_root.get_node_or_null("Portrait") as TextureRect
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_item_button.disabled = true
 	set_battle_hud_visible(false)
 	_set_action_buttons_visible(false)
@@ -117,19 +117,15 @@ func refresh_actor_status(actor: BattleActor) -> void:
 
 func _apply_actor_status(actor: BattleActor) -> void:
 	if actor == null or actor.unit_data == null:
+		_portrait.texture = null
 		return
 	_name_label.text = actor.get_display_name().to_upper()
 	_hp_bar.max_value = actor.unit_data.max_hp
 	_hp_bar.value = actor.current_hp
 	_bp_bar.max_value = actor.unit_data.max_hp
 	_bp_bar.value = actor.unit_data.max_hp
-
-	var sprite: AnimatedSprite2D = actor.get_sprite()
-	if sprite == null or sprite.sprite_frames == null:
-		return
-	var idle: StringName = actor.get_idle_animation_name()
-	if idle != StringName("") and sprite.sprite_frames.has_animation(idle) and _portrait != null:
-		_portrait.texture = sprite.sprite_frames.get_frame_texture(idle, 0)
+	_portrait.texture = _idle_portrait_texture(actor)
+	_portrait.modulate = Color.WHITE
 
 
 func show_main_menu() -> void:
@@ -344,11 +340,7 @@ func _populate_turn_slot_marker(
 	portrait.offset_bottom = 0
 	portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var sprite: AnimatedSprite2D = actor.get_sprite()
-	if sprite != null and sprite.sprite_frames != null:
-		var idle: StringName = actor.get_idle_animation_name()
-		if idle != StringName("") and sprite.sprite_frames.has_animation(idle):
-			portrait.texture = sprite.sprite_frames.get_frame_texture(idle, 0)
+	portrait.texture = _idle_portrait_texture(actor)
 	if is_current:
 		portrait.modulate = current_turn_color
 	elif is_player:
@@ -356,3 +348,15 @@ func _populate_turn_slot_marker(
 	else:
 		portrait.modulate = enemy_turn_color
 	marker.add_child(portrait)
+
+
+func _idle_portrait_texture(actor: BattleActor) -> Texture2D:
+	if actor == null:
+		return null
+	var sprite: AnimatedSprite2D = actor.get_sprite()
+	if sprite == null or sprite.sprite_frames == null:
+		return null
+	var idle: StringName = actor.get_idle_animation_name()
+	if idle == StringName("") or not sprite.sprite_frames.has_animation(idle):
+		return null
+	return sprite.sprite_frames.get_frame_texture(idle, 0)

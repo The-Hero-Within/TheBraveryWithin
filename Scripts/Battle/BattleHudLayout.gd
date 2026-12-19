@@ -71,6 +71,7 @@ static func _apply_input_filters(hud_root: Control) -> void:
 		"TurnOrderStrip/NextTurn",
 		"TurnOrderStrip/LastTurn",
 		"DescriptionLabel",
+		"Portrait",
 		"BottomBarDecor",
 		"HpBar",
 		"BpBar",
