@@ -28,12 +28,9 @@ signal move_chosen(move: BattleMoveData)
 @onready var _attack_button: BaseButton = %AttackButton
 @onready var _item_button: BaseButton = %ItemButton
 @onready var _flee_button: BaseButton = %FleeButton
-@onready var _info_panel: Panel = %InfoPanel
-@onready var _info_label: Label = %InfoLabel
 @onready var _turn_order_strip: Control = %TurnOrderStrip
 @onready var _turn_holster_decor: Panel = %TurnHolsterDecor
 @onready var _bottom_bar_decor: Panel = %BottomBarDecor
-@onready var _portrait: TextureRect = %Portrait
 @onready var _hp_bar: ProgressBar = %HpBar
 @onready var _bp_bar: ProgressBar = %BpBar
 @onready var _name_label: Label = %NameLabel
@@ -46,15 +43,20 @@ var _display_mode: String = "main"
 var _selected_move_button: BaseButton = null
 var _flee_enabled: bool = true
 var _status_actor: BattleActor = null
-var _border_texture: Texture2D = preload("res://Assets/UI/Source/borders_1 - 9slice.png")
+var _info_panel: Panel = null
+var _info_label: Label = null
+var _portrait: TextureRect = null
 
 
 func _ready() -> void:
 	BattleHudLayout.apply(_hud_root)
+	_info_panel = _hud_root.get_node_or_null("InfoPanel") as Panel
+	_info_label = _hud_root.find_child("InfoLabel", true, false) as Label
+	_portrait = _hud_root.get_node_or_null("Portrait") as TextureRect
 	_item_button.disabled = true
 	set_battle_hud_visible(false)
 	_set_action_buttons_visible(false)
-	_info_panel.visible = false
+	_set_info_panel_visible(false)
 	_attack_button.pressed.connect(_on_button_pressed.bind(0))
 	_item_button.pressed.connect(_on_button_pressed.bind(1))
 	_flee_button.pressed.connect(_on_button_pressed.bind(2))
@@ -82,7 +84,7 @@ func set_battle_hud_visible(visible: bool) -> void:
 	_hud_root.visible = visible
 	if not visible:
 		_set_action_buttons_visible(false)
-		_info_panel.visible = false
+		_set_info_panel_visible(false)
 		for child in _turn_order_strip.get_children():
 			child.queue_free()
 
@@ -127,7 +129,7 @@ func _apply_actor_status(actor: BattleActor) -> void:
 	if sprite == null or sprite.sprite_frames == null:
 		return
 	var idle: StringName = actor.get_idle_animation_name()
-	if idle != StringName("") and sprite.sprite_frames.has_animation(idle):
+	if idle != StringName("") and sprite.sprite_frames.has_animation(idle) and _portrait != null:
 		_portrait.texture = sprite.sprite_frames.get_frame_texture(idle, 0)
 
 
@@ -144,9 +146,9 @@ func show_main_menu() -> void:
 		_flee_button.disabled = false
 	else:
 		_flee_button.disabled = true
-	_info_label.text = "Choose an action."
+	_set_info_text("Choose an action.")
 	_set_action_buttons_visible(true)
-	_info_panel.visible = true
+	_set_info_panel_visible(true)
 
 
 func show_move_buttons(moves: Array[BattleMoveData], attacker: BattleActor = null) -> void:
@@ -166,30 +168,40 @@ func show_move_buttons(moves: Array[BattleMoveData], attacker: BattleActor = nul
 		else:
 			btns[i].disabled = true
 			btns[i].modulate = Color(1, 1, 1)
-	_info_label.text = "Choose an attack.\n" + "\n".join(move_summary)
+	_set_info_text("Choose an attack.\n" + "\n".join(move_summary))
 
 
 func enter_targeting_mode(_move: BattleMoveData) -> void:
-	_info_label.text = "Select a target."
+	_set_info_text("Select a target.")
 	if _selected_move_button != null:
 		_selected_move_button.modulate = Color(1.2, 1.2, 0.55, 1.0)
 
 
 func hide_ui() -> void:
 	_set_action_buttons_visible(false)
-	_info_panel.visible = false
+	_set_info_panel_visible(false)
 
 
 func show_message(text: String) -> void:
 	if not _hud_visible:
 		return
 	_set_action_buttons_visible(false)
-	_info_panel.visible = true
-	_info_label.text = text
+	_set_info_panel_visible(true)
+	_set_info_text(text)
 
 
 func show_info(text: String) -> void:
-	_info_label.text = text
+	_set_info_text(text)
+
+
+func _set_info_panel_visible(visible: bool) -> void:
+	if _info_panel != null:
+		_info_panel.visible = visible
+
+
+func _set_info_text(text: String) -> void:
+	if _info_label != null:
+		_info_label.text = text
 
 
 func _on_button_pressed(index: int) -> void:
@@ -218,11 +230,11 @@ func _on_button_unhovered(_index: int) -> void:
 	if _display_mode != "moves":
 		return
 	if _selected_move_button == null:
-		_info_label.text = "Choose an attack."
+		_set_info_text("Choose an attack.")
 
 
 func _show_move_stats(move: BattleMoveData) -> void:
-	_info_label.text = (
+	_set_info_text(
 		move.display_name
 		+ " | Dmg x" + str(move.damage_multiplier)
 		+ " | +Rand " + str(move.random_damage_min) + "-" + str(move.random_damage_max)

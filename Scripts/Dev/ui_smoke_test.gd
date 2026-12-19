@@ -46,10 +46,10 @@ func _run() -> void:
 		var item_btn: TextureButton = ui.get_node("%ItemButton") as TextureButton
 		if not attack_btn.visible:
 			errors.append("BattleUI AttackButton not visible after show_main_menu")
-		var attack_size: Vector2 = attack_btn.get_rect().size
 		var locked: Rect2 = BattleHudLayout.ATTACK_BUTTON
-		if attack_size.x < 100.0 or attack_size.y < 36.0:
-			errors.append("BattleUI AttackButton hit area too small")
+		var attack_size: Vector2 = attack_btn.get_rect().size
+		if attack_size.x < locked.size.x - 1.0 or attack_size.y < locked.size.y - 1.0:
+			errors.append("BattleUI AttackButton size must match BattleHudLayout lock")
 		if attack_btn.position.distance_to(locked.position) > 0.5:
 			errors.append("BattleUI AttackButton position must match BattleHudLayout lock")
 		if item_btn.disabled != true:

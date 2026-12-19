@@ -1,15 +1,13 @@
-[gd_scene load_steps=16 format=3 uid="uid://bb52f8q0iqmya"]
+[gd_scene format=3 uid="uid://bb52f8q0iqmya"]
 
 [ext_resource type="Script" uid="uid://o22agsfnvnro" path="res://Scripts/Battle/BattleUI.gd" id="1_gl3jw"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Source/settings.png" id="2_settings"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Holster.png" id="3_holster"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Bottom_nobuttons.png" id="4_bottom"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Source/borders_1 - 9slice.png" id="5_border"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_buttons_items.png" id="6_items"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Items_pressed.png" id="7_items_p"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_buttons_Attack.png" id="8_attack"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_buttons_Attack_pressed.png" id="9_attack_p"]
-[ext_resource type="Texture2D" path="res://Assets/Characters/Sheriff/SheriffIdle.png" id="10_portrait"]
+[ext_resource type="Texture2D" uid="uid://buyfmukm14no1" path="res://Assets/UI/Source/settings.png" id="2_settings"]
+[ext_resource type="Texture2D" uid="uid://ctcwnjfifo5e0" path="res://Assets/UI/Source/UI_Holster.png" id="3_holster"]
+[ext_resource type="Texture2D" uid="uid://c0lup0s3qogra" path="res://Assets/UI/Source/UI_Bottom_nobuttons.png" id="4_bottom"]
+[ext_resource type="Texture2D" uid="uid://c8d64x5httoi1" path="res://Assets/UI/Source/UI_buttons_items.png" id="6_items"]
+[ext_resource type="Texture2D" uid="uid://cfxs5pvu1orux" path="res://Assets/UI/Source/UI_Buttons_Items_pressed.png" id="7_items_p"]
+[ext_resource type="Texture2D" uid="uid://cboubjwml2ur" path="res://Assets/UI/Source/UI_buttons_Attack.png" id="8_attack"]
+[ext_resource type="Texture2D" uid="uid://bpp0ue7syndqj" path="res://Assets/UI/Source/UI_buttons_Attack_pressed.png" id="9_attack_p"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_holster"]
 texture = ExtResource("3_holster")
@@ -26,18 +24,11 @@ bg_color = Color(0.62, 0.14, 0.11, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bp"]
 bg_color = Color(0.18, 0.38, 0.68, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info"]
-bg_color = Color(0.08, 0.07, 0.06, 0.15)
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-
-[node name="BattleUI" type="CanvasLayer"]
+[node name="BattleUI" type="CanvasLayer" unique_id=1495456188]
 layer = 100
 script = ExtResource("1_gl3jw")
 
-[node name="HudRoot" type="Control" parent="."]
+[node name="HudRoot" type="Control" parent="." unique_id=1102991882]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
@@ -47,128 +38,94 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TurnHolsterDecor" type="Panel" parent="HudRoot"]
+[node name="TurnHolsterDecor" type="Panel" parent="HudRoot" unique_id=1383914561]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 4.0
-offset_top = 212.0
-offset_right = 73.0
-offset_bottom = 356.0
+offset_right = 69.0
+offset_bottom = 144.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_holster")
 
-[node name="TurnOrderStrip" type="Control" parent="HudRoot"]
+[node name="TurnOrderStrip" type="Control" parent="HudRoot" unique_id=469457008]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 14.0
-offset_top = 222.0
-offset_right = 63.0
-offset_bottom = 346.0
+anchors_preset = 0
+offset_top = 10.0
+offset_right = 49.0
+offset_bottom = 134.0
 mouse_filter = 2
 
-[node name="BottomBarDecor" type="Panel" parent="HudRoot"]
+[node name="BottomBarDecor" type="Panel" parent="HudRoot" unique_id=136671179]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 73.0
-offset_top = 280.0
-offset_right = 553.0
-offset_bottom = 356.0
+offset_left = -1.0
+offset_top = 253.0
+offset_right = 640.0
+offset_bottom = 360.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_bottom")
 
-[node name="PortraitFrame" type="NinePatchRect" parent="HudRoot"]
-layout_mode = 0
-offset_left = 85.0
-offset_top = 288.0
-offset_right = 133.0
-offset_bottom = 336.0
-mouse_filter = 2
-texture = ExtResource("5_border")
-patch_margin_left = 8
-patch_margin_top = 8
-patch_margin_right = 8
-patch_margin_bottom = 8
-
-[node name="Portrait" type="TextureRect" parent="HudRoot"]
+[node name="HpBar" type="ProgressBar" parent="HudRoot" unique_id=394360706]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 89.0
-offset_top = 292.0
-offset_right = 129.0
-offset_bottom = 332.0
-mouse_filter = 2
-texture = ExtResource("10_portrait")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="HpBar" type="ProgressBar" parent="HudRoot"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 85.0
-offset_top = 338.0
-offset_right = 189.0
-offset_bottom = 347.0
+offset_left = 4.0
+offset_top = 309.0
+offset_right = 98.0
+offset_bottom = 318.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
-max_value = 100.0
 value = 100.0
 show_percentage = false
 
-[node name="BpBar" type="ProgressBar" parent="HudRoot"]
+[node name="BpBar" type="ProgressBar" parent="HudRoot" unique_id=1445005554]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 85.0
-offset_top = 349.0
-offset_right = 189.0
-offset_bottom = 358.0
+offset_left = 4.0
+offset_top = 322.0
+offset_right = 98.0
+offset_bottom = 331.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_bp")
-max_value = 100.0
 value = 100.0
 show_percentage = false
 
-[node name="NameLabel" type="Label" parent="HudRoot"]
+[node name="NameLabel" type="Label" parent="HudRoot" unique_id=834512366]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 85.0
-offset_top = 358.0
-offset_right = 189.0
-offset_bottom = 372.0
-mouse_filter = 2
+offset_top = 340.0
+offset_right = 104.0
+offset_bottom = 354.0
 theme_override_font_sizes/font_size = 8
 text = "NAME"
 horizontal_alignment = 1
 
-[node name="ItemButton" type="TextureButton" parent="HudRoot"]
+[node name="ItemButton" type="TextureButton" parent="HudRoot" unique_id=680205118]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 197.0
-offset_top = 288.0
-offset_right = 317.0
-offset_bottom = 328.0
-mouse_filter = 0
+offset_left = 103.0
+offset_top = 322.0
+offset_right = 182.0
+offset_bottom = 356.0
 disabled = true
 texture_normal = ExtResource("6_items")
 texture_pressed = ExtResource("7_items_p")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="AttackButton" type="TextureButton" parent="HudRoot"]
+[node name="AttackButton" type="TextureButton" parent="HudRoot" unique_id=1161143976]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 197.0
-offset_top = 330.0
-offset_right = 317.0
-offset_bottom = 370.0
-mouse_filter = 0
+offset_left = 103.0
+offset_top = 293.0
+offset_right = 181.0
+offset_bottom = 324.0
 texture_normal = ExtResource("8_attack")
 texture_pressed = ExtResource("9_attack_p")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="FleeButton" type="Button" parent="HudRoot"]
+[node name="FleeButton" type="Button" parent="HudRoot" unique_id=71393044]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
@@ -176,39 +133,15 @@ offset_left = 197.0
 offset_top = 330.0
 offset_right = 317.0
 offset_bottom = 350.0
-mouse_filter = 0
 text = "Flee"
 
-[node name="InfoPanel" type="Panel" parent="HudRoot"]
+[node name="SettingsButton" type="TextureButton" parent="HudRoot" unique_id=2104013232]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 273.0
-offset_top = 286.0
-offset_right = 545.0
-offset_bottom = 350.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_info")
-
-[node name="InfoLabel" type="Label" parent="HudRoot/InfoPanel"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 8.0
-offset_top = 4.0
-offset_right = 264.0
-offset_bottom = 60.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 9
-text = "Choose an action."
-autowrap_mode = 3
-
-[node name="SettingsButton" type="TextureButton" parent="HudRoot"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 620.0
-offset_top = 4.0
-offset_right = 636.0
-offset_bottom = 20.0
-mouse_filter = 0
+offset_left = 608.0
+offset_top = 13.0
+offset_right = 624.0
+offset_bottom = 29.0
 texture_normal = ExtResource("2_settings")
 ignore_texture_size = true
 stretch_mode = 5
