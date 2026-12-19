@@ -49,6 +49,7 @@ var _border_texture: Texture2D = preload("res://Assets/UI/Source/borders_1 - 9sl
 
 
 func _ready() -> void:
+	_apply_mockup_layout()
 	set_battle_hud_visible(false)
 	_action_panel.visible = false
 	_info_panel.visible = false
@@ -65,6 +66,22 @@ func _ready() -> void:
 	_settings_button.pressed.connect(func() -> void:
 		push_warning("BattleUI: Settings / pause not implemented yet.")
 	)
+
+
+func _apply_mockup_layout() -> void:
+	_place_rect(_settings_button, UILayoutConstants.HUD_SETTINGS_RECT)
+	var turn_panel: Control = %TurnColumnPanel
+	_place_rect(turn_panel, UILayoutConstants.HUD_TURN_COLUMN_RECT)
+	var bar_panel: Control = %BottomBarPanel
+	_place_rect(bar_panel, UILayoutConstants.HUD_BOTTOM_BAR_RECT)
+	_info_panel.custom_minimum_size.x = UILayoutConstants.HUD_LOG_MIN_WIDTH
+	_action_panel.custom_minimum_size = UILayoutConstants.HUD_ACTIONS_COLUMN_SIZE
+
+
+static func _place_rect(control: Control, rect: Rect2) -> void:
+	control.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	control.position = rect.position
+	control.size = rect.size
 
 
 func set_battle_hud_visible(visible: bool) -> void:
