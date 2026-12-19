@@ -124,7 +124,9 @@ func _apply_actor_status(actor: BattleActor) -> void:
 	_hp_bar.value = actor.current_hp
 	_bp_bar.max_value = actor.unit_data.max_hp
 	_bp_bar.value = actor.unit_data.max_hp
-	_portrait.texture = _idle_portrait_texture(actor)
+	var portrait_tex: Texture2D = _idle_portrait_texture(actor)
+	_portrait.texture = portrait_tex
+	_portrait.visible = portrait_tex != null
 	_portrait.modulate = Color.WHITE
 
 
@@ -164,10 +166,12 @@ func show_move_buttons(moves: Array[BattleMoveData], attacker: BattleActor = nul
 			btns[i].disabled = true
 			btns[i].modulate = Color(1, 1, 1)
 	_set_info_text("Choose an attack.\n" + "\n".join(move_summary))
+	_set_info_panel_visible(true)
 
 
 func enter_targeting_mode(_move: BattleMoveData) -> void:
 	_set_info_text("Select a target.")
+	_set_info_panel_visible(true)
 	if _selected_move_button != null:
 		_selected_move_button.modulate = Color(1.2, 1.2, 0.55, 1.0)
 
@@ -187,6 +191,8 @@ func show_message(text: String) -> void:
 
 func show_info(text: String) -> void:
 	_set_info_text(text)
+	if _hud_visible:
+		_set_info_panel_visible(true)
 
 
 func _set_info_panel_visible(visible: bool) -> void:

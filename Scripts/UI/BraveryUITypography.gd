@@ -5,9 +5,10 @@ class_name BraveryUITypography
 
 const THEME_PATH: String = "res://Assets/UI/bravery_ui_theme.tres"
 
+## Interior fill sampled from UI_buttons_Attack / UI_buttons_items center (not border browns).
 const FILL: Color = Color("#b4947d")
-const OUTLINE: Color = Color("#4a2e22")
-const SHADOW: Color = Color("#594235")
+const OUTLINE: Color = Color("#6e5442")
+const SHADOW: Color = Color("#5c4538")
 
 const PLACEHOLDER_FONT_SIZE: int = 8
 const OUTLINE_SIZE: int = 1
