@@ -47,8 +47,11 @@ func _run() -> void:
 		if not attack_btn.visible:
 			errors.append("BattleUI AttackButton not visible after show_main_menu")
 		var attack_size: Vector2 = attack_btn.get_rect().size
+		var locked: Rect2 = BattleHudLayout.ATTACK_BUTTON
 		if attack_size.x < 100.0 or attack_size.y < 36.0:
 			errors.append("BattleUI AttackButton hit area too small")
+		if attack_btn.position.distance_to(locked.position) > 0.5:
+			errors.append("BattleUI AttackButton position must match BattleHudLayout lock")
 		if item_btn.disabled != true:
 			errors.append("BattleUI ITEMS must stay disabled stub")
 		ui.queue_free()

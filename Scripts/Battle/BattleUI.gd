@@ -50,7 +50,7 @@ var _border_texture: Texture2D = preload("res://Assets/UI/Source/borders_1 - 9sl
 
 
 func _ready() -> void:
-	# Editor hand-placement: do not override offsets from UILayoutConstants on _ready.
+	BattleHudLayout.apply(_hud_root)
 	_item_button.disabled = true
 	set_battle_hud_visible(false)
 	_set_action_buttons_visible(false)
@@ -286,7 +286,7 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 	_turn_holster_decor.visible = true
 
 	var row_y: float = 0.0
-	const ROW_HEIGHT: float = 30.0
+	const ROW_HEIGHT: float = BattleHudLayout.TURN_ORDER_ROW_HEIGHT
 	for i in range(mini(upcoming.size(), turn_order_visible_slots)):
 		var actor: BattleActor = upcoming[i]
 		var is_player: bool = player_actors.has(actor) or actor.is_in_group("battle_players")
@@ -299,7 +299,7 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 
 		var frame := ColorRect.new()
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var sz: int = UILayoutConstants.TURN_ORDER_PORTRAIT_SIZE
+		var sz: int = BattleHudLayout.TURN_ORDER_PORTRAIT_SIZE
 		frame.custom_minimum_size = Vector2(sz, sz)
 		frame.color = Color(0.18, 0.17, 0.16, 0.85)
 		row.add_child(frame)
