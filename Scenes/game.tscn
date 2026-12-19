@@ -31,13 +31,13 @@ tile_map_data = PackedByteArray("AAAMAAkAAAAAAAEAAAANAAkAAAABAAEAAAAOAAkAAAAAAAE
 tile_set = SubResource("TileSet_feb5d")
 
 [node name="Sheriff" parent="." unique_id=1062781216 instance=ExtResource("15_shrf")]
-position = Vector2(162, 222)
+position = Vector2(-33, 234)
 
 [node name="Deputy" parent="." unique_id=1690507656 instance=ExtResource("16_dpty")]
-position = Vector2(110, 265)
+position = Vector2(-132, 283)
 
 [node name="Snake" parent="." unique_id=1729759981 instance=ExtResource("9_hve3p")]
-position = Vector2(332, 223)
+position = Vector2(215, 248)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1737279903]
 position = Vector2(116, 222)
