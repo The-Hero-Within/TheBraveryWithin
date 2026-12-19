@@ -68,14 +68,8 @@ func _ready() -> void:
 
 
 func _frame_battle_camera() -> void:
+	## Position comes from `game.tscn`; only sync zoom for combat.
 	camera.zoom = battle_camera_zoom
-	var anchor: Node2D = null
-	if player_actors.size() > 0 and player_actors[0] != null:
-		anchor = player_actors[0]
-	elif enemy_actors.size() > 0 and enemy_actors[0] != null:
-		anchor = enemy_actors[0]
-	if anchor != null:
-		camera.global_position = anchor.global_position + UILayoutConstants.BATTLE_CAMERA_OFFSET
 
 
 func _build_dodge_prompt() -> void:

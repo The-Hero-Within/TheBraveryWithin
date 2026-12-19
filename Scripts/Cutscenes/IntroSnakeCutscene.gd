@@ -18,6 +18,8 @@ class_name IntroSnakeCutscene
 @export var fade_in_seconds: float = 0.45
 @export var intro_camera_zoom: Vector2 = UILayoutConstants.INTRO_CAMERA_ZOOM
 @export var intro_camera_offset: Vector2 = UILayoutConstants.BATTLE_CAMERA_OFFSET
+## When true, keep actor and camera transforms from `game.tscn` (fade only, no walk).
+@export var respect_scene_layout: bool = true
 
 var walking_to_snake: bool = false
 var cutscene_started: bool = false
@@ -31,7 +33,8 @@ func _ready() -> void:
 	_hide_legacy_dialogue()
 	camera.enabled = true
 	camera.zoom = intro_camera_zoom
-	camera.global_position = sheriff.global_position + intro_camera_offset
+	if not respect_scene_layout:
+		camera.global_position = sheriff.global_position + intro_camera_offset
 
 	play_animation_if_available(sheriff_sprite, "SheriffIdle")
 	play_animation_if_available(deputy_sprite, "SheriffIdle")
@@ -94,6 +97,12 @@ func start_intro() -> void:
 	cutscene_started = true
 	CutsceneManager.register_cutscene(self)
 	camera.zoom = intro_camera_zoom
+	if respect_scene_layout:
+		play_animation_if_available(sheriff_sprite, "SheriffIdle")
+		play_animation_if_available(deputy_sprite, "SheriffIdle")
+		play_animation_if_available(snake_sprite, "SnakeIdle")
+		_finish_intro_and_start_battle()
+		return
 	start_walking()
 
 

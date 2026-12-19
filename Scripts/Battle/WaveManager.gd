@@ -13,6 +13,7 @@ var wave_is_revealed_waiting_to_start: bool = false
 var active_encounter_waves: Array[Resource] = []
 
 var _encounter: Resource = null
+var _enemy_spawn_anchor: Vector2 = Vector2.ZERO
 
 
 func initialize(encounter: Resource, wave_count_fallback: int) -> void:
@@ -58,10 +59,22 @@ func spawn_current_wave(parent: Node) -> void:
 		push_warning("Wave data missing get_enemy_scenes()")
 		return
 
+	var enemy_scenes: Array[PackedScene] = wave.get_enemy_scenes()
+
+	if current_wave_number == 1:
+		var placed: Array[BattleActor] = _scene_placed_enemies(parent)
+		if placed.size() >= enemy_scenes.size() and enemy_scenes.size() > 0:
+			var anchor: Node2D = placed[0] as Node2D
+			if anchor != null:
+				_enemy_spawn_anchor = anchor.global_position
+			for actor in placed:
+				if actor.unit_data != null:
+					actor.current_hp = actor.unit_data.max_hp
+			return
+
 	if remove_scene_enemies_on_spawn:
 		clear_all_enemies()
 
-	var enemy_scenes: Array[PackedScene] = wave.get_enemy_scenes()
 	var i: int = 0
 	for packed in enemy_scenes:
 		i += 1
@@ -73,12 +86,18 @@ func spawn_current_wave(parent: Node) -> void:
 		parent.add_child(instance)
 		instance.add_to_group("battle_enemies")
 
-		if instance is Node2D and i > 1:
-			var offset := Vector2(
-				enemy_spawn_spacing.x * float(i - 1),
-				enemy_spawn_spacing.y * float((i - 1) % 2)
-			)
-			(instance as Node2D).position += offset
+		if instance is Node2D:
+			var node2d := instance as Node2D
+			if _enemy_spawn_anchor != Vector2.ZERO:
+				node2d.global_position = _enemy_spawn_anchor
+			if i == 1 and _enemy_spawn_anchor == Vector2.ZERO:
+				_enemy_spawn_anchor = node2d.global_position
+			if i > 1:
+				var offset := Vector2(
+					enemy_spawn_spacing.x * float(i - 1),
+					enemy_spawn_spacing.y * float((i - 1) % 2)
+				)
+				node2d.position += offset
 
 		if instance is BattleActor:
 			var actor := instance as BattleActor
@@ -101,3 +120,16 @@ func clear_all_enemies() -> void:
 
 func _is_endless() -> bool:
 	return _encounter != null and _encounter.has_method("is_endless") and _encounter.call("is_endless")
+
+
+func _scene_placed_enemies(parent: Node) -> Array[BattleActor]:
+	var result: Array[BattleActor] = []
+	for node in get_tree().get_nodes_in_group("battle_enemies"):
+		if node == null or node.is_queued_for_deletion():
+			continue
+		if not node is BattleActor or not parent.is_ancestor_of(node):
+			continue
+		if String(node.name).begins_with("Wave"):
+			continue
+		result.append(node as BattleActor)
+	return result
