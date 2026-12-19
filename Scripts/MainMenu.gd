@@ -4,13 +4,20 @@ extends Control
 
 
 func _ready() -> void:
+	%PlayButton.disabled = true
 	%PlayButton.pressed.connect(_on_play_pressed)
+	%ArcadeButton.pressed.connect(_on_arcade_pressed)
 	%YoutubeButton.pressed.connect(_on_youtube_pressed)
 	%DiscordButton.pressed.connect(_on_discord_pressed)
 	%SettingsButton.pressed.connect(_on_settings_pressed)
 
 
 func _on_play_pressed() -> void:
+	# Campaign / PLAY is not wired yet; keep greyed art + disabled flag.
+	%ComingSoonLabel.visible = true
+
+
+func _on_arcade_pressed() -> void:
 	get_tree().change_scene_to_file(arcade_scene)
 
 

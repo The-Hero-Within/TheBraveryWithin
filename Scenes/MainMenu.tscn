@@ -1,8 +1,10 @@
-[gd_scene load_steps=7 format=3 uid="uid://cmainmenustubarcade"]
+[gd_scene load_steps=9 format=3 uid="uid://cmainmenustubarcade"]
 
 [ext_resource type="Script" path="res://Scripts/MainMenu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Title.png" id="2_title"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Play_greyed.png" id="3_play"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Arcade.png" id="4_arcade"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Arcade_Pressed.png" id="5_arcade_p"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_YT.png" id="6_yt"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_DC.png" id="7_dc"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/settings.png" id="8_settings"]
@@ -23,52 +25,80 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="TitleArt" type="TextureRect" parent="."]
+[node name="ScreenMargin" type="MarginContainer" parent="."]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -118.5
-offset_top = 28.0
-offset_right = 118.5
-offset_bottom = 166.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="ScreenVBox" type="VBoxContainer" parent="ScreenMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="MenuCenter" type="CenterContainer" parent="ScreenMargin/ScreenVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MenuVBox" type="VBoxContainer" parent="ScreenMargin/ScreenVBox/MenuCenter"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="TitleArt" type="TextureRect" parent="ScreenMargin/ScreenVBox/MenuCenter/MenuVBox"]
+custom_minimum_size = Vector2(237, 138)
+layout_mode = 2
+size_flags_horizontal = 4
 texture = ExtResource("2_title")
 stretch_mode = 5
 
-[node name="PlayButton" type="TextureButton" parent="."]
+[node name="PlayButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/MenuCenter/MenuVBox"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -66.0
-offset_top = 178.0
-offset_right = 66.0
-offset_bottom = 224.0
-grow_horizontal = 2
+custom_minimum_size = Vector2(132, 46)
+layout_mode = 2
+size_flags_horizontal = 4
 texture_normal = ExtResource("3_play")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Footer" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -72.0
-offset_top = -28.0
-offset_right = -8.0
-offset_bottom = -8.0
-grow_horizontal = 0
-grow_vertical = 0
+[node name="ArcadeButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/MenuCenter/MenuVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("4_arcade")
+texture_pressed = ExtResource("5_arcade_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ComingSoonLabel" type="Label" parent="ScreenMargin/ScreenVBox/MenuCenter/MenuVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Campaign coming soon."
+horizontal_alignment = 1
+
+[node name="FooterMargin" type="MarginContainer" parent="ScreenMargin/ScreenVBox"]
+layout_mode = 2
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="FooterHBox" type="HBoxContainer" parent="ScreenMargin/ScreenVBox/FooterMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
 theme_override_constants/separation = 6
 
-[node name="YoutubeButton" type="TextureButton" parent="Footer"]
+[node name="YoutubeButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/FooterMargin/FooterHBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(16, 14)
 layout_mode = 2
@@ -76,7 +106,7 @@ texture_normal = ExtResource("6_yt")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="DiscordButton" type="TextureButton" parent="Footer"]
+[node name="DiscordButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/FooterMargin/FooterHBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(15, 15)
 layout_mode = 2
@@ -84,7 +114,7 @@ texture_normal = ExtResource("7_dc")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="SettingsButton" type="TextureButton" parent="Footer"]
+[node name="SettingsButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/FooterMargin/FooterHBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2

@@ -3,6 +3,8 @@ extends SceneTree
 ## Headless UI smoke test — run:
 ## Godot --path . --headless -s res://Scripts/Dev/ui_smoke_test.gd
 
+const _LAYOUT = preload("res://Scripts/UI/UILayoutConstants.gd")
+
 
 func _init() -> void:
 	call_deferred("_run")
@@ -11,16 +13,22 @@ func _init() -> void:
 func _run() -> void:
 	var errors: PackedStringArray = []
 
+	if _LAYOUT.DESIGN_SIZE != Vector2(640, 360):
+		errors.append("UILayoutConstants DESIGN_SIZE not 640x360")
+
 	var menu_scene: PackedScene = load("res://Scenes/MainMenu.tscn")
 	if menu_scene == null:
 		errors.append("Failed to load MainMenu.tscn")
 	else:
 		var menu: Node = menu_scene.instantiate()
 		root.add_child(menu)
-		if menu.get_node_or_null("%PlayButton") == null:
-			errors.append("MainMenu missing %PlayButton")
-		if menu.get_node_or_null("%ArcadeButton") != null:
-			errors.append("MainMenu should not expose %ArcadeButton")
+		await process_frame
+		var play_btn: BaseButton = menu.get_node("%PlayButton") as BaseButton
+		var arcade_btn: BaseButton = menu.get_node("%ArcadeButton") as BaseButton
+		if play_btn == null or arcade_btn == null:
+			errors.append("MainMenu missing Play or Arcade button")
+		elif not play_btn.disabled:
+			errors.append("MainMenu PLAY must be disabled (campaign stub)")
 		menu.queue_free()
 
 	var battle_ui_scene: PackedScene = load("res://Scenes/BattleUI.tscn")
@@ -31,11 +39,9 @@ func _run() -> void:
 		root.add_child(ui)
 		await process_frame
 		ui.show_main_menu()
-		if not ui.get_node("HudRoot/BottomHud/ActionPanel").visible:
-			errors.append("BattleUI action panel not visible after show_main_menu")
-		var item_btn: TextureButton = ui.get_node(
-			"HudRoot/BottomHud/ActionPanel/ActionBox/ItemButton"
-		) as TextureButton
+		if not ui.get_node("%ActionVBox").visible:
+			errors.append("BattleUI action column not visible after show_main_menu")
+		var item_btn: TextureButton = ui.get_node("%ItemButton") as TextureButton
 		if item_btn.custom_minimum_size.y < 1.0:
 			errors.append("BattleUI ItemButton has no minimum size")
 		ui.queue_free()

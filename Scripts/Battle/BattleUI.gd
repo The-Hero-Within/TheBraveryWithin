@@ -24,18 +24,26 @@ signal move_chosen(move: BattleMoveData)
 @export_group("Timing")
 @export var enemy_turn_pause_seconds: float = 0.5
 
-@onready var _action_panel: Control = $HudRoot/BottomHud/ActionPanel
-@onready var _attack_button: BaseButton = $HudRoot/BottomHud/ActionPanel/ActionBox/AttackButton
-@onready var _item_button: BaseButton = $HudRoot/BottomHud/ActionPanel/ActionBox/ItemButton
-@onready var _flee_button: BaseButton = $HudRoot/BottomHud/ActionPanel/ActionBox/FleeButton
-@onready var _info_panel: PanelContainer = $HudRoot/BottomHud/InfoPanel
-@onready var _info_label: Label = $HudRoot/BottomHud/InfoPanel/InfoBox/InfoLabel
-@onready var _turn_order_strip: VBoxContainer = $HudRoot/TurnOrderPanel/TurnOrderStrip
-@onready var _portrait: TextureRect = $HudRoot/BottomHud/PlayerStatus/PortraitFrame/Portrait
-@onready var _hp_bar: ProgressBar = $HudRoot/BottomHud/PlayerStatus/HpBar
-@onready var _bp_bar: ProgressBar = $HudRoot/BottomHud/PlayerStatus/BpBar
-@onready var _name_label: Label = $HudRoot/BottomHud/PlayerStatus/NameLabel
-@onready var _settings_button: BaseButton = $HudRoot/SettingsButton
+@onready var _action_panel: Control = %ActionVBox
+@onready var _attack_button: BaseButton = %AttackButton
+@onready var _item_button: BaseButton = %ItemButton
+@onready var _flee_button: BaseButton = %FleeButton
+@onready var _info_panel: PanelContainer = %InfoPanel
+@onready var _info_label: Label = %InfoLabel
+@onready var _turn_order_strip: VBoxContainer = %TurnOrderStrip
+@onready var _portrait: TextureRect = (
+	$HudRoot/ScreenMargin/ScreenHBox/BodyColumn/BottomCenter/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/PortraitFrame/Portrait
+)
+@onready var _hp_bar: ProgressBar = (
+	$HudRoot/ScreenMargin/ScreenHBox/BodyColumn/BottomCenter/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/HpBar
+)
+@onready var _bp_bar: ProgressBar = (
+	$HudRoot/ScreenMargin/ScreenHBox/BodyColumn/BottomCenter/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/BpBar
+)
+@onready var _name_label: Label = (
+	$HudRoot/ScreenMargin/ScreenHBox/BodyColumn/BottomCenter/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/NameLabel
+)
+@onready var _settings_button: BaseButton = %SettingsButton
 
 var _current_moves: Array[BattleMoveData] = []
 var _display_mode: String = "main"
