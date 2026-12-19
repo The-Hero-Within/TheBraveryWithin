@@ -92,10 +92,10 @@ stretch_mode = 5
 [node name="DescriptionLabel" type="Label" parent="HudRoot" unique_id=2018831044]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 280.0
+offset_left = 291.0
 offset_top = 415.0
-offset_right = 880.0
-offset_bottom = 480.0
+offset_right = 941.0
+offset_bottom = 532.0
 text = "Combat messages appear here."
 autowrap_mode = 3
 
@@ -111,9 +111,9 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_bottom")
 [node name="HpBar" type="ProgressBar" parent="HudRoot" unique_id=394360706]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 7.0
+offset_left = 8.0
 offset_top = 468.0
-offset_right = 147.0
+offset_right = 148.0
 offset_bottom = 481.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
@@ -124,9 +124,9 @@ show_percentage = false
 [node name="BpBar" type="ProgressBar" parent="HudRoot" unique_id=1445005554]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 7.0
+offset_left = 8.0
 offset_top = 486.0
-offset_right = 147.0
+offset_right = 148.0
 offset_bottom = 499.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
