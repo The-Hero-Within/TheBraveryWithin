@@ -20,6 +20,10 @@ config/icon="res://icon.svg"
 CutsceneManager="*uid://d2386gw5glt51"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
+[gui]
+
+theme/custom="res://Assets/UI/bravery_ui_theme.tres"
+
 [display]
 
 window/size/viewport_width=640

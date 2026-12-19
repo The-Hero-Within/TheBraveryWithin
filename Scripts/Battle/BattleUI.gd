@@ -50,6 +50,7 @@ var _portrait: TextureRect = null
 
 func _ready() -> void:
 	BattleHudLayout.apply(_hud_root)
+	BraveryUITypography.apply_placeholder_label(_name_label)
 	_info_panel = _hud_root.get_node_or_null("InfoPanel") as Panel
 	_info_label = _hud_root.find_child("InfoLabel", true, false) as Label
 	_portrait = _hud_root.get_node_or_null("Portrait") as TextureRect

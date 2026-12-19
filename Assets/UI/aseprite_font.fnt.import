@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cgd83wvost2mv"
+path="res://.godot/imported/aseprite_font.fnt-a480936be1c9d8109fc66de2926d8dc9.fontdata"
+
+[deps]
+
+source_file="res://Assets/UI/aseprite_font.fnt"
+dest_files=["res://.godot/imported/aseprite_font.fnt-a480936be1c9d8109fc66de2926d8dc9.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2
