@@ -100,20 +100,6 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
 value = 100.0
 show_percentage = false
 
-[node name="HpValueLabel" type="Label" parent="HudRoot/HpBar"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 8
-text = "100/100"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="BpBar" type="ProgressBar" parent="HudRoot" unique_id=1445005554]
 unique_name_in_owner = true
 layout_mode = 0
@@ -126,6 +112,19 @@ theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_bp")
 value = 100.0
 show_percentage = false
+
+[node name="HpValueLabel" type="Label" parent="HudRoot"]
+unique_name_in_owner = true
+z_index = 100
+layout_mode = 0
+offset_left = 8.0
+offset_top = 468.0
+offset_right = 148.0
+offset_bottom = 481.0
+mouse_filter = 2
+text = "100/100"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="NameLabel" type="Label" parent="HudRoot" unique_id=834512366]
 unique_name_in_owner = true
