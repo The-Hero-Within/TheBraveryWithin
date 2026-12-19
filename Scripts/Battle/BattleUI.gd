@@ -54,7 +54,6 @@ var _border_texture: Texture2D = preload("res://Assets/UI/Source/borders_1 - 9sl
 func _ready() -> void:
 	_apply_mockup_layout()
 	_apply_input_layers()
-	_turn_holster_decor.visible = false
 	_item_button.disabled = true
 	set_battle_hud_visible(false)
 	_action_panel.visible = false
@@ -79,10 +78,30 @@ func _apply_mockup_layout() -> void:
 	_place_rect(_turn_holster_decor, UILayoutConstants.HUD_TURN_COLUMN_RECT)
 	_place_rect(_bottom_bar_decor, UILayoutConstants.HUD_BOTTOM_BAR_RECT)
 	_place_rect(_bottom_bar_controls, UILayoutConstants.HUD_BOTTOM_BAR_RECT)
-	_info_panel.custom_minimum_size.x = UILayoutConstants.HUD_LOG_MIN_WIDTH
-	_action_panel.custom_minimum_size = UILayoutConstants.HUD_ACTIONS_COLUMN_SIZE
-	_attack_button.custom_minimum_size = UILayoutConstants.ACTION_BUTTON_SIZE
-	_item_button.custom_minimum_size = UILayoutConstants.ACTION_BUTTON_SIZE
+	_info_panel.custom_minimum_size.x = UILayoutConstants.HUD_BAR_LOG_MIN_WIDTH
+	_action_panel.custom_minimum_size = Vector2(
+		UILayoutConstants.HUD_BAR_ACTIONS_WIDTH,
+		UILayoutConstants.HUD_ACTIONS_COLUMN_SIZE.y
+	)
+	var player_status: Control = _bottom_bar_controls.get_node_or_null(
+		"BottomBarMargin/BottomBarHBox/PlayerStatus"
+	) as Control
+	if player_status != null:
+		player_status.custom_minimum_size.x = UILayoutConstants.HUD_BAR_STATUS_WIDTH
+	var bar_margin: MarginContainer = _bottom_bar_controls.get_node("BottomBarMargin") as MarginContainer
+	if bar_margin != null:
+		bar_margin.add_theme_constant_override("margin_left", UILayoutConstants.BOTTOM_BAR_MARGIN_LEFT)
+		bar_margin.add_theme_constant_override("margin_top", UILayoutConstants.BOTTOM_BAR_MARGIN_TOP)
+		bar_margin.add_theme_constant_override("margin_right", UILayoutConstants.BOTTOM_BAR_MARGIN_RIGHT)
+		bar_margin.add_theme_constant_override("margin_bottom", UILayoutConstants.BOTTOM_BAR_MARGIN_BOTTOM)
+	_attack_button.custom_minimum_size = UILayoutConstants.ACTION_BUTTON_HIT_SIZE
+	_item_button.custom_minimum_size = UILayoutConstants.ACTION_BUTTON_HIT_SIZE
+	var portrait_frame: Control = _portrait.get_parent() as Control
+	if portrait_frame != null:
+		portrait_frame.custom_minimum_size = Vector2(
+			UILayoutConstants.HUD_PORTRAIT_SIZE,
+			UILayoutConstants.HUD_PORTRAIT_SIZE
+		)
 
 
 func _apply_input_layers() -> void:
@@ -314,11 +333,11 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 	for child in _turn_order_strip.get_children():
 		child.queue_free()
 
-	if turn_order_visible_slots <= 0:
+	if turn_order_visible_slots <= 0 or not _hud_visible:
 		_turn_holster_decor.visible = false
 		return
 
-	_turn_holster_decor.visible = false
+	_turn_holster_decor.visible = true
 
 	for i in range(mini(upcoming.size(), turn_order_visible_slots)):
 		var actor: BattleActor = upcoming[i]
