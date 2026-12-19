@@ -73,8 +73,8 @@ func _ready() -> void:
 
 
 func _apply_placeholder_typography() -> void:
-	BraveryUITypography.apply_placeholder_label(_name_label, BattleHudLayout.NAME_LABEL_FONT_SIZE)
-	BraveryUITypography.apply_placeholder_label(_description_label)
+	BraveryUITypography.apply_name_label(_name_label, BattleHudLayout.NAME_LABEL_FONT_SIZE)
+	BraveryUITypography.apply_description_label(_description_label)
 
 
 func _set_action_buttons_visible(visible: bool) -> void:
