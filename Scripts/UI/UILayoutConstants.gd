@@ -18,6 +18,9 @@ const INTRO_CAMERA_ZOOM: Vector2 = BATTLE_CAMERA_ZOOM
 const ENCOUNTER_CAMERA_ZOOM: Vector2 = BATTLE_CAMERA_ZOOM
 const BATTLE_CAMERA_OFFSET: Vector2 = Vector2(40, -35)
 const BATTLE_CAMERA_Y_OFFSET: float = BATTLE_CAMERA_OFFSET.y
+## Fraction of the way from saved `game.tscn` camera pos toward the active actor (small ease).
+const BATTLE_CAMERA_TURN_BLEND: float = 0.15
+const BATTLE_CAMERA_EASE_SECONDS: float = 0.35
 const BATTLE_SPRITE_SCALE: float = 1.0
 
 ## Battle HUD geometry lives in `BattleHudLayout.gd` (locked to `Scenes/BattleUI.tscn`).

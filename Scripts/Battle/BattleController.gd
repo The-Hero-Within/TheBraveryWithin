@@ -21,6 +21,8 @@ var _dodge_key_label: Label
 @export var intended_wave_count: int = 1
 @export var target_click_radius: float = 32.0
 @export var battle_camera_zoom: Vector2 = UILayoutConstants.BATTLE_CAMERA_ZOOM
+@export_range(0.0, 0.35, 0.01) var battle_camera_turn_blend: float = UILayoutConstants.BATTLE_CAMERA_TURN_BLEND
+@export var battle_camera_ease_seconds: float = UILayoutConstants.BATTLE_CAMERA_EASE_SECONDS
 @export_file("*.tscn") var next_scene_path: String = "res://Scenes/FreeRoam.tscn"
 
 var battle_active: bool = false
@@ -41,6 +43,9 @@ var _any_crit_this_turn: bool = false
 var _dodge_window_active: bool = false
 var _dodge_key_expected: StringName = &""
 var _dodge_succeeded_flag: bool = false
+
+var _camera_home: Vector2 = Vector2.ZERO
+var _camera_tween: Tween = null
 
 
 func _ready() -> void:
@@ -65,11 +70,43 @@ func _ready() -> void:
 	battle_ui.flee_pressed.connect(_on_flee_pressed)
 	battle_ui.move_chosen.connect(_on_move_chosen)
 	battle_ui.set_battle_hud_visible(false)
+	_camera_home = camera.position
 
 
 func _frame_battle_camera() -> void:
-	## Position comes from `game.tscn`; only sync zoom for combat.
 	camera.zoom = battle_camera_zoom
+
+
+func _capture_camera_home() -> void:
+	_camera_home = camera.position
+
+
+func _camera_focus_for_actor(actor: BattleActor) -> Vector2:
+	if actor == null or not actor is Node2D:
+		return _camera_home
+	var actor_pos: Vector2 = (actor as Node2D).position
+	return _camera_home.lerp(actor_pos, battle_camera_turn_blend)
+
+
+func _ease_camera_to(target: Vector2) -> void:
+	if _camera_tween != null:
+		_camera_tween.kill()
+		_camera_tween = null
+	if camera.position.distance_to(target) < 0.5:
+		camera.position = target
+		return
+	_camera_tween = create_tween()
+	_camera_tween.set_trans(Tween.TRANS_SINE)
+	_camera_tween.set_ease(Tween.EASE_IN_OUT)
+	_camera_tween.tween_property(camera, "position", target, battle_camera_ease_seconds)
+
+
+func _ease_camera_home() -> void:
+	_ease_camera_to(_camera_home)
+
+
+func _ease_camera_toward_actor(actor: BattleActor) -> void:
+	_ease_camera_to(_camera_focus_for_actor(actor))
 
 
 func _build_dodge_prompt() -> void:
@@ -111,6 +148,7 @@ func _input(event: InputEvent) -> void:
 		if menu_mode == "moves" or menu_mode == "targeting":
 			menu_mode = "main"
 			battle_ui.show_main_menu()
+			_ease_camera_toward_actor(current_actor)
 
 	if event is InputEventMouseButton:
 		var mouse_event := event as InputEventMouseButton
@@ -125,6 +163,7 @@ func start_battle(wave_count_override: int = -1, encounter_override: Resource = 
 	if encounter_override != null:
 		encounter_data = encounter_override
 
+	_capture_camera_home()
 	wave_manager.initialize(encounter_data, wave_count_override if wave_count_override > 0 else intended_wave_count)
 	setup_current_wave()
 
@@ -261,6 +300,7 @@ func begin_turn() -> void:
 	battle_ui.set_battle_hud_visible(true)
 	battle_ui.refresh_turn_order(battle_logic.forecast_turns(turn_times, battle_ui.turn_order_visible_slots), player_actors)
 	battle_ui.set_active_actor(actor)
+	_ease_camera_toward_actor(actor)
 
 	if player_actors.has(actor):
 		menu_mode = "main"
@@ -462,6 +502,7 @@ func _on_attack_pressed() -> void:
 	if pending_attacker == null:
 		return
 	menu_mode = "moves"
+	_ease_camera_home()
 	battle_ui.show_move_buttons(pending_attacker.unit_data.moves, pending_attacker)
 
 
