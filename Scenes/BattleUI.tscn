@@ -84,57 +84,58 @@ layout_mode = 2
 size_flags_vertical = 3
 size_flags_horizontal = 3
 
-[node name="BottomRowHBox" type="HBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox"]
+[node name="BottomRowCenter" type="CenterContainer" parent="HudRoot/ScreenMargin/ScreenVBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-alignment = 2
+
+[node name="BottomRowHBox" type="HBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter"]
+layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HolsterPanel" type="PanelContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox"]
+[node name="HolsterPanel" type="PanelContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox"]
 custom_minimum_size = Vector2(69, 144)
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_styles/panel = SubResource("StyleBoxTexture_holster")
 
-[node name="HolsterMargin" type="MarginContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/HolsterPanel"]
+[node name="HolsterMargin" type="MarginContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/HolsterPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 12
 
-[node name="TurnOrderStrip" type="VBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/HolsterPanel/HolsterMargin"]
+[node name="TurnOrderStrip" type="VBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/HolsterPanel/HolsterMargin"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="BottomBarPanel" type="PanelContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox"]
-custom_minimum_size = Vector2(0, 76)
+[node name="BottomBarPanel" type="PanelContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox"]
+custom_minimum_size = Vector2(480, 76)
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxTexture_bottom")
 
-[node name="BottomBarMargin" type="MarginContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel"]
+[node name="BottomBarMargin" type="MarginContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 6
 
-[node name="BottomBarHBox" type="HBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin"]
+[node name="BottomBarHBox" type="HBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 6
 
-[node name="PlayerStatus" type="VBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox"]
+[node name="PlayerStatus" type="VBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox"]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 2
 
-[node name="PortraitFrame" type="NinePatchRect" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
+[node name="PortraitFrame" type="NinePatchRect" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -144,7 +145,7 @@ patch_margin_top = 8
 patch_margin_right = 8
 patch_margin_bottom = 8
 
-[node name="Portrait" type="TextureRect" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/PortraitFrame"]
+[node name="Portrait" type="TextureRect" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/PortraitFrame"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -160,7 +161,7 @@ texture = ExtResource("10_portrait")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HpBar" type="ProgressBar" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
+[node name="HpBar" type="ProgressBar" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 8)
 layout_mode = 2
@@ -170,7 +171,7 @@ max_value = 100.0
 value = 100.0
 show_percentage = false
 
-[node name="BpBar" type="ProgressBar" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
+[node name="BpBar" type="ProgressBar" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 8)
 layout_mode = 2
@@ -180,21 +181,21 @@ max_value = 100.0
 value = 100.0
 show_percentage = false
 
-[node name="NameLabel" type="Label" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
+[node name="NameLabel" type="Label" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "NAME"
 horizontal_alignment = 1
 
-[node name="ActionVBox" type="VBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox"]
+[node name="ActionVBox" type="VBoxContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 2
 
-[node name="ItemButton" type="TextureButton" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/ActionVBox"]
+[node name="ItemButton" type="TextureButton" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/ActionVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(58, 23)
 layout_mode = 2
@@ -204,7 +205,7 @@ texture_pressed = ExtResource("7_items_p")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="AttackButton" type="TextureButton" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/ActionVBox"]
+[node name="AttackButton" type="TextureButton" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/ActionVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(58, 23)
 layout_mode = 2
@@ -214,20 +215,20 @@ texture_pressed = ExtResource("9_attack_p")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="FleeButton" type="Button" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/ActionVBox"]
+[node name="FleeButton" type="Button" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/ActionVBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Flee"
 
-[node name="InfoPanel" type="PanelContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox"]
+[node name="InfoPanel" type="PanelContainer" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_info")
 
-[node name="InfoLabel" type="Label" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/InfoPanel"]
+[node name="InfoLabel" type="Label" parent="HudRoot/ScreenMargin/ScreenVBox/BottomRowCenter/BottomRowHBox/BottomBarPanel/BottomBarMargin/BottomBarHBox/InfoPanel"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 1)
 layout_mode = 2

@@ -14,11 +14,21 @@ var _combo_blocked_moves: Array = []
 
 
 func _ready() -> void:
+	_apply_battle_sprite_scale()
 	if unit_data == null:
 		push_warning(name + " has no BattleUnitData assigned.")
 		return
 	current_hp = unit_data.max_hp
 	refresh_health_bar()
+
+
+func _apply_battle_sprite_scale() -> void:
+	var s: float = UILayoutConstants.BATTLE_SPRITE_SCALE
+	if s <= 0.0:
+		return
+	for child in get_children():
+		if child is AnimatedSprite2D:
+			(child as AnimatedSprite2D).scale = Vector2(s, s)
 
 
 func refresh_health_bar() -> void:

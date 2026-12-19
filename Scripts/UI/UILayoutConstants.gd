@@ -29,3 +29,12 @@ const PORTRAIT_FRAME_SIZE: int = 40
 const BAR_MIN_HEIGHT: int = 8
 const STATUS_COLUMN_MIN_WIDTH: int = 104
 const ACTIONS_COLUMN_MIN_WIDTH: int = 64
+
+## Battle camera (640×360 viewport). Godot Camera2D: zoom < 1 = wider / more world visible.
+## Bryson wide framing: full fight line + headroom above bottom HUD (~90px).
+const BATTLE_CAMERA_ZOOM: Vector2 = Vector2(0.65, 0.65)
+const INTRO_CAMERA_ZOOM: Vector2 = Vector2(0.72, 0.72)
+const DIALOGUE_CAMERA_ZOOM: Vector2 = Vector2(0.82, 0.82)
+## Sheriff idle frames are 64×64 (Updated walk sheet); ~0.45 keeps ~19px on screen at battle zoom.
+const BATTLE_SPRITE_SCALE: float = 0.45
+const BATTLE_CAMERA_Y_OFFSET: float = -28.0

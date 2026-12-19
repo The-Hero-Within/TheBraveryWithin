@@ -20,7 +20,7 @@ var _dodge_key_label: Label
 @export var encounter_data: Resource
 @export var intended_wave_count: int = 1
 @export var target_click_radius: float = 32.0
-@export var battle_camera_zoom: Vector2 = Vector2(1.5, 1.5)
+@export var battle_camera_zoom: Vector2 = UILayoutConstants.BATTLE_CAMERA_ZOOM
 @export_file("*.tscn") var next_scene_path: String = "res://Scenes/FreeRoam.tscn"
 
 var battle_active: bool = false
@@ -65,6 +65,24 @@ func _ready() -> void:
 	battle_ui.flee_pressed.connect(_on_flee_pressed)
 	battle_ui.move_chosen.connect(_on_move_chosen)
 	battle_ui.set_battle_hud_visible(false)
+
+
+func _frame_battle_camera() -> void:
+	camera.zoom = battle_camera_zoom
+	var focus := Vector2.ZERO
+	var count := 0
+	for actor in player_actors:
+		if actor != null and is_instance_valid(actor):
+			focus += actor.global_position
+			count += 1
+	for actor in enemy_actors:
+		if actor != null and is_instance_valid(actor):
+			focus += actor.global_position
+			count += 1
+	if count > 0:
+		camera.global_position = focus / float(count) + Vector2(0, UILayoutConstants.BATTLE_CAMERA_Y_OFFSET)
+	elif player_actors.size() > 0 and player_actors[0] != null:
+		camera.global_position = player_actors[0].global_position + Vector2(0, UILayoutConstants.BATTLE_CAMERA_Y_OFFSET)
 
 
 func _build_dodge_prompt() -> void:
@@ -117,8 +135,6 @@ func _input(event: InputEvent) -> void:
 
 
 func start_battle(wave_count_override: int = -1, encounter_override: Resource = null) -> void:
-	camera.zoom = battle_camera_zoom
-
 	if encounter_override != null:
 		encounter_data = encounter_override
 
@@ -137,6 +153,7 @@ func setup_current_wave(begin_immediately: bool = true) -> void:
 		actor.refresh_health_bar()
 
 	build_timeline()
+	_frame_battle_camera()
 
 	if begin_immediately:
 		battle_active = true

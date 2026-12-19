@@ -33,8 +33,8 @@ class_name IntroSnakeCutscene
 @export var stop_distance_from_snake: float = 80.0
 @export var deputy_follow_distance: float = 34.0
 
-@export var intro_camera_zoom: Vector2 = Vector2(1.8, 1.8)
-@export var dialogue_camera_zoom: Vector2 = Vector2(2.5, 2.5)
+@export var intro_camera_zoom: Vector2 = UILayoutConstants.INTRO_CAMERA_ZOOM
+@export var dialogue_camera_zoom: Vector2 = UILayoutConstants.DIALOGUE_CAMERA_ZOOM
 @export var intro_camera_offset: Vector2 = Vector2(0, -30)
 @export var dialogue_camera_offset: Vector2 = Vector2(40, -35)
 
@@ -106,7 +106,7 @@ func start_intro() -> void:
 	kill_active_tween()
 
 	active_tween = create_tween()
-	active_tween.tween_property(camera, "zoom", dialogue_camera_zoom, 1.0)
+	active_tween.tween_property(camera, "zoom", intro_camera_zoom, 0.6)
 	active_tween.tween_interval(0.4)
 	active_tween.tween_callback(start_walking)
 
