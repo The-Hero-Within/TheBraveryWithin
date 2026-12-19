@@ -9,6 +9,8 @@
 [ext_resource type="Script" uid="uid://b32v6uvujyccb" path="res://Scripts/Battle/TurnIndicator.gd" id="14_turnind"]
 [ext_resource type="PackedScene" uid="uid://cs4ifh2iixfa5" path="res://Scenes/BattleActors/SheriffBattleActor.tscn" id="15_shrf"]
 [ext_resource type="PackedScene" uid="uid://by1biy2j5do02" path="res://Scenes/BattleActors/DeputyBattleActor.tscn" id="16_dpty"]
+[ext_resource type="Script" path="res://Scripts/Arcade/ArcadeRunCoordinator.gd" id="17_coord"]
+[ext_resource type="PackedScene" uid="uid://cgameoveruiarcade01" path="res://Scenes/GameOverUI.tscn" id="18_gover"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iotsf"]
 texture = ExtResource("1_80nbo")
@@ -68,3 +70,8 @@ script = ExtResource("14_turnind")
 [node name="RingSprite" type="Sprite2D" parent="TurnRing" unique_id=1106130403]
 
 [node name="BattleUI" parent="." unique_id=613002740 instance=ExtResource("12_iotsf")]
+
+[node name="ArcadeRunCoordinator" type="Node" parent="."]
+script = ExtResource("17_coord")
+
+[node name="GameOverUI" parent="." instance=ExtResource("18_gover")]

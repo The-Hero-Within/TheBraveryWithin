@@ -462,6 +462,9 @@ func _on_item_pressed() -> void:
 
 
 func _on_flee_pressed() -> void:
+	# Arcade runs disable flee via BattleUI; do not treat flee as wave win.
+	if not battle_ui.is_flee_enabled():
+		return
 	handle_wave_won()
 
 

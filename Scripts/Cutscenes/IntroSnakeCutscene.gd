@@ -261,8 +261,18 @@ func connect_battle_signals() -> void:
 		game.waiting_for_next_wave.connect(on_waiting_for_next_wave)
 
 
+func _is_endless_arcade_run() -> bool:
+	if game is BattleController:
+		var encounter: Resource = (game as BattleController).encounter_data
+		return encounter != null and encounter.has_method("is_endless") and encounter.call("is_endless")
+	return false
+
+
 func on_waiting_for_next_wave(next_wave_number: int, total_waves: int) -> void:
 	print("IntroSnakeCutscene heard waiting_for_next_wave: ", next_wave_number, "/", total_waves)
+
+	if _is_endless_arcade_run():
+		return
 
 	if game.has_method("reveal_next_wave"):
 		game.reveal_next_wave()

@@ -35,6 +35,7 @@ signal move_chosen(move: BattleMoveData)
 var _current_moves: Array[BattleMoveData] = []
 var _display_mode: String = "main"
 var _selected_move_button: Button = null
+var _flee_enabled: bool = true
 
 
 func _ready() -> void:
@@ -51,6 +52,17 @@ func _ready() -> void:
 	_flee_button.mouse_exited.connect(_on_button_unhovered.bind(2))
 
 
+func is_flee_enabled() -> bool:
+	return _flee_enabled
+
+
+func set_flee_enabled(enabled: bool) -> void:
+	_flee_enabled = enabled
+	_flee_button.visible = enabled
+	if not enabled:
+		_flee_button.disabled = true
+
+
 func show_main_menu() -> void:
 	_display_mode = "main"
 	_selected_move_button = null
@@ -59,8 +71,12 @@ func show_main_menu() -> void:
 	_attack_button.disabled = false
 	_item_button.text = "Item"
 	_item_button.disabled = false
-	_flee_button.text = "Flee"
-	_flee_button.disabled = false
+	_flee_button.visible = _flee_enabled
+	if _flee_enabled:
+		_flee_button.text = "Flee"
+		_flee_button.disabled = false
+	else:
+		_flee_button.disabled = true
 	_info_label.text = "Choose an action."
 	_menu_panel.visible = true
 	_info_panel.visible = true
@@ -112,7 +128,9 @@ func _on_button_pressed(index: int) -> void:
 		match index:
 			0: attack_pressed.emit()
 			1: item_pressed.emit()
-			2: flee_pressed.emit()
+			2:
+				if _flee_enabled:
+					flee_pressed.emit()
 		return
 	if _display_mode == "moves":
 		if index < _current_moves.size() and _current_moves[index] != null:
