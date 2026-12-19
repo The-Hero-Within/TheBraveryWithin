@@ -85,8 +85,7 @@ func set_battle_hud_visible(visible: bool) -> void:
 	if not visible:
 		_set_action_buttons_visible(false)
 		_set_info_panel_visible(false)
-		for child in _turn_order_strip.get_children():
-			child.queue_free()
+		_clear_turn_order_slot_content()
 
 
 func is_battle_hud_visible() -> bool:
@@ -288,59 +287,72 @@ func show_damage(target: BattleActor, result: Dictionary) -> void:
 
 
 func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[BattleActor] = []) -> void:
-	for child in _turn_order_strip.get_children():
-		child.queue_free()
+	_clear_turn_order_slot_content()
 
 	if turn_order_visible_slots <= 0 or not _hud_visible:
 		_turn_holster_decor.visible = false
+		_set_turn_slot_markers_visible(false)
 		return
 
 	_turn_holster_decor.visible = true
+	_set_turn_slot_markers_visible(true)
 
-	var row_y: float = 0.0
-	const ROW_HEIGHT: float = BattleHudLayout.TURN_ORDER_ROW_HEIGHT
-	for i in range(mini(upcoming.size(), turn_order_visible_slots)):
+	var slots_to_fill: int = mini(
+		upcoming.size(),
+		mini(turn_order_visible_slots, BattleHudLayout.TURN_SLOT_MARKER_NAMES.size())
+	)
+	for i in range(slots_to_fill):
+		var marker_name: String = BattleHudLayout.turn_slot_marker_name(i)
+		var marker: Control = _turn_order_strip.get_node_or_null(marker_name) as Control
+		if marker == null:
+			continue
+
 		var actor: BattleActor = upcoming[i]
 		var is_player: bool = player_actors.has(actor) or actor.is_in_group("battle_players")
+		_populate_turn_slot_marker(marker, actor, is_player, i == 0)
 
-		var row := VBoxContainer.new()
-		row.position = Vector2(0, row_y)
-		row.add_theme_constant_override("separation", 2)
-		row_y += ROW_HEIGHT
-		_turn_order_strip.add_child(row)
 
-		var frame := ColorRect.new()
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var sz: int = BattleHudLayout.TURN_ORDER_PORTRAIT_SIZE
-		frame.custom_minimum_size = Vector2(sz, sz)
-		frame.color = Color(0.18, 0.17, 0.16, 0.85)
-		row.add_child(frame)
+func _clear_turn_order_slot_content() -> void:
+	for marker_name in BattleHudLayout.TURN_SLOT_MARKER_NAMES:
+		var marker: Control = _turn_order_strip.get_node_or_null(marker_name) as Control
+		if marker == null:
+			continue
+		for child in marker.get_children():
+			child.queue_free()
 
-		var portrait := TextureRect.new()
-		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
-		portrait.offset_left = 1
-		portrait.offset_top = 1
-		portrait.offset_right = -1
-		portrait.offset_bottom = -1
-		portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var sprite: AnimatedSprite2D = actor.get_sprite()
-		if sprite != null and sprite.sprite_frames != null:
-			var idle: StringName = actor.get_idle_animation_name()
-			if idle != StringName("") and sprite.sprite_frames.has_animation(idle):
-				portrait.texture = sprite.sprite_frames.get_frame_texture(idle, 0)
-		frame.add_child(portrait)
 
-		var lbl := Label.new()
-		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		lbl.text = ("▶ " if i == 0 else "") + actor.get_display_name().to_upper()
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 6)
-		if i == 0:
-			lbl.modulate = current_turn_color
-		elif is_player:
-			lbl.modulate = ally_turn_color
-		else:
-			lbl.modulate = enemy_turn_color
-		row.add_child(lbl)
+func _set_turn_slot_markers_visible(visible: bool) -> void:
+	for marker_name in BattleHudLayout.TURN_SLOT_MARKER_NAMES:
+		var marker: Control = _turn_order_strip.get_node_or_null(marker_name) as Control
+		if marker != null:
+			marker.visible = visible
+
+
+func _populate_turn_slot_marker(
+	marker: Control,
+	actor: BattleActor,
+	is_player: bool,
+	is_current: bool
+) -> void:
+	var portrait := TextureRect.new()
+	portrait.name = "TurnPortrait"
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
+	portrait.offset_left = 0
+	portrait.offset_top = 0
+	portrait.offset_right = 0
+	portrait.offset_bottom = 0
+	portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var sprite: AnimatedSprite2D = actor.get_sprite()
+	if sprite != null and sprite.sprite_frames != null:
+		var idle: StringName = actor.get_idle_animation_name()
+		if idle != StringName("") and sprite.sprite_frames.has_animation(idle):
+			portrait.texture = sprite.sprite_frames.get_frame_texture(idle, 0)
+	if is_current:
+		portrait.modulate = current_turn_color
+	elif is_player:
+		portrait.modulate = ally_turn_color
+	else:
+		portrait.modulate = enemy_turn_color
+	marker.add_child(portrait)

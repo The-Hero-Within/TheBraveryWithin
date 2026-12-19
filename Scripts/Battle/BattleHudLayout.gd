@@ -1,14 +1,16 @@
 class_name BattleHudLayout
 extends RefCounted
 
-## Locked geometry from `Scenes/BattleUI.tscn` (Bryson save — post 7b67975).
+## Locked geometry from `Scenes/BattleUI.tscn` on disk.
 ## Update when the scene file changes, then re-run ui_smoke_test.
 
-const TURN_ORDER_PORTRAIT_SIZE: int = 22
-const TURN_ORDER_ROW_HEIGHT: float = 30.0
+const TURN_SLOT_MARKER_NAMES: Array[String] = ["TurnPlayer", "NextTurn", "LastTurn"]
 
 const TURN_HOLSTER_DECOR: Rect2 = Rect2(0, 0, 69, 144)
 const TURN_ORDER_STRIP: Rect2 = Rect2(0, 10, 49, 124)
+const TURN_PLAYER: Rect2 = Rect2(23, 13, 22, 21)
+const NEXT_TURN: Rect2 = Rect2(15, 57, 15, 15)
+const LAST_TURN: Rect2 = Rect2(5, 93, 15, 15)
 const BOTTOM_BAR_DECOR: Rect2 = Rect2(-1, 253, 641, 107)
 const HP_BAR: Rect2 = Rect2(4, 309, 94, 9)
 const BP_BAR: Rect2 = Rect2(4, 322, 94, 9)
@@ -22,6 +24,11 @@ const SETTINGS_BUTTON: Rect2 = Rect2(608, 13, 16, 16)
 static func apply(hud_root: Control) -> void:
 	_lock_if_present(hud_root, "TurnHolsterDecor", TURN_HOLSTER_DECOR)
 	_lock_if_present(hud_root, "TurnOrderStrip", TURN_ORDER_STRIP)
+	var strip: Control = hud_root.get_node_or_null("TurnOrderStrip") as Control
+	if strip != null:
+		_lock_if_present(strip, "TurnPlayer", TURN_PLAYER)
+		_lock_if_present(strip, "NextTurn", NEXT_TURN)
+		_lock_if_present(strip, "LastTurn", LAST_TURN)
 	_lock_if_present(hud_root, "BottomBarDecor", BOTTOM_BAR_DECOR)
 	_lock_if_present(hud_root, "HpBar", HP_BAR)
 	_lock_if_present(hud_root, "BpBar", BP_BAR)
@@ -33,8 +40,14 @@ static func apply(hud_root: Control) -> void:
 	_apply_input_filters(hud_root)
 
 
-static func _lock_if_present(hud_root: Control, node_name: String, rect: Rect2) -> void:
-	var control: Control = hud_root.get_node_or_null(node_name) as Control
+static func turn_slot_marker_name(slot_index: int) -> String:
+	if slot_index < 0 or slot_index >= TURN_SLOT_MARKER_NAMES.size():
+		return ""
+	return TURN_SLOT_MARKER_NAMES[slot_index]
+
+
+static func _lock_if_present(parent: Node, node_name: String, rect: Rect2) -> void:
+	var control: Control = parent.get_node_or_null(node_name) as Control
 	_lock_top_left(control, rect)
 
 
@@ -51,6 +64,9 @@ static func _apply_input_filters(hud_root: Control) -> void:
 	var ignore_paths: PackedStringArray = PackedStringArray([
 		"TurnHolsterDecor",
 		"TurnOrderStrip",
+		"TurnOrderStrip/TurnPlayer",
+		"TurnOrderStrip/NextTurn",
+		"TurnOrderStrip/LastTurn",
 		"BottomBarDecor",
 		"HpBar",
 		"BpBar",
