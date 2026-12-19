@@ -28,6 +28,10 @@ static func apply_name_label(label: Label, font_size: int = BattleHudLayout.NAME
 static func apply_hp_value_label(label: Label, font_size: int = HUD_HP_VALUE_FONT_SIZE) -> void:
 	## White current/max for HUD bar overlay and world HealthBar HPLabel.
 	_apply_label_settings(label, font_size, HP_VALUE_FILL, Color("#361d19"), 1, Color(0, 0, 0, 0.4))
+	# `project.godot` [gui] theme/custom → bravery_ui_theme.tres `Label/colors/font_color`
+	# (#b4947d) still wins over LabelSettings alone for the Aseprite bitmap font at draw time.
+	label.add_theme_color_override(&"font_color", HP_VALUE_FILL)
+	label.add_theme_color_override(&"font_outline_color", Color("#361d19"))
 
 
 static func apply_description_label(label: Label) -> void:

@@ -131,6 +131,7 @@ func _apply_actor_status(actor: BattleActor) -> void:
 	_hp_bar.max_value = actor.unit_data.max_hp
 	_hp_bar.value = actor.current_hp
 	_hp_value_label.text = "%d/%d" % [actor.current_hp, actor.unit_data.max_hp]
+	BraveryUITypography.apply_hp_value_label(_hp_value_label)
 	_bp_bar.max_value = actor.unit_data.max_hp
 	_bp_bar.value = actor.unit_data.max_hp
 	var portrait_tex: Texture2D = _idle_portrait_texture(actor)

@@ -21,6 +21,7 @@ func set_health(current: int, max_hp: int) -> void:
 	_set_polygon(_fill, bar_width * ratio)
 	if show_hp_text:
 		_hp_label.text = str(current) + "/" + str(max_hp)
+		BraveryUITypography.apply_hp_value_label(_hp_label, BraveryUITypography.WORLD_HP_VALUE_FONT_SIZE)
 
 
 # Bars grow from the left edge so the fill shrinks toward it as HP drops.
