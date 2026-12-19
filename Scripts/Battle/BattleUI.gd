@@ -24,6 +24,7 @@ signal move_chosen(move: BattleMoveData)
 @export_group("Timing")
 @export var enemy_turn_pause_seconds: float = 0.5
 
+@onready var _hud_root: Control = %HudRoot
 @onready var _action_panel: Control = %ActionVBox
 @onready var _attack_button: BaseButton = %AttackButton
 @onready var _item_button: BaseButton = %ItemButton
@@ -31,19 +32,13 @@ signal move_chosen(move: BattleMoveData)
 @onready var _info_panel: PanelContainer = %InfoPanel
 @onready var _info_label: Label = %InfoLabel
 @onready var _turn_order_strip: VBoxContainer = %TurnOrderStrip
-@onready var _portrait: TextureRect = (
-	$HudRoot/ScreenMargin/ScreenHBox/BodyColumn/BottomCenter/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/PortraitFrame/Portrait
-)
-@onready var _hp_bar: ProgressBar = (
-	$HudRoot/ScreenMargin/ScreenHBox/BodyColumn/BottomCenter/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/HpBar
-)
-@onready var _bp_bar: ProgressBar = (
-	$HudRoot/ScreenMargin/ScreenHBox/BodyColumn/BottomCenter/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/BpBar
-)
-@onready var _name_label: Label = (
-	$HudRoot/ScreenMargin/ScreenHBox/BodyColumn/BottomCenter/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/NameLabel
-)
+@onready var _portrait: TextureRect = %Portrait
+@onready var _hp_bar: ProgressBar = %HpBar
+@onready var _bp_bar: ProgressBar = %BpBar
+@onready var _name_label: Label = %NameLabel
 @onready var _settings_button: BaseButton = %SettingsButton
+
+var _hud_visible: bool = false
 
 var _current_moves: Array[BattleMoveData] = []
 var _display_mode: String = "main"
@@ -54,6 +49,7 @@ var _border_texture: Texture2D = preload("res://Assets/UI/Source/borders_1 - 9sl
 
 
 func _ready() -> void:
+	set_battle_hud_visible(false)
 	_action_panel.visible = false
 	_info_panel.visible = false
 	_attack_button.pressed.connect(_on_button_pressed.bind(0))
@@ -69,6 +65,20 @@ func _ready() -> void:
 	_settings_button.pressed.connect(func() -> void:
 		push_warning("BattleUI: Settings / pause not implemented yet.")
 	)
+
+
+func set_battle_hud_visible(visible: bool) -> void:
+	_hud_visible = visible
+	_hud_root.visible = visible
+	if not visible:
+		_action_panel.visible = false
+		_info_panel.visible = false
+		for child in _turn_order_strip.get_children():
+			child.queue_free()
+
+
+func is_battle_hud_visible() -> bool:
+	return _hud_visible
 
 
 func is_flee_enabled() -> bool:
@@ -112,6 +122,8 @@ func _apply_actor_status(actor: BattleActor) -> void:
 
 
 func show_main_menu() -> void:
+	if not _hud_visible:
+		return
 	_display_mode = "main"
 	_selected_move_button = null
 	_reset_highlights()
@@ -159,6 +171,8 @@ func hide_ui() -> void:
 
 
 func show_message(text: String) -> void:
+	if not _hud_visible:
+		return
 	_action_panel.visible = false
 	_info_panel.visible = true
 	_info_label.text = text

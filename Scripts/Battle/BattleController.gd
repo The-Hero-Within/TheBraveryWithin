@@ -64,6 +64,7 @@ func _ready() -> void:
 	battle_ui.item_pressed.connect(_on_item_pressed)
 	battle_ui.flee_pressed.connect(_on_flee_pressed)
 	battle_ui.move_chosen.connect(_on_move_chosen)
+	battle_ui.set_battle_hud_visible(false)
 
 
 func _build_dodge_prompt() -> void:
@@ -143,7 +144,7 @@ func setup_current_wave(begin_immediately: bool = true) -> void:
 	else:
 		battle_active = false
 		turn_ring.visible = false
-		battle_ui.hide_ui()
+		battle_ui.set_battle_hud_visible(false)
 
 
 func reveal_next_wave() -> void:
@@ -204,7 +205,7 @@ func _end_battle_state() -> void:
 	wave_manager.waiting_for_wave_start = false
 	wave_manager.wave_is_revealed_waiting_to_start = false
 	turn_ring.visible = false
-	battle_ui.hide_ui()
+	battle_ui.set_battle_hud_visible(false)
 
 
 func _on_actor_will_be_cleared(actor: BattleActor) -> void:
@@ -253,6 +254,7 @@ func begin_turn() -> void:
 	turn_ring.global_position = actor.global_position
 	turn_ring.visible = true
 
+	battle_ui.set_battle_hud_visible(true)
 	battle_ui.refresh_turn_order(battle_logic.forecast_turns(turn_times, battle_ui.turn_order_visible_slots), player_actors)
 	battle_ui.set_active_actor(actor)
 

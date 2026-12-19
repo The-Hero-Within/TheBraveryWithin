@@ -38,6 +38,9 @@ func _run() -> void:
 		var ui: BattleUI = battle_ui_scene.instantiate() as BattleUI
 		root.add_child(ui)
 		await process_frame
+		if ui.is_battle_hud_visible():
+			errors.append("BattleUI must start with HUD hidden (intro/cutscene)")
+		ui.set_battle_hud_visible(true)
 		ui.show_main_menu()
 		if not ui.get_node("%ActionVBox").visible:
 			errors.append("BattleUI action column not visible after show_main_menu")
