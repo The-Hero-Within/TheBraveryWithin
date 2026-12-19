@@ -11,10 +11,11 @@ const TURN_ORDER_STRIP: Rect2 = Rect2(0, 10, 49, 124)
 const TURN_PLAYER: Rect2 = Rect2(23, 13, 22, 21)
 const NEXT_TURN: Rect2 = Rect2(15, 57, 15, 15)
 const LAST_TURN: Rect2 = Rect2(5, 93, 15, 15)
-const BOTTOM_BAR_DECOR: Rect2 = Rect2(-1, 388, 961, 152)
+const DESCRIPTION_LABEL: Rect2 = Rect2(280, 415, 600, 65)
+const BOTTOM_BAR_DECOR: Rect2 = Rect2(0, 388, 960, 152)
 const HP_BAR: Rect2 = Rect2(7, 468, 140, 13)
 const BP_BAR: Rect2 = Rect2(7, 486, 140, 13)
-const NAME_LABEL: Rect2 = Rect2(0, 520, 104, 14)
+const NAME_LABEL: Rect2 = Rect2(6, 505, 142, 27)
 const ITEM_BUTTON: Rect2 = Rect2(152, 487, 123, 47)
 const ATTACK_BUTTON: Rect2 = Rect2(153, 442, 120, 47)
 const FLEE_BUTTON: Rect2 = Rect2(197, 510, 120, 20)
@@ -29,6 +30,7 @@ static func apply(hud_root: Control) -> void:
 		_lock_if_present(strip, "TurnPlayer", TURN_PLAYER)
 		_lock_if_present(strip, "NextTurn", NEXT_TURN)
 		_lock_if_present(strip, "LastTurn", LAST_TURN)
+	_lock_if_present(hud_root, "DescriptionLabel", DESCRIPTION_LABEL)
 	_lock_if_present(hud_root, "BottomBarDecor", BOTTOM_BAR_DECOR)
 	_lock_if_present(hud_root, "HpBar", HP_BAR)
 	_lock_if_present(hud_root, "BpBar", BP_BAR)
@@ -67,11 +69,11 @@ static func _apply_input_filters(hud_root: Control) -> void:
 		"TurnOrderStrip/TurnPlayer",
 		"TurnOrderStrip/NextTurn",
 		"TurnOrderStrip/LastTurn",
+		"DescriptionLabel",
 		"BottomBarDecor",
 		"HpBar",
 		"BpBar",
 		"NameLabel",
-		"DescriptionLabel",
 	])
 	for path in ignore_paths:
 		var node: Control = hud_root.get_node_or_null(path) as Control
