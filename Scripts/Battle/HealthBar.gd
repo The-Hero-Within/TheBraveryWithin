@@ -12,6 +12,7 @@ class_name HealthBar
 
 func _ready() -> void:
 	_set_polygon(_background, bar_width)
+	BraveryUITypography.apply_hp_value_label(_hp_label, BraveryUITypography.WORLD_HP_VALUE_FONT_SIZE)
 	_hp_label.visible = show_hp_text
 
 

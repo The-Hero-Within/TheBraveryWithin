@@ -14,7 +14,8 @@ const SHADOW: Color = Color("#594235")
 const HP_VALUE_FILL: Color = Color("#ffffff")
 const PLACEHOLDER_FONT_SIZE: int = 8
 const DESCRIPTION_FONT_SIZE: int = 11
-const HP_VALUE_FONT_SIZE: int = 8
+const HUD_HP_VALUE_FONT_SIZE: int = 8
+const WORLD_HP_VALUE_FONT_SIZE: int = 6
 const OUTLINE_SIZE: int = 1
 const SHADOW_OFFSET: Vector2i = Vector2i(1, 1)
 
@@ -24,8 +25,8 @@ static func apply_name_label(label: Label, font_size: int = BattleHudLayout.NAME
 	_apply_label_settings(label, font_size, FILL, OUTLINE, OUTLINE_SIZE, SHADOW)
 
 
-static func apply_hp_value_label(label: Label, font_size: int = HP_VALUE_FONT_SIZE) -> void:
-	## White current/max centered on the HUD health bar.
+static func apply_hp_value_label(label: Label, font_size: int = HUD_HP_VALUE_FONT_SIZE) -> void:
+	## White current/max for HUD bar overlay and world HealthBar HPLabel.
 	_apply_label_settings(label, font_size, HP_VALUE_FILL, Color("#361d19"), 1, Color(0, 0, 0, 0.4))
 
 
