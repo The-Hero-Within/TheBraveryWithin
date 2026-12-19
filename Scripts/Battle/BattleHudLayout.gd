@@ -71,6 +71,7 @@ static func _apply_input_filters(hud_root: Control) -> void:
 		"HpBar",
 		"BpBar",
 		"NameLabel",
+		"DescriptionLabel",
 	])
 	for path in ignore_paths:
 		var node: Control = hud_root.get_node_or_null(path) as Control

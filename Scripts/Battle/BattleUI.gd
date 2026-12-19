@@ -34,6 +34,7 @@ signal move_chosen(move: BattleMoveData)
 @onready var _hp_bar: ProgressBar = %HpBar
 @onready var _bp_bar: ProgressBar = %BpBar
 @onready var _name_label: Label = %NameLabel
+@onready var _description_label: Label = %DescriptionLabel
 @onready var _settings_button: BaseButton = %SettingsButton
 
 var _hud_visible: bool = false
@@ -43,16 +44,14 @@ var _display_mode: String = "main"
 var _selected_move_button: BaseButton = null
 var _flee_enabled: bool = true
 var _status_actor: BattleActor = null
-var _info_panel: Panel = null
-var _info_label: Label = null
 var _portrait: TextureRect = null
 
 
 func _ready() -> void:
 	BattleHudLayout.apply(_hud_root)
 	BraveryUITypography.apply_placeholder_label(_name_label)
-	_info_panel = _hud_root.get_node_or_null("InfoPanel") as Panel
-	_info_label = _hud_root.find_child("InfoLabel", true, false) as Label
+	BraveryUITypography.apply_placeholder_label(_description_label)
+	_description_label.visible = false
 	_portrait = _hud_root.get_node_or_null("Portrait") as TextureRect
 	_item_button.disabled = true
 	set_battle_hud_visible(false)
@@ -195,13 +194,13 @@ func show_info(text: String) -> void:
 
 
 func _set_info_panel_visible(visible: bool) -> void:
-	if _info_panel != null:
-		_info_panel.visible = visible
+	if _description_label != null:
+		_description_label.visible = visible
 
 
 func _set_info_text(text: String) -> void:
-	if _info_label != null:
-		_info_label.text = text
+	if _description_label != null:
+		_description_label.text = text
 
 
 func _on_button_pressed(index: int) -> void:

@@ -78,6 +78,24 @@ offset_right = 20.0
 offset_bottom = 108.0
 mouse_filter = 2
 
+[node name="DescriptionLabel" type="Label" parent="HudRoot" unique_id=2018831044]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 180.0
+offset_top = 310.0
+offset_right = 780.0
+offset_bottom = 375.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.290196, 0.180392, 0.133333, 1)
+theme_override_colors/font_shadow_color = Color(0.34902, 0.258824, 0.207843, 1)
+theme_override_constants/line_spacing = 0
+theme_override_constants/outline_size = 1
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
+text = "Combat messages appear here."
+autowrap_mode = 3
+
 [node name="BottomBarDecor" type="Panel" parent="HudRoot" unique_id=136671179]
 unique_name_in_owner = true
 layout_mode = 0
@@ -117,11 +135,13 @@ show_percentage = false
 [node name="NameLabel" type="Label" parent="HudRoot" unique_id=834512366]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 520.0
-offset_right = 104.0
-offset_bottom = 534.0
+offset_left = 6.0
+offset_top = 505.0
+offset_right = 148.0
+offset_bottom = 532.0
 theme_override_font_sizes/font_size = 8
-text = "NAME"
+text = "
+NAME"
 horizontal_alignment = 1
 
 [node name="ItemButton" type="TextureButton" parent="HudRoot" unique_id=680205118]
