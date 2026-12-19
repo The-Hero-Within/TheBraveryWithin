@@ -27,7 +27,7 @@ bg_color = Color(0.62, 0.14, 0.11, 1)
 bg_color = Color(0.18, 0.38, 0.68, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info"]
-bg_color = Color(0.28, 0.22, 0.16, 0.25)
+bg_color = Color(0.12, 0.1, 0.08, 0.35)
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
@@ -47,19 +47,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SettingsButton" type="TextureButton" parent="HudRoot"]
+[node name="TurnHolsterDecor" type="PanelContainer" parent="HudRoot"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 620.0
-offset_top = 4.0
-offset_right = 636.0
-offset_bottom = 20.0
-texture_normal = ExtResource("2_settings")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="TurnColumnPanel" type="PanelContainer" parent="HudRoot"]
-unique_name_in_owner = true
+visible = false
 layout_mode = 0
 offset_left = 4.0
 offset_top = 212.0
@@ -68,19 +58,13 @@ offset_bottom = 356.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_holster")
 
-[node name="HolsterMargin" type="MarginContainer" parent="HudRoot/TurnColumnPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 12
-
-[node name="TurnOrderStrip" type="VBoxContainer" parent="HudRoot/TurnColumnPanel/HolsterMargin"]
+[node name="TurnOrderStrip" type="VBoxContainer" parent="HudRoot/TurnHolsterDecor"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="BottomBarPanel" type="PanelContainer" parent="HudRoot"]
+[node name="BottomBarDecor" type="PanelContainer" parent="HudRoot"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 73.0
@@ -90,36 +74,53 @@ offset_bottom = 356.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_bottom")
 
-[node name="BottomBarMargin" type="MarginContainer" parent="HudRoot/BottomBarPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 6
+[node name="BottomBarControls" type="Control" parent="HudRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 73.0
+offset_top = 280.0
+offset_right = 553.0
+offset_bottom = 356.0
+mouse_filter = 2
 
-[node name="BottomBarHBox" type="HBoxContainer" parent="HudRoot/BottomBarPanel/BottomBarMargin"]
+[node name="BottomBarMargin" type="MarginContainer" parent="HudRoot/BottomBarControls"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="BottomBarHBox" type="HBoxContainer" parent="HudRoot/BottomBarControls/BottomBarMargin"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = 6
+mouse_filter = 2
+theme_override_constants/separation = 8
 
-[node name="PlayerStatus" type="VBoxContainer" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox"]
+[node name="PlayerStatus" type="VBoxContainer" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox"]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="PortraitFrame" type="NinePatchRect" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
+[node name="PortraitFrame" type="NinePatchRect" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/PlayerStatus"]
 custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
-size_flags_horizontal = 4
+mouse_filter = 2
 texture = ExtResource("5_border")
 patch_margin_left = 8
 patch_margin_top = 8
 patch_margin_right = 8
 patch_margin_bottom = 8
 
-[node name="Portrait" type="TextureRect" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus/PortraitFrame"]
+[node name="Portrait" type="TextureRect" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/PlayerStatus/PortraitFrame"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -131,82 +132,103 @@ offset_right = -4.0
 offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("10_portrait")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HpBar" type="ProgressBar" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
+[node name="HpBar" type="ProgressBar" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/PlayerStatus"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 8)
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
 max_value = 100.0
 value = 100.0
 show_percentage = false
 
-[node name="BpBar" type="ProgressBar" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
+[node name="BpBar" type="ProgressBar" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/PlayerStatus"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 8)
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_bp")
 max_value = 100.0
 value = 100.0
 show_percentage = false
 
-[node name="NameLabel" type="Label" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox/PlayerStatus"]
+[node name="NameLabel" type="Label" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/PlayerStatus"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
 theme_override_font_sizes/font_size = 8
 text = "NAME"
 horizontal_alignment = 1
 
-[node name="ActionVBox" type="VBoxContainer" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox"]
+[node name="ActionVBox" type="VBoxContainer" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 52)
+custom_minimum_size = Vector2(128, 88)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_constants/separation = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="ItemButton" type="TextureButton" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox/ActionVBox"]
+[node name="AttackButton" type="TextureButton" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/ActionVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(58, 23)
+custom_minimum_size = Vector2(120, 40)
 layout_mode = 2
-size_flags_horizontal = 4
-texture_normal = ExtResource("6_items")
-texture_pressed = ExtResource("7_items_p")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="AttackButton" type="TextureButton" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox/ActionVBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(58, 23)
-layout_mode = 2
-size_flags_horizontal = 4
+mouse_filter = 0
 texture_normal = ExtResource("8_attack")
 texture_pressed = ExtResource("9_attack_p")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="FleeButton" type="Button" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox/ActionVBox"]
+[node name="ItemButton" type="TextureButton" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/ActionVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+mouse_filter = 0
+disabled = true
+texture_normal = ExtResource("6_items")
+texture_pressed = ExtResource("7_items_p")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="FleeButton" type="Button" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/ActionVBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+mouse_filter = 0
 text = "Flee"
 
-[node name="InfoPanel" type="PanelContainer" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox"]
+[node name="InfoPanel" type="PanelContainer" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 0)
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_info")
 
-[node name="InfoLabel" type="Label" parent="HudRoot/BottomBarPanel/BottomBarMargin/BottomBarHBox/InfoPanel"]
+[node name="InfoLabel" type="Label" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/InfoPanel"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 1)
 layout_mode = 2
+mouse_filter = 2
 theme_override_font_sizes/font_size = 9
 text = "Choose an action."
 autowrap_mode = 3
+
+[node name="SettingsButton" type="TextureButton" parent="HudRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 620.0
+offset_top = 4.0
+offset_right = 636.0
+offset_bottom = 20.0
+mouse_filter = 0
+texture_normal = ExtResource("2_settings")
+ignore_texture_size = true
+stretch_mode = 5

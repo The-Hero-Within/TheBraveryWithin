@@ -32,6 +32,9 @@ signal move_chosen(move: BattleMoveData)
 @onready var _info_panel: PanelContainer = %InfoPanel
 @onready var _info_label: Label = %InfoLabel
 @onready var _turn_order_strip: VBoxContainer = %TurnOrderStrip
+@onready var _turn_holster_decor: PanelContainer = %TurnHolsterDecor
+@onready var _bottom_bar_decor: PanelContainer = %BottomBarDecor
+@onready var _bottom_bar_controls: Control = %BottomBarControls
 @onready var _portrait: TextureRect = %Portrait
 @onready var _hp_bar: ProgressBar = %HpBar
 @onready var _bp_bar: ProgressBar = %BpBar
@@ -50,6 +53,9 @@ var _border_texture: Texture2D = preload("res://Assets/UI/Source/borders_1 - 9sl
 
 func _ready() -> void:
 	_apply_mockup_layout()
+	_apply_input_layers()
+	_turn_holster_decor.visible = false
+	_item_button.disabled = true
 	set_battle_hud_visible(false)
 	_action_panel.visible = false
 	_info_panel.visible = false
@@ -70,12 +76,34 @@ func _ready() -> void:
 
 func _apply_mockup_layout() -> void:
 	_place_rect(_settings_button, UILayoutConstants.HUD_SETTINGS_RECT)
-	var turn_panel: Control = %TurnColumnPanel
-	_place_rect(turn_panel, UILayoutConstants.HUD_TURN_COLUMN_RECT)
-	var bar_panel: Control = %BottomBarPanel
-	_place_rect(bar_panel, UILayoutConstants.HUD_BOTTOM_BAR_RECT)
+	_place_rect(_turn_holster_decor, UILayoutConstants.HUD_TURN_COLUMN_RECT)
+	_place_rect(_bottom_bar_decor, UILayoutConstants.HUD_BOTTOM_BAR_RECT)
+	_place_rect(_bottom_bar_controls, UILayoutConstants.HUD_BOTTOM_BAR_RECT)
 	_info_panel.custom_minimum_size.x = UILayoutConstants.HUD_LOG_MIN_WIDTH
 	_action_panel.custom_minimum_size = UILayoutConstants.HUD_ACTIONS_COLUMN_SIZE
+	_attack_button.custom_minimum_size = UILayoutConstants.ACTION_BUTTON_SIZE
+	_item_button.custom_minimum_size = UILayoutConstants.ACTION_BUTTON_SIZE
+
+
+func _apply_input_layers() -> void:
+	_hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bottom_bar_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_turn_holster_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bottom_bar_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_set_ignore_recursive(_bottom_bar_controls, [_attack_button, _item_button, _flee_button, _settings_button])
+	_attack_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_item_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_flee_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	_settings_button.mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+func _set_ignore_recursive(root: Control, except: Array[Control]) -> void:
+	if root in except:
+		return
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in root.get_children():
+		if child is Control:
+			_set_ignore_recursive(child as Control, except)
 
 
 static func _place_rect(control: Control, rect: Rect2) -> void:
@@ -144,7 +172,7 @@ func show_main_menu() -> void:
 	_display_mode = "main"
 	_selected_move_button = null
 	_reset_highlights()
-	_item_button.disabled = false
+	_item_button.disabled = true
 	_attack_button.disabled = false
 	_flee_button.visible = _flee_enabled
 	if _flee_enabled:
@@ -286,6 +314,12 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 	for child in _turn_order_strip.get_children():
 		child.queue_free()
 
+	if turn_order_visible_slots <= 0:
+		_turn_holster_decor.visible = false
+		return
+
+	_turn_holster_decor.visible = false
+
 	for i in range(mini(upcoming.size(), turn_order_visible_slots)):
 		var actor: BattleActor = upcoming[i]
 		var is_player: bool = player_actors.has(actor) or actor.is_in_group("battle_players")
@@ -295,6 +329,7 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 		_turn_order_strip.add_child(row)
 
 		var frame := NinePatchRect.new()
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		frame.custom_minimum_size = Vector2(28, 28)
 		frame.texture = _border_texture
 		frame.patch_margin_left = 8
@@ -304,6 +339,7 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 		row.add_child(frame)
 
 		var portrait := TextureRect.new()
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
 		portrait.offset_left = 3
 		portrait.offset_top = 3
@@ -319,6 +355,7 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 		frame.add_child(portrait)
 
 		var lbl := Label.new()
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lbl.text = ("▶ " if i == 0 else "") + actor.get_display_name().to_upper()
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.add_theme_font_size_override("font_size", 6)

@@ -40,7 +40,7 @@ position = Vector2(33, 220)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1737279903]
 position = Vector2(116, 222)
-zoom = Vector2(1.05, 1.05)
+zoom = Vector2(1.1, 1.1)
 
 [node name="DialogueBox" type="CanvasLayer" parent="." unique_id=205239572]
 visible = false

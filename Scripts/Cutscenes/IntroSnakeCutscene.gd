@@ -17,7 +17,7 @@ class_name IntroSnakeCutscene
 @export var deputy_follow_distance: float = 34.0
 @export var fade_in_seconds: float = 0.45
 @export var intro_camera_zoom: Vector2 = UILayoutConstants.INTRO_CAMERA_ZOOM
-@export var encounter_camera_zoom: Vector2 = UILayoutConstants.BATTLE_CAMERA_ZOOM
+@export var encounter_camera_zoom: Vector2 = UILayoutConstants.ENCOUNTER_CAMERA_ZOOM
 @export var intro_camera_offset: Vector2 = Vector2(0, -30)
 @export var encounter_camera_offset: Vector2 = Vector2(40, -35)
 

@@ -44,9 +44,17 @@ func _run() -> void:
 		ui.show_main_menu()
 		if not ui.get_node("%ActionVBox").visible:
 			errors.append("BattleUI action column not visible after show_main_menu")
+		var attack_btn: TextureButton = ui.get_node("%AttackButton") as TextureButton
 		var item_btn: TextureButton = ui.get_node("%ItemButton") as TextureButton
-		if item_btn.custom_minimum_size.y < 1.0:
-			errors.append("BattleUI ItemButton has no minimum size")
+		if attack_btn.custom_minimum_size.x < 100.0 or attack_btn.custom_minimum_size.y < 36.0:
+			errors.append("BattleUI AttackButton hit area too small")
+		if attack_btn.mouse_filter != Control.MOUSE_FILTER_STOP:
+			errors.append("BattleUI AttackButton must mouse_filter STOP")
+		var decor: Control = ui.get_node("%BottomBarDecor") as Control
+		if decor.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			errors.append("BattleUI BottomBarDecor must mouse_filter IGNORE")
+		if item_btn.disabled != true:
+			errors.append("BattleUI ITEMS must stay disabled stub")
 		ui.queue_free()
 
 	var game_scene: PackedScene = load("res://Scenes/game.tscn")
