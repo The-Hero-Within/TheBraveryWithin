@@ -1,7 +1,7 @@
 extends Node
 class_name IntroSnakeCutscene
 
-## Visual intro: fade in → sheriff walk-in → combat. No dialogue.
+## Fade in → walk-in → combat at **one** camera zoom (no fight-start zoom punch).
 
 @onready var game: Node2D = $".."
 @onready var sheriff: Node2D = $"../Sheriff"
@@ -17,9 +17,7 @@ class_name IntroSnakeCutscene
 @export var deputy_follow_distance: float = 34.0
 @export var fade_in_seconds: float = 0.45
 @export var intro_camera_zoom: Vector2 = UILayoutConstants.INTRO_CAMERA_ZOOM
-@export var encounter_camera_zoom: Vector2 = UILayoutConstants.ENCOUNTER_CAMERA_ZOOM
-@export var intro_camera_offset: Vector2 = Vector2(0, -30)
-@export var encounter_camera_offset: Vector2 = Vector2(40, -35)
+@export var intro_camera_offset: Vector2 = UILayoutConstants.BATTLE_CAMERA_OFFSET
 
 var walking_to_snake: bool = false
 var cutscene_started: bool = false
@@ -95,12 +93,8 @@ func start_intro() -> void:
 		return
 	cutscene_started = true
 	CutsceneManager.register_cutscene(self)
-
-	kill_active_tween()
-	active_tween = create_tween()
-	active_tween.tween_property(camera, "zoom", intro_camera_zoom, 0.6)
-	active_tween.tween_interval(0.25)
-	active_tween.tween_callback(start_walking)
+	camera.zoom = intro_camera_zoom
+	start_walking()
 
 
 func start_walking() -> void:
@@ -122,6 +116,7 @@ func move_sheriff(delta: float) -> void:
 
 
 func follow_sheriff() -> void:
+	camera.zoom = intro_camera_zoom
 	camera.global_position = sheriff.global_position + intro_camera_offset
 
 
@@ -132,12 +127,9 @@ func stop_sheriff() -> void:
 	play_animation_if_available(sheriff_sprite, "SheriffIdle")
 	play_animation_if_available(deputy_sprite, "SheriffIdle")
 	play_animation_if_available(snake_sprite, "SnakeIdle")
-
-	kill_active_tween()
-	active_tween = create_tween()
-	active_tween.tween_property(camera, "global_position", get_encounter_camera_position(), 0.85)
-	active_tween.parallel().tween_property(camera, "zoom", encounter_camera_zoom, 0.85)
-	active_tween.tween_callback(_finish_intro_and_start_battle)
+	camera.zoom = intro_camera_zoom
+	camera.global_position = sheriff.global_position + intro_camera_offset
+	_finish_intro_and_start_battle()
 
 
 func advance_cutscene() -> void:
@@ -147,18 +139,18 @@ func advance_cutscene() -> void:
 func skip_cutscene() -> void:
 	if cutscene_finished:
 		return
-	_snap_to_encounter_pose()
+	_snap_to_stop_pose()
 	_finish_intro_and_start_battle()
 
 
-func _snap_to_encounter_pose() -> void:
+func _snap_to_stop_pose() -> void:
 	kill_active_tween()
 	walking_to_snake = false
 	sheriff.global_position.x = get_sheriff_stop_x()
 	if deputy != null:
 		deputy.global_position.x = sheriff.global_position.x - deputy_follow_distance
-	camera.global_position = get_encounter_camera_position()
-	camera.zoom = encounter_camera_zoom
+	camera.zoom = intro_camera_zoom
+	camera.global_position = sheriff.global_position + intro_camera_offset
 	play_animation_if_available(sheriff_sprite, "SheriffIdle")
 	play_animation_if_available(deputy_sprite, "SheriffIdle")
 	play_animation_if_available(snake_sprite, "SnakeIdle")
@@ -203,10 +195,6 @@ func _is_endless_arcade_run() -> bool:
 
 func get_sheriff_stop_x() -> float:
 	return snake.global_position.x - stop_distance_from_snake
-
-
-func get_encounter_camera_position() -> Vector2:
-	return sheriff.global_position + encounter_camera_offset
 
 
 func kill_active_tween() -> void:

@@ -69,20 +69,13 @@ func _ready() -> void:
 
 func _frame_battle_camera() -> void:
 	camera.zoom = battle_camera_zoom
-	var focus := Vector2.ZERO
-	var count := 0
-	for actor in player_actors:
-		if actor != null and is_instance_valid(actor):
-			focus += actor.global_position
-			count += 1
-	for actor in enemy_actors:
-		if actor != null and is_instance_valid(actor):
-			focus += actor.global_position
-			count += 1
-	if count > 0:
-		camera.global_position = focus / float(count) + Vector2(0, UILayoutConstants.BATTLE_CAMERA_Y_OFFSET)
-	elif player_actors.size() > 0 and player_actors[0] != null:
-		camera.global_position = player_actors[0].global_position + Vector2(0, UILayoutConstants.BATTLE_CAMERA_Y_OFFSET)
+	var anchor: Node2D = null
+	if player_actors.size() > 0 and player_actors[0] != null:
+		anchor = player_actors[0]
+	elif enemy_actors.size() > 0 and enemy_actors[0] != null:
+		anchor = enemy_actors[0]
+	if anchor != null:
+		camera.global_position = anchor.global_position + UILayoutConstants.BATTLE_CAMERA_OFFSET
 
 
 func _build_dodge_prompt() -> void:

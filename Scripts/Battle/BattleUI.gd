@@ -347,23 +347,20 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 		row.add_theme_constant_override("separation", 2)
 		_turn_order_strip.add_child(row)
 
-		var frame := NinePatchRect.new()
+		var frame := ColorRect.new()
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		frame.custom_minimum_size = Vector2(28, 28)
-		frame.texture = _border_texture
-		frame.patch_margin_left = 8
-		frame.patch_margin_top = 8
-		frame.patch_margin_right = 8
-		frame.patch_margin_bottom = 8
+		var sz: int = UILayoutConstants.TURN_ORDER_PORTRAIT_SIZE
+		frame.custom_minimum_size = Vector2(sz, sz)
+		frame.color = Color(0.18, 0.17, 0.16, 0.85)
 		row.add_child(frame)
 
 		var portrait := TextureRect.new()
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
-		portrait.offset_left = 3
-		portrait.offset_top = 3
-		portrait.offset_right = -3
-		portrait.offset_bottom = -3
+		portrait.offset_left = 1
+		portrait.offset_top = 1
+		portrait.offset_right = -1
+		portrait.offset_bottom = -1
 		portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var sprite: AnimatedSprite2D = actor.get_sprite()

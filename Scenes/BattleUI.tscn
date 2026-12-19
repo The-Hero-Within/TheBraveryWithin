@@ -27,7 +27,7 @@ bg_color = Color(0.62, 0.14, 0.11, 1)
 bg_color = Color(0.18, 0.38, 0.68, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info"]
-bg_color = Color(0.12, 0.1, 0.08, 0.35)
+bg_color = Color(0.08, 0.07, 0.06, 0.15)
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
@@ -118,7 +118,7 @@ mouse_filter = 2
 theme_override_constants/separation = 2
 
 [node name="PortraitFrame" type="NinePatchRect" parent="HudRoot/BottomBarControls/BottomBarMargin/BottomBarHBox/PlayerStatus"]
-custom_minimum_size = Vector2(52, 52)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("5_border")
