@@ -81,10 +81,10 @@ mouse_filter = 2
 [node name="Portrait" type="TextureRect" parent="HudRoot" unique_id=984261703]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 12.0
-offset_top = 404.0
-offset_right = 84.0
-offset_bottom = 464.0
+offset_left = 56.0
+offset_top = 410.0
+offset_right = 100.0
+offset_bottom = 452.0
 mouse_filter = 2
 expand_mode = 3
 stretch_mode = 5
