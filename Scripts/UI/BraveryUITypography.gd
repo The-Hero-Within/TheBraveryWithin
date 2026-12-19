@@ -11,16 +11,22 @@ const FILL: Color = Color("#b4947d")
 const OUTLINE: Color = Color("#4a2e22")
 const SHADOW: Color = Color("#594235")
 
-const NAME_FILL: Color = Color("#ffffff")
+const HP_VALUE_FILL: Color = Color("#ffffff")
 const PLACEHOLDER_FONT_SIZE: int = 8
 const DESCRIPTION_FONT_SIZE: int = 11
+const HP_VALUE_FONT_SIZE: int = 8
 const OUTLINE_SIZE: int = 1
 const SHADOW_OFFSET: Vector2i = Vector2i(1, 1)
 
 
 static func apply_name_label(label: Label, font_size: int = BattleHudLayout.NAME_LABEL_FONT_SIZE) -> void:
-	## White name under HP/BP; light outline only for contrast on the bottom bar.
-	_apply_label_settings(label, font_size, NAME_FILL, Color("#361d19"), 1, Color(0, 0, 0, 0.35))
+	## Same tan glyph fill as Attack/Items lettering (#b4947d), not the outline color.
+	_apply_label_settings(label, font_size, FILL, OUTLINE, OUTLINE_SIZE, SHADOW)
+
+
+static func apply_hp_value_label(label: Label, font_size: int = HP_VALUE_FONT_SIZE) -> void:
+	## White current/max centered on the HUD health bar.
+	_apply_label_settings(label, font_size, HP_VALUE_FILL, Color("#361d19"), 1, Color(0, 0, 0, 0.4))
 
 
 static func apply_description_label(label: Label) -> void:

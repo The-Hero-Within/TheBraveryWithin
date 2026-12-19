@@ -32,6 +32,7 @@ signal move_chosen(move: BattleMoveData)
 @onready var _turn_holster_decor: Panel = %TurnHolsterDecor
 @onready var _bottom_bar_decor: Panel = %BottomBarDecor
 @onready var _hp_bar: ProgressBar = %HpBar
+@onready var _hp_value_label: Label = %HpValueLabel
 @onready var _bp_bar: ProgressBar = %BpBar
 @onready var _name_label: Label = %NameLabel
 @onready var _description_label: Label = %DescriptionLabel
@@ -73,6 +74,7 @@ func _ready() -> void:
 
 
 func _apply_placeholder_typography() -> void:
+	BraveryUITypography.apply_hp_value_label(_hp_value_label)
 	BraveryUITypography.apply_name_label(_name_label, BattleHudLayout.NAME_LABEL_FONT_SIZE)
 	BraveryUITypography.apply_description_label(_description_label)
 
@@ -128,6 +130,7 @@ func _apply_actor_status(actor: BattleActor) -> void:
 	_name_label.text = actor.get_display_name().to_upper()
 	_hp_bar.max_value = actor.unit_data.max_hp
 	_hp_bar.value = actor.current_hp
+	_hp_value_label.text = "%d/%d" % [actor.current_hp, actor.unit_data.max_hp]
 	_bp_bar.max_value = actor.unit_data.max_hp
 	_bp_bar.value = actor.unit_data.max_hp
 	var portrait_tex: Texture2D = _idle_portrait_texture(actor)
