@@ -160,9 +160,14 @@ func _run() -> void:
 				errors.append("Battlefield Sheriff label must show the name, not HP")
 			if snake_name == null or snake_name.text != "SNAKE":
 				errors.append("Battlefield Snake label must show the name, not HP")
+			if not _label_is_white(sheriff_name) or not _label_is_white(snake_name):
+				errors.append("Battlefield names must be pure white")
 			var hud_hp: Label = bc.battle_ui.get_node("%HpValueLabel") as Label
 			if hud_hp == null or not hud_hp.text.contains("/"):
 				errors.append("HUD HP number must stay a current/max value")
+			var hud_name: Label = bc.battle_ui.get_node("%NameLabel") as Label
+			if hud_name != null and hud_name.label_settings != null and hud_name.label_settings.font_color.is_equal_approx(Color("#ffffff")):
+				errors.append("HUD name label must stay the existing HUD color")
 			var fill: Polygon2D = null
 			if sheriff != null:
 				fill = sheriff.get_node_or_null("HealthBar/Fill") as Polygon2D
@@ -348,6 +353,15 @@ func _world_name_label(actor: Node) -> Label:
 		if child is Label:
 			return child as Label
 	return null
+
+
+func _label_is_white(label: Label) -> bool:
+	if label == null:
+		return false
+	var color: Color = label.get_theme_color(&"font_color")
+	if label.label_settings != null:
+		color = label.label_settings.font_color
+	return color.is_equal_approx(Color("#ffffff"))
 
 
 func _press_q(bc: BattleController) -> void:
