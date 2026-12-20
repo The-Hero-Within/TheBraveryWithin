@@ -185,6 +185,55 @@ func _run() -> void:
 				errors.append("Releasing the last pan key must ease back to BattleCameraDefault")
 			Input.action_release("move_left")
 			Input.action_release("move_right")
+			Input.action_press("move_up")
+			Input.action_press("move_left")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(172, 186)) > 1.0:
+				errors.append("Holding WA must ease the camera to the W/A corner")
+			Input.action_release("move_left")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(292, 186)) > 1.0:
+				errors.append("Releasing A while W is still held must pan to BattleCameraW")
+			Input.action_release("move_up")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(292, 228)) > 1.0:
+				errors.append("Releasing W after WA must ease back to BattleCameraDefault")
+			Input.action_press("move_up")
+			Input.action_press("move_right")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(412, 186)) > 1.0:
+				errors.append("Holding WD must ease the camera to the W/D corner")
+			Input.action_release("move_up")
+			Input.action_release("move_right")
+			Input.action_press("move_left")
+			Input.action_press("move_down")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(172, 303)) > 1.0:
+				errors.append("Holding AS must ease the camera to the A/S corner")
+			Input.action_release("move_left")
+			Input.action_release("move_down")
+			Input.action_press("move_down")
+			Input.action_press("move_right")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(412, 303)) > 1.0:
+				errors.append("Holding SD must ease the camera to the S/D corner")
+			Input.action_release("move_down")
+			Input.action_release("move_right")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
 			bc.wave_manager.current_wave_number = 4
 			bc.wave_manager.spawn_current_wave(bc)
 			await process_frame

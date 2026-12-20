@@ -2,6 +2,7 @@ extends Node
 class_name BattleCameraPan
 
 ## Hold WASD to ease the battle camera to that key's saved marker.
+## Hold a diagonal pair (WA, WD, AS, SD) to ease to the matching corner.
 ## Release returns to `BattleCameraDefault`, unless another pan key is still held.
 ## Edit `BattleCameraMarkers` in `game.tscn` to retune.
 
@@ -13,6 +14,12 @@ const MARKER_BY_ACTION := {
 	&"move_down": "BattleCameraS",
 	&"move_right": "BattleCameraD",
 }
+const DIAGONAL_PAIRS := {
+	"WA": [&"move_up", &"move_left"],
+	"WD": [&"move_up", &"move_right"],
+	"AS": [&"move_left", &"move_down"],
+	"SD": [&"move_down", &"move_right"],
+}
 
 @export var camera_rig_path: NodePath = NodePath("../BattleCameraRig")
 
@@ -22,7 +29,7 @@ var dodge_blocking: bool = false
 var _camera_rig: BattleCameraRig
 var _held_order: Array[StringName] = []
 var _pan_active: bool = false
-var _applied_action: StringName = &""
+var _applied_target: String = ""
 
 
 func _ready() -> void:
@@ -34,7 +41,7 @@ func set_battle_active(active: bool) -> void:
 	if not active:
 		_held_order.clear()
 		_pan_active = false
-		_applied_action = &""
+		_applied_target = ""
 
 
 func set_dodge_blocking(blocking: bool) -> void:
@@ -69,22 +76,55 @@ func _apply_held_target() -> void:
 		if _pan_active:
 			_camera_rig.return_from_player_pan()
 			_pan_active = false
-			_applied_action = &""
+			_applied_target = ""
 		return
-	var action: StringName = _held_order[_held_order.size() - 1]
-	if _pan_active and action == _applied_action:
+	var target: Dictionary = _held_target()
+	if target.is_empty():
 		return
-	_pan_to_marker(String(MARKER_BY_ACTION[action]))
+	var target_id: String = String(target["id"])
+	if _pan_active and target_id == _applied_target:
+		return
+	_camera_rig.ease_to_player_pan(target["position"])
 	_pan_active = true
-	_applied_action = action
+	_applied_target = target_id
 
 
-func _pan_to_marker(marker_name: String) -> void:
-	var marker: Node2D = _marker(marker_name)
+func _held_target() -> Dictionary:
+	var diagonal_id: String = _held_diagonal_id()
+	if not diagonal_id.is_empty():
+		var corner: Variant = _corner_position(diagonal_id)
+		if corner != null:
+			return {"id": diagonal_id, "position": corner}
+	var action: StringName = _held_order[_held_order.size() - 1]
+	var marker: Node2D = _marker(String(MARKER_BY_ACTION[action]))
 	if marker == null:
-		push_warning("BattleCameraPan: missing marker " + marker_name)
-		return
-	_camera_rig.ease_to_player_pan(marker.global_position)
+		push_warning("BattleCameraPan: missing marker " + String(MARKER_BY_ACTION[action]))
+		return {}
+	return {"id": String(action), "position": marker.global_position}
+
+
+func _held_diagonal_id() -> String:
+	if _held_order.size() < 2:
+		return ""
+	var newest: StringName = _held_order[_held_order.size() - 1]
+	var previous: StringName = _held_order[_held_order.size() - 2]
+	for diagonal_id in DIAGONAL_PAIRS.keys():
+		var pair: Array = DIAGONAL_PAIRS[diagonal_id]
+		if pair.has(newest) and pair.has(previous):
+			return String(diagonal_id)
+	return ""
+
+
+func _corner_position(diagonal_id: String) -> Variant:
+	var pair: Array = DIAGONAL_PAIRS[diagonal_id]
+	var vertical_action: StringName = pair[0] if pair[0] == &"move_up" or pair[0] == &"move_down" else pair[1]
+	var horizontal_action: StringName = pair[1] if vertical_action == pair[0] else pair[0]
+	var vertical: Node2D = _marker(String(MARKER_BY_ACTION[vertical_action]))
+	var horizontal: Node2D = _marker(String(MARKER_BY_ACTION[horizontal_action]))
+	if vertical == null or horizontal == null:
+		push_warning("BattleCameraPan: missing markers for " + diagonal_id)
+		return null
+	return Vector2(horizontal.global_position.x, vertical.global_position.y)
 
 
 func _marker(marker_name: String) -> Node2D:
