@@ -2,7 +2,7 @@ class_name UILayoutConstants
 extends RefCounted
 
 ## Base viewport (`project.godot` display/window/size).
-const DESIGN_SIZE: Vector2 = Vector2(640, 360)
+const DESIGN_SIZE: Vector2 = Vector2(960, 540)
 
 const SCREEN_MARGIN: int = 4
 

@@ -13,8 +13,8 @@ func _init() -> void:
 func _run() -> void:
 	var errors: PackedStringArray = []
 
-	if _LAYOUT.DESIGN_SIZE != Vector2(640, 360):
-		errors.append("UILayoutConstants DESIGN_SIZE not 640x360")
+	if _LAYOUT.DESIGN_SIZE != Vector2(960, 540):
+		errors.append("UILayoutConstants DESIGN_SIZE not 960x540")
 
 	var menu_scene: PackedScene = load("res://Scenes/MainMenu.tscn")
 	if menu_scene == null:
