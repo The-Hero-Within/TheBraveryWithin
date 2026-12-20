@@ -108,6 +108,8 @@ func _set_flow_battle_active(active: bool) -> void:
 func _set_targeting_fade(active: bool) -> void:
 	if targeting_fade != null:
 		targeting_fade.set_targeting_active(active)
+	if ui_combat_toggle != null:
+		ui_combat_toggle.set_targeting_active(active)
 
 
 func _build_dodge_prompt() -> void:

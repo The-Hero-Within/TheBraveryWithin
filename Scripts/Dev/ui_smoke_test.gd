@@ -154,6 +154,35 @@ func _run() -> void:
 				errors.append("Runtime must keep Deputy on PlayerPoint2")
 			if snake != null and snake.position.distance_to(Vector2(377, 229)) > 0.5:
 				errors.append("Runtime must keep wave 1 Snake on EnemyPoint1")
+			_press_q(bc)
+			var q_fade: Color = bc.battle_ui.get_hud_modulate()
+			if absf(q_fade.a - 0.4) > 0.01:
+				errors.append("First Q must fade battle UI to about 40%")
+			if settings_btn != null and not settings_btn.visible:
+				errors.append("First Q fade must keep Settings visible")
+			if attack_btn_game != null and not attack_btn_game.visible:
+				errors.append("First Q fade must keep Attack visible")
+			_press_q(bc)
+			if settings_btn != null and not settings_btn.visible:
+				errors.append("Second Q hide must keep Settings visible")
+			if attack_btn_game != null and attack_btn_game.visible:
+				errors.append("Second Q hide must hide Attack")
+			_press_q(bc)
+			if attack_btn_game != null and not attack_btn_game.visible:
+				errors.append("Third Q must restore Attack")
+			if absf(bc.battle_ui.get_hud_modulate().a - 1.0) > 0.01:
+				errors.append("Third Q must restore normal UI visibility")
+			bc._set_targeting_fade(true)
+			if absf(bc.battle_ui.get_hud_modulate().a - 0.4) > 0.01:
+				errors.append("Attack targeting must still fade battle UI")
+			_press_q(bc)
+			if absf(bc.battle_ui.get_hud_modulate().a - 0.4) > 0.01:
+				errors.append("Q during targeting must keep the targeting fade")
+			bc._set_targeting_fade(false)
+			if absf(bc.battle_ui.get_hud_modulate().a - 0.4) > 0.01:
+				errors.append("Ending targeting must restore the current Q fade state")
+			_press_q(bc)
+			_press_q(bc)
 			var intro: Node = game.get_node_or_null("IntroSnakeCutscene")
 			if intro != null and intro.has_method("start_intro"):
 				intro.call("start_intro")
@@ -259,3 +288,13 @@ func _run() -> void:
 		for e in errors:
 			push_error("UI_SMOKE_TEST: " + e)
 		quit(1)
+
+
+func _press_q(bc: BattleController) -> void:
+	if bc == null or bc.ui_combat_toggle == null:
+		return
+	var event := InputEventKey.new()
+	event.keycode = KEY_Q
+	event.physical_keycode = KEY_Q
+	event.pressed = true
+	bc.ui_combat_toggle._unhandled_input(event)

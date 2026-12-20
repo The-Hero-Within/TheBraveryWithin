@@ -2,6 +2,7 @@ extends Node
 class_name BattleTargetingFade
 
 ## Dims the whole battle HUD, including Settings, while choosing an attack target.
+## `BattleUiCombatToggle` restores the current Q cycle state when targeting ends.
 
 const TARGETING_MODULATE := Color(0.82, 0.82, 0.82, 0.4)
 
