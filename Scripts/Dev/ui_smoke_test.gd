@@ -68,6 +68,46 @@ func _run() -> void:
 			errors.append("game.tscn root is not BattleController")
 		elif bc.battle_ui == null:
 			errors.append("BattleController missing battle_ui")
+		else:
+			if game.get_node_or_null("BattleCameraRig") == null:
+				errors.append("game.tscn missing BattleCameraRig")
+			if game.get_node_or_null("BattleCameraPan") == null:
+				errors.append("game.tscn missing BattleCameraPan")
+			if game.get_node_or_null("BattleUiCombatToggle") == null:
+				errors.append("game.tscn missing BattleUiCombatToggle")
+			if game.get_node_or_null("BattleTargetingFade") == null:
+				errors.append("game.tscn missing BattleTargetingFade")
+			for marker_name in ["BattleCameraW", "BattleCameraA", "BattleCameraS", "BattleCameraD", "BattleArenaMin", "BattleArenaMax"]:
+				if game.get_node_or_null("BattleCameraMarkers/" + marker_name) == null:
+					errors.append("game.tscn missing camera marker " + marker_name)
+			var sheriff: Node2D = game.get_node_or_null("Sheriff") as Node2D
+			var deputy: Node2D = game.get_node_or_null("Deputy") as Node2D
+			var snake: Node2D = game.get_node_or_null("Snake") as Node2D
+			if sheriff == null or sheriff.position.distance_to(Vector2(32, 229)) > 0.5:
+				errors.append("Sheriff position must stay at saved (32, 229)")
+			if deputy == null or deputy.position.distance_to(Vector2(-26, 279)) > 0.5:
+				errors.append("Deputy position must stay at saved (-26, 279)")
+			if snake == null or snake.position.distance_to(Vector2(234, 241)) > 0.5:
+				errors.append("Snake position must stay at saved (234, 241)")
+			bc.battle_ui.set_battle_hud_visible(true)
+			bc.battle_ui.show_main_menu()
+			bc.battle_ui.set_combat_chrome_visible(false)
+			var settings_btn: CanvasItem = bc.battle_ui.get_node("%SettingsButton") as CanvasItem
+			var attack_btn_game: CanvasItem = bc.battle_ui.get_node("%AttackButton") as CanvasItem
+			if settings_btn == null or not settings_btn.visible:
+				errors.append("Q hide must keep Settings visible")
+			if attack_btn_game != null and attack_btn_game.visible:
+				errors.append("Q hide must hide Attack")
+			bc.battle_ui.set_combat_chrome_visible(true)
+			bc.battle_ui.set_hud_modulate(Color(0.82, 0.82, 0.82, 0.4))
+			var faded: Color = bc.battle_ui.get_hud_modulate()
+			if absf(faded.a - 0.4) > 0.01:
+				errors.append("Targeting fade alpha must be about 0.4")
+			bc.battle_ui.set_hud_modulate(Color.WHITE)
+			var arena: Rect2 = BattleArenaBounds.rect_from_scene(game)
+			var clamped: Vector2 = BattleArenaBounds.clamp_camera_position(Vector2(-9999, -9999), arena)
+			if clamped.x < arena.position.x - 0.01 or clamped.y < arena.position.y - 0.01:
+				errors.append("Camera clamp must stay inside arena min")
 		game.queue_free()
 
 	if errors.is_empty():

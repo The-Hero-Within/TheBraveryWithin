@@ -10,6 +10,10 @@ signal next_wave_revealed(next_wave_number: int, total_waves: int)
 @onready var turn_ring: Node2D = $TurnRing
 @onready var camera: Camera2D = $Camera2D
 @onready var battle_ui: BattleUI = $BattleUI
+@onready var camera_rig: BattleCameraRig = $BattleCameraRig
+@onready var camera_pan: BattleCameraPan = $BattleCameraPan
+@onready var ui_combat_toggle: BattleUiCombatToggle = $BattleUiCombatToggle
+@onready var targeting_fade: BattleTargetingFade = $BattleTargetingFade
 
 var battle_logic   # BattleLogic
 var wave_manager   # WaveManager
@@ -44,10 +48,6 @@ var _dodge_window_active: bool = false
 var _dodge_key_expected: StringName = &""
 var _dodge_succeeded_flag: bool = false
 
-var _camera_home: Vector2 = Vector2.ZERO
-var _camera_tween: Tween = null
-
-
 func _ready() -> void:
 	battle_logic = preload("res://Scripts/Battle/BattleLogic.gd").new()
 	battle_logic.name = "BattleLogic"
@@ -70,43 +70,43 @@ func _ready() -> void:
 	battle_ui.flee_pressed.connect(_on_flee_pressed)
 	battle_ui.move_chosen.connect(_on_move_chosen)
 	battle_ui.set_battle_hud_visible(false)
-	_camera_home = camera.position
+	_set_flow_battle_active(false)
 
 
 func _frame_battle_camera() -> void:
-	camera.zoom = battle_camera_zoom
+	if camera_rig != null:
+		camera_rig.apply_battle_zoom()
+	else:
+		camera.zoom = battle_camera_zoom
 
 
 func _capture_camera_home() -> void:
-	_camera_home = camera.position
-
-
-func _camera_focus_for_actor(actor: BattleActor) -> Vector2:
-	if actor == null or not actor is Node2D:
-		return _camera_home
-	var actor_pos: Vector2 = (actor as Node2D).position
-	return _camera_home.lerp(actor_pos, battle_camera_turn_blend)
-
-
-func _ease_camera_to(target: Vector2) -> void:
-	if _camera_tween != null:
-		_camera_tween.kill()
-		_camera_tween = null
-	if camera.position.distance_to(target) < 0.5:
-		camera.position = target
-		return
-	_camera_tween = create_tween()
-	_camera_tween.set_trans(Tween.TRANS_SINE)
-	_camera_tween.set_ease(Tween.EASE_IN_OUT)
-	_camera_tween.tween_property(camera, "position", target, battle_camera_ease_seconds)
+	if camera_rig != null:
+		camera_rig.capture_home()
 
 
 func _ease_camera_home() -> void:
-	_ease_camera_to(_camera_home)
+	if camera_rig != null:
+		camera_rig.ease_home()
 
 
 func _ease_camera_toward_actor(actor: BattleActor) -> void:
-	_ease_camera_to(_camera_focus_for_actor(actor))
+	if camera_rig != null:
+		camera_rig.ease_toward_actor(actor)
+
+
+func _set_flow_battle_active(active: bool) -> void:
+	if camera_pan != null:
+		camera_pan.set_battle_active(active)
+	if ui_combat_toggle != null:
+		ui_combat_toggle.set_battle_active(active)
+	if not active:
+		_set_targeting_fade(false)
+
+
+func _set_targeting_fade(active: bool) -> void:
+	if targeting_fade != null:
+		targeting_fade.set_targeting_active(active)
 
 
 func _build_dodge_prompt() -> void:
@@ -141,12 +141,18 @@ func _input(event: InputEvent) -> void:
 			_dodge_succeeded_flag = true
 			_dodge_window_active = false
 			_dodge_prompt.visible = false
+			if camera_pan != null:
+				camera_pan.set_dodge_blocking(false)
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("move_left") or event.is_action_pressed("move_right") or event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
 			get_viewport().set_input_as_handled()
 			return
 
 	if event.is_action_pressed("ui_cancel"):
 		if menu_mode == "moves" or menu_mode == "targeting":
 			menu_mode = "main"
+			_set_targeting_fade(false)
 			battle_ui.show_main_menu()
 			_ease_camera_toward_actor(current_actor)
 
@@ -183,9 +189,11 @@ func setup_current_wave(begin_immediately: bool = true) -> void:
 
 	if begin_immediately:
 		battle_active = true
+		_set_flow_battle_active(true)
 		begin_turn()
 	else:
 		battle_active = false
+		_set_flow_battle_active(false)
 		turn_ring.visible = false
 		battle_ui.set_battle_hud_visible(false)
 
@@ -198,6 +206,7 @@ func reveal_next_wave() -> void:
 	wave_manager.waiting_for_wave_start = false
 	wave_manager.wave_is_revealed_waiting_to_start = true
 	battle_active = false
+	_set_flow_battle_active(false)
 	setup_current_wave(false)
 	next_wave_revealed.emit(wave_manager.current_wave_number, wave_manager.intended_wave_count)
 
@@ -206,6 +215,7 @@ func start_next_wave() -> void:
 	if wave_manager.wave_is_revealed_waiting_to_start:
 		wave_manager.wave_is_revealed_waiting_to_start = false
 		battle_active = true
+		_set_flow_battle_active(true)
 		begin_turn()
 		return
 	if not wave_manager.waiting_for_wave_start:
@@ -214,6 +224,7 @@ func start_next_wave() -> void:
 	wave_manager.current_wave_number += 1
 	wave_manager.waiting_for_wave_start = false
 	battle_active = true
+	_set_flow_battle_active(true)
 	setup_current_wave()
 
 
@@ -245,6 +256,7 @@ func _is_endless_encounter() -> bool:
 
 func _end_battle_state() -> void:
 	battle_active = false
+	_set_flow_battle_active(false)
 	wave_manager.waiting_for_wave_start = false
 	wave_manager.wave_is_revealed_waiting_to_start = false
 	turn_ring.visible = false
@@ -298,6 +310,7 @@ func begin_turn() -> void:
 	turn_ring.visible = true
 
 	battle_ui.set_battle_hud_visible(true)
+	_set_targeting_fade(false)
 	battle_ui.refresh_turn_order(battle_logic.forecast_turns(turn_times, battle_ui.turn_order_visible_slots), player_actors)
 	battle_ui.set_active_actor(actor)
 	_ease_camera_toward_actor(actor)
@@ -375,6 +388,8 @@ func _run_dodge_window(_target: BattleActor) -> bool:
 	_dodge_key_expected = actions[pick]
 	_dodge_succeeded_flag = false
 	_dodge_window_active = true
+	if camera_pan != null:
+		camera_pan.set_dodge_blocking(true)
 	_dodge_key_label.text = "Press [" + labels[pick] + "] to dodge!"
 	_dodge_prompt.visible = true
 
@@ -385,6 +400,8 @@ func _run_dodge_window(_target: BattleActor) -> bool:
 
 	_dodge_window_active = false
 	_dodge_prompt.visible = false
+	if camera_pan != null:
+		camera_pan.set_dodge_blocking(false)
 	return _dodge_succeeded_flag
 
 
@@ -394,6 +411,7 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, 
 
 	battle_ui.hide_ui()
 	menu_mode = "busy"
+	_set_targeting_fade(false)
 	await attacker.play_move_animation(move)
 
 	# Mini-game
@@ -502,6 +520,7 @@ func _on_attack_pressed() -> void:
 	if pending_attacker == null:
 		return
 	menu_mode = "moves"
+	_set_targeting_fade(false)
 	_ease_camera_home()
 	battle_ui.show_move_buttons(pending_attacker.unit_data.moves, pending_attacker)
 
@@ -527,6 +546,7 @@ func _on_move_chosen(move: BattleMoveData) -> void:
 		if actor != null and not actor.is_defeated():
 			target_candidates.append(actor)
 	battle_ui.enter_targeting_mode(move)
+	_set_targeting_fade(true)
 
 
 func _get_target_under_mouse() -> BattleActor:

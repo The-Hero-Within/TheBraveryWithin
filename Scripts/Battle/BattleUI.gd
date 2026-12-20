@@ -40,6 +40,7 @@ signal move_chosen(move: BattleMoveData)
 @onready var _settings_button: BaseButton = %SettingsButton
 
 var _hud_visible: bool = false
+var _combat_chrome_visible: bool = true
 
 var _current_moves: Array[BattleMoveData] = []
 var _display_mode: String = "main"
@@ -52,7 +53,8 @@ func _ready() -> void:
 	BattleHudLayout.apply(_hud_root)
 	_apply_placeholder_typography()
 	call_deferred("_apply_placeholder_typography")
-	_description_label.visible = false
+	_seed_chrome_intended_visibility()
+	_set_chrome_visible(_description_label, false)
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_item_button.disabled = true
 	set_battle_hud_visible(false)
@@ -80,23 +82,86 @@ func _apply_placeholder_typography() -> void:
 
 
 func _set_action_buttons_visible(visible: bool) -> void:
-	_attack_button.visible = visible
-	_item_button.visible = visible
+	_set_chrome_visible(_attack_button, visible)
+	_set_chrome_visible(_item_button, visible)
 	if _flee_enabled:
-		_flee_button.visible = visible
+		_set_chrome_visible(_flee_button, visible)
 
 
 func set_battle_hud_visible(visible: bool) -> void:
 	_hud_visible = visible
 	_hud_root.visible = visible
 	if not visible:
+		_combat_chrome_visible = true
+		_hud_root.modulate = Color.WHITE
 		_set_action_buttons_visible(false)
 		_set_info_panel_visible(false)
 		_clear_turn_order_slot_content()
+	_apply_combat_chrome_visibility()
 
 
 func is_battle_hud_visible() -> bool:
 	return _hud_visible
+
+
+func set_combat_chrome_visible(visible: bool) -> void:
+	_combat_chrome_visible = visible
+	_apply_combat_chrome_visibility()
+
+
+func is_combat_chrome_visible() -> bool:
+	return _combat_chrome_visible
+
+
+func set_hud_modulate(color: Color) -> void:
+	if _hud_root != null:
+		_hud_root.modulate = color
+
+
+func get_hud_modulate() -> Color:
+	if _hud_root == null:
+		return Color.WHITE
+	return _hud_root.modulate
+
+
+func _seed_chrome_intended_visibility() -> void:
+	if _hud_root == null:
+		return
+	for child in _hud_root.get_children():
+		if child is CanvasItem:
+			var item := child as CanvasItem
+			item.set_meta("chrome_intended_visible", item.visible)
+
+
+func _set_chrome_visible(node: CanvasItem, intended_visible: bool) -> void:
+	if node == null:
+		return
+	node.set_meta("chrome_intended_visible", intended_visible)
+	if node == _settings_button:
+		node.visible = intended_visible
+		return
+	node.visible = intended_visible and _combat_chrome_visible
+
+
+func _apply_combat_chrome_visibility() -> void:
+	if _hud_root == null:
+		return
+	for child in _hud_root.get_children():
+		if not child is CanvasItem:
+			continue
+		var item := child as CanvasItem
+		if item == _settings_button:
+			item.visible = true
+			continue
+		var intended: bool = true
+		if item.has_meta("chrome_intended_visible"):
+			intended = bool(item.get_meta("chrome_intended_visible"))
+		else:
+			intended = item.visible
+			item.set_meta("chrome_intended_visible", intended)
+		item.visible = intended and _combat_chrome_visible
+	if _settings_button != null:
+		_settings_button.visible = true
 
 
 func is_flee_enabled() -> bool:
@@ -105,7 +170,7 @@ func is_flee_enabled() -> bool:
 
 func set_flee_enabled(enabled: bool) -> void:
 	_flee_enabled = enabled
-	_flee_button.visible = enabled
+	_set_chrome_visible(_flee_button, enabled)
 	if not enabled:
 		_flee_button.disabled = true
 
@@ -125,7 +190,7 @@ func refresh_actor_status(actor: BattleActor) -> void:
 func _apply_actor_status(actor: BattleActor) -> void:
 	if actor == null or actor.unit_data == null:
 		_portrait.texture = null
-		_portrait.visible = false
+		_set_chrome_visible(_portrait, false)
 		return
 	_name_label.text = actor.get_display_name().to_upper()
 	_hp_bar.max_value = actor.unit_data.max_hp
@@ -136,7 +201,7 @@ func _apply_actor_status(actor: BattleActor) -> void:
 	_bp_bar.value = actor.unit_data.max_hp
 	var portrait_tex: Texture2D = _idle_portrait_texture(actor)
 	_portrait.texture = portrait_tex
-	_portrait.visible = portrait_tex != null
+	_set_chrome_visible(_portrait, portrait_tex != null)
 	_portrait.modulate = Color.WHITE
 
 
@@ -148,7 +213,7 @@ func show_main_menu() -> void:
 	_reset_highlights()
 	_item_button.disabled = true
 	_attack_button.disabled = false
-	_flee_button.visible = _flee_enabled
+	_set_chrome_visible(_flee_button, _flee_enabled)
 	if _flee_enabled:
 		_flee_button.disabled = false
 	else:
@@ -206,8 +271,7 @@ func show_info(text: String) -> void:
 
 
 func _set_info_panel_visible(visible: bool) -> void:
-	if _description_label != null:
-		_description_label.visible = visible
+	_set_chrome_visible(_description_label, visible)
 
 
 func _set_info_text(text: String) -> void:
@@ -302,11 +366,13 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 	_clear_turn_order_slot_content()
 
 	if turn_order_visible_slots <= 0 or not _hud_visible:
-		_turn_holster_decor.visible = false
+		_set_chrome_visible(_turn_holster_decor, false)
+		_set_chrome_visible(_turn_order_strip, false)
 		_set_turn_slot_markers_visible(false)
 		return
 
-	_turn_holster_decor.visible = true
+	_set_chrome_visible(_turn_holster_decor, true)
+	_set_chrome_visible(_turn_order_strip, true)
 	_set_turn_slot_markers_visible(true)
 
 	var slots_to_fill: int = mini(
