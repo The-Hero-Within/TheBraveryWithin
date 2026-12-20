@@ -163,15 +163,29 @@ func _run() -> void:
 			if attack_btn_game != null and not attack_btn_game.visible:
 				errors.append("First Q fade must keep Attack visible")
 			_press_q(bc)
+			await create_timer(0.35).timeout
 			if settings_btn != null and not settings_btn.visible:
 				errors.append("Second Q hide must keep Settings visible")
 			if attack_btn_game != null and attack_btn_game.visible:
 				errors.append("Second Q hide must hide Attack")
+			var turn_strip: Control = bc.battle_ui.get_node("%TurnOrderStrip") as Control
+			var bottom_bar: Control = bc.battle_ui.get_node("%BottomBarDecor") as Control
+			if turn_strip != null and turn_strip.position.x >= 0.0:
+				errors.append("Second Q must slide the turn-order strip off the left")
+			if bottom_bar != null and bottom_bar.position.y < 540.0:
+				errors.append("Second Q must slide the bottom HUD off the bottom")
 			_press_q(bc)
+			await create_timer(0.35).timeout
 			if attack_btn_game != null and not attack_btn_game.visible:
 				errors.append("Third Q must restore Attack")
 			if absf(bc.battle_ui.get_hud_modulate().a - 1.0) > 0.01:
 				errors.append("Third Q must restore normal UI visibility")
+			if turn_strip != null and turn_strip.position.distance_to(Vector2(0, 10)) > 0.5:
+				errors.append("Third Q must slide the turn-order strip back to its saved position")
+			if bottom_bar != null and bottom_bar.position.distance_to(Vector2(0, 388)) > 0.5:
+				errors.append("Third Q must slide the bottom HUD back to its saved position")
+			if attack_btn_game != null and attack_btn_game.position.distance_to(Vector2(156, 440)) > 0.5:
+				errors.append("Third Q must restore Attack to its saved position")
 			bc._set_targeting_fade(true)
 			if absf(bc.battle_ui.get_hud_modulate().a - 0.4) > 0.01:
 				errors.append("Attack targeting must still fade battle UI")

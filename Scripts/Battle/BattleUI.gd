@@ -41,6 +41,8 @@ signal move_chosen(move: BattleMoveData)
 
 var _hud_visible: bool = false
 var _combat_chrome_visible: bool = true
+var _chrome_slide: BattleUiSlide
+var _chrome_sliding: bool = false
 
 var _current_moves: Array[BattleMoveData] = []
 var _display_mode: String = "main"
@@ -51,6 +53,10 @@ var _status_actor: BattleActor = null
 
 func _ready() -> void:
 	BattleHudLayout.apply(_hud_root)
+	_chrome_slide = BattleUiSlide.new()
+	_chrome_slide.name = "BattleUiSlide"
+	add_child(_chrome_slide)
+	_chrome_slide.setup(_hud_root)
 	_apply_placeholder_typography()
 	call_deferred("_apply_placeholder_typography")
 	_seed_chrome_intended_visibility()
@@ -93,6 +99,9 @@ func set_battle_hud_visible(visible: bool) -> void:
 	_hud_root.visible = visible
 	if not visible:
 		_combat_chrome_visible = true
+		_chrome_sliding = false
+		if _chrome_slide != null:
+			_chrome_slide.snap_home()
 		_hud_root.modulate = Color.WHITE
 		_set_action_buttons_visible(false)
 		_set_info_panel_visible(false)
@@ -104,8 +113,41 @@ func is_battle_hud_visible() -> bool:
 	return _hud_visible
 
 
-func set_combat_chrome_visible(visible: bool) -> void:
+func set_combat_chrome_visible(visible: bool, animate: bool = false) -> void:
+	if animate and _hud_visible and _chrome_slide != null:
+		_animate_combat_chrome(visible)
+		return
 	_combat_chrome_visible = visible
+	_chrome_sliding = false
+	if _chrome_slide != null:
+		if visible:
+			_chrome_slide.snap_home()
+		else:
+			_chrome_slide.snap_away()
+	_apply_combat_chrome_visibility()
+
+
+func _animate_combat_chrome(visible: bool) -> void:
+	if visible:
+		if _combat_chrome_visible and not _chrome_sliding and (_chrome_slide == null or not _chrome_slide.is_away()):
+			_apply_combat_chrome_visibility()
+			return
+		_combat_chrome_visible = true
+		_chrome_sliding = true
+		_apply_combat_chrome_visibility()
+		_chrome_slide.slide_in(_on_chrome_slide_finished)
+		return
+	if not _combat_chrome_visible and not _chrome_sliding and _chrome_slide != null and _chrome_slide.is_away():
+		_apply_combat_chrome_visibility()
+		return
+	_combat_chrome_visible = false
+	_chrome_sliding = true
+	_apply_combat_chrome_visibility()
+	_chrome_slide.slide_out(_on_chrome_slide_finished)
+
+
+func _on_chrome_slide_finished() -> void:
+	_chrome_sliding = false
 	_apply_combat_chrome_visibility()
 
 
@@ -140,7 +182,7 @@ func _set_chrome_visible(node: CanvasItem, intended_visible: bool) -> void:
 	if node == _settings_button:
 		node.visible = intended_visible
 		return
-	node.visible = intended_visible and _combat_chrome_visible
+	node.visible = intended_visible and _chrome_nodes_shown()
 
 
 func _apply_combat_chrome_visibility() -> void:
@@ -159,9 +201,13 @@ func _apply_combat_chrome_visibility() -> void:
 		else:
 			intended = item.visible
 			item.set_meta("chrome_intended_visible", intended)
-		item.visible = intended and _combat_chrome_visible
+		item.visible = intended and _chrome_nodes_shown()
 	if _settings_button != null:
 		_settings_button.visible = true
+
+
+func _chrome_nodes_shown() -> bool:
+	return _combat_chrome_visible or _chrome_sliding
 
 
 func is_flee_enabled() -> bool:

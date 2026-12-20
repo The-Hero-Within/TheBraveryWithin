@@ -61,16 +61,16 @@ func _apply() -> void:
 	if _battle_ui == null:
 		return
 	if targeting_active:
-		_battle_ui.set_combat_chrome_visible(true)
+		_battle_ui.set_combat_chrome_visible(true, true)
 		_battle_ui.set_hud_modulate(FADE_MODULATE)
 		return
 	match q_state:
 		QState.FADED:
-			_battle_ui.set_combat_chrome_visible(true)
+			_battle_ui.set_combat_chrome_visible(true, true)
 			_battle_ui.set_hud_modulate(FADE_MODULATE)
 		QState.HIDDEN:
-			_battle_ui.set_combat_chrome_visible(false)
+			_battle_ui.set_combat_chrome_visible(false, true)
 			_battle_ui.set_hud_modulate(Color.WHITE)
 		_:
-			_battle_ui.set_combat_chrome_visible(true)
+			_battle_ui.set_combat_chrome_visible(true, true)
 			_battle_ui.set_hud_modulate(Color.WHITE)
