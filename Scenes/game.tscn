@@ -42,7 +42,7 @@ position = Vector2(32, 229)
 position = Vector2(-26, 279)
 
 [node name="Snake" parent="." unique_id=1729759981 instance=ExtResource("9_hve3p")]
-position = Vector2(234, 241)
+position = Vector2(-40, 334)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1737279903]
 position = Vector2(292, 228)
@@ -85,61 +85,64 @@ script = ExtResource("17_coord")
 
 [node name="GameOverUI" parent="." unique_id=1388406508 instance=ExtResource("18_gover")]
 
-[node name="BattleCameraMarkers" type="Node2D" parent="."]
+[node name="BattleCameraMarkers" type="Node2D" parent="." unique_id=108917591]
 
-[node name="BattleCameraW" type="Marker2D" parent="BattleCameraMarkers"]
-position = Vector2(292, 202)
-
-[node name="BattleCameraA" type="Marker2D" parent="BattleCameraMarkers"]
-position = Vector2(184, 242)
-
-[node name="BattleCameraS" type="Marker2D" parent="BattleCameraMarkers"]
-position = Vector2(292, 324)
-
-[node name="BattleCameraD" type="Marker2D" parent="BattleCameraMarkers"]
+[node name="BattleCameraDefault" type="Marker2D" parent="BattleCameraMarkers"]
 position = Vector2(292, 228)
 
-[node name="BattleArenaMin" type="Marker2D" parent="BattleCameraMarkers"]
+[node name="BattleCameraW" type="Marker2D" parent="BattleCameraMarkers" unique_id=1995861405]
+position = Vector2(292, 186)
+
+[node name="BattleCameraA" type="Marker2D" parent="BattleCameraMarkers" unique_id=459056327]
+position = Vector2(172, 251)
+
+[node name="BattleCameraS" type="Marker2D" parent="BattleCameraMarkers" unique_id=800045013]
+position = Vector2(292, 303)
+
+[node name="BattleCameraD" type="Marker2D" parent="BattleCameraMarkers" unique_id=248848812]
+position = Vector2(412, 228)
+
+[node name="BattleArenaMin" type="Marker2D" parent="BattleCameraMarkers" unique_id=1252500477]
 position = Vector2(-336, 176)
 
-[node name="BattleArenaMax" type="Marker2D" parent="BattleCameraMarkers"]
+[node name="BattleArenaMax" type="Marker2D" parent="BattleCameraMarkers" unique_id=275451799]
 position = Vector2(1184, 544)
 
-[node name="BattleCameraRig" type="Node" parent="."]
+[node name="BattleCameraRig" type="Node" parent="." unique_id=769894209]
 script = ExtResource("19_camrig")
 
-[node name="BattleCameraPan" type="Node" parent="."]
+[node name="BattleCameraPan" type="Node" parent="." unique_id=369050055]
 script = ExtResource("20_campan")
 
-[node name="BattleUiCombatToggle" type="Node" parent="."]
+[node name="BattleUiCombatToggle" type="Node" parent="." unique_id=377653258]
 script = ExtResource("21_uitog")
 
-[node name="BattleTargetingFade" type="Node" parent="."]
+[node name="BattleTargetingFade" type="Node" parent="." unique_id=1411337087]
 script = ExtResource("22_tgtfade")
 
-[node name="BattleSpawnPoints" type="Node2D" parent="."]
+[node name="BattleSpawnPoints" type="Node2D" parent="." unique_id=1147921314]
 script = ExtResource("23_spawn")
 
-[node name="PlayerPoint1" type="Marker2D" parent="BattleSpawnPoints"]
-position = Vector2(32, 229)
+[node name="PlayerPoint1" type="Marker2D" parent="BattleSpawnPoints" unique_id=56235345]
+position = Vector2(184, 205)
 
-[node name="PlayerPoint2" type="Marker2D" parent="BattleSpawnPoints"]
-position = Vector2(-26, 279)
+[node name="PlayerPoint2" type="Marker2D" parent="BattleSpawnPoints" unique_id=713971686]
+position = Vector2(238, 252)
 
-[node name="PlayerPoint3" type="Marker2D" parent="BattleSpawnPoints"]
-position = Vector2(32, 279)
+[node name="PlayerPoint3" type="Marker2D" parent="BattleSpawnPoints" unique_id=1664926243]
+position = Vector2(182, 296)
 
-[node name="EnemyPoint1" type="Marker2D" parent="BattleSpawnPoints"]
-position = Vector2(234, 241)
+[node name="EnemyPoint1" type="Marker2D" parent="BattleSpawnPoints" unique_id=995079825]
+position = Vector2(377, 229)
 
-[node name="EnemyPoint2" type="Marker2D" parent="BattleSpawnPoints"]
-position = Vector2(286, 229)
+[node name="EnemyPoint2" type="Marker2D" parent="BattleSpawnPoints" unique_id=17384372]
+position = Vector2(426, 199)
 
-[node name="EnemyPoint3" type="Marker2D" parent="BattleSpawnPoints"]
-position = Vector2(286, 265)
+[node name="EnemyPoint3" type="Marker2D" parent="BattleSpawnPoints" unique_id=2086741587]
+position = Vector2(427, 247)
 
-[node name="EnemyPoint4" type="Marker2D" parent="BattleSpawnPoints"]
-position = Vector2(338, 241)
+[node name="EnemyPoint4" type="Marker2D" parent="BattleSpawnPoints" unique_id=1582651115]
+position = Vector2(385, 277)
 
-[node name="EnemyPoint5" type="Marker2D" parent="BattleSpawnPoints"]
-position = Vector2(338, 277)
+[node name="EnemyPoint5" type="Marker2D" parent="BattleSpawnPoints" unique_id=1200310719]
+position = Vector2(444, 296)

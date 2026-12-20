@@ -77,42 +77,43 @@ func _run() -> void:
 				errors.append("game.tscn missing BattleUiCombatToggle")
 			if game.get_node_or_null("BattleTargetingFade") == null:
 				errors.append("game.tscn missing BattleTargetingFade")
-			for marker_name in ["BattleCameraW", "BattleCameraA", "BattleCameraS", "BattleCameraD", "BattleArenaMin", "BattleArenaMax"]:
+			for marker_name in ["BattleCameraDefault", "BattleCameraW", "BattleCameraA", "BattleCameraS", "BattleCameraD", "BattleArenaMin", "BattleArenaMax"]:
 				if game.get_node_or_null("BattleCameraMarkers/" + marker_name) == null:
 					errors.append("game.tscn missing camera marker " + marker_name)
 			var camera: Camera2D = game.get_node_or_null("Camera2D") as Camera2D
+			var marker_default: Node2D = game.get_node_or_null("BattleCameraMarkers/BattleCameraDefault") as Node2D
 			var marker_w: Node2D = game.get_node_or_null("BattleCameraMarkers/BattleCameraW") as Node2D
 			var marker_a: Node2D = game.get_node_or_null("BattleCameraMarkers/BattleCameraA") as Node2D
 			var marker_s: Node2D = game.get_node_or_null("BattleCameraMarkers/BattleCameraS") as Node2D
 			var marker_d: Node2D = game.get_node_or_null("BattleCameraMarkers/BattleCameraD") as Node2D
 			if camera == null or camera.position.distance_to(Vector2(292, 228)) > 0.5:
-				errors.append("Default battle camera must sit on BattleCameraD (292, 228)")
-			if marker_d == null or marker_d.position.distance_to(Vector2(292, 228)) > 0.5:
-				errors.append("BattleCameraD must stay at (292, 228)")
-			if marker_w == null or marker_w.position.distance_to(Vector2(292, 202)) > 0.5:
-				errors.append("BattleCameraW must stay at shifted (292, 202)")
-			if marker_a == null or marker_a.position.distance_to(Vector2(184, 242)) > 0.5:
-				errors.append("BattleCameraA must stay at shifted (184, 242)")
-			if marker_s == null or marker_s.position.distance_to(Vector2(292, 324)) > 0.5:
-				errors.append("BattleCameraS must stay at shifted (292, 324)")
+				errors.append("Default battle camera must sit on BattleCameraDefault (292, 228)")
+			if camera != null and camera.zoom.distance_to(Vector2(2, 2)) > 0.01:
+				errors.append("Battle camera zoom must stay at 2x")
+			if marker_default == null or marker_default.position.distance_to(Vector2(292, 228)) > 0.5:
+				errors.append("BattleCameraDefault must stay at (292, 228)")
+			if marker_d == null or marker_d.position.distance_to(Vector2(412, 228)) > 0.5:
+				errors.append("BattleCameraD must stay at (412, 228)")
+			if marker_w == null or marker_w.position.distance_to(Vector2(292, 186)) > 0.5:
+				errors.append("BattleCameraW must stay at saved (292, 186)")
+			if marker_a == null or marker_a.position.distance_to(Vector2(172, 251)) > 0.5:
+				errors.append("BattleCameraA must stay at saved (172, 251)")
+			if marker_s == null or marker_s.position.distance_to(Vector2(292, 303)) > 0.5:
+				errors.append("BattleCameraS must stay at saved (292, 303)")
 			var sheriff: Node2D = game.get_node_or_null("Sheriff") as Node2D
 			var deputy: Node2D = game.get_node_or_null("Deputy") as Node2D
 			var snake: Node2D = game.get_node_or_null("Snake") as Node2D
-			if sheriff == null or sheriff.position.distance_to(Vector2(32, 229)) > 0.5:
-				errors.append("Sheriff position must stay at saved (32, 229)")
-			if deputy == null or deputy.position.distance_to(Vector2(-26, 279)) > 0.5:
-				errors.append("Deputy position must stay at saved (-26, 279)")
-			if snake == null or snake.position.distance_to(Vector2(234, 241)) > 0.5:
-				errors.append("Snake position must stay at saved (234, 241)")
+			if snake == null or snake.position.distance_to(Vector2(-40, 334)) > 0.5:
+				errors.append("Snake position must stay at saved (-40, 334)")
 			var expected_points := {
-				"PlayerPoint1": Vector2(32, 229),
-				"PlayerPoint2": Vector2(-26, 279),
-				"PlayerPoint3": Vector2(32, 279),
-				"EnemyPoint1": Vector2(234, 241),
-				"EnemyPoint2": Vector2(286, 229),
-				"EnemyPoint3": Vector2(286, 265),
-				"EnemyPoint4": Vector2(338, 241),
-				"EnemyPoint5": Vector2(338, 277),
+				"PlayerPoint1": Vector2(184, 205),
+				"PlayerPoint2": Vector2(238, 252),
+				"PlayerPoint3": Vector2(182, 296),
+				"EnemyPoint1": Vector2(377, 229),
+				"EnemyPoint2": Vector2(426, 199),
+				"EnemyPoint3": Vector2(427, 247),
+				"EnemyPoint4": Vector2(385, 277),
+				"EnemyPoint5": Vector2(444, 296),
 			}
 			for point_name in expected_points.keys():
 				var point: Node2D = game.get_node_or_null("BattleSpawnPoints/" + str(point_name)) as Node2D
@@ -120,12 +121,10 @@ func _run() -> void:
 					errors.append("game.tscn missing spawn point " + str(point_name))
 				elif point.position.distance_to(expected_points[point_name]) > 0.5:
 					errors.append(str(point_name) + " must stay at " + str(expected_points[point_name]))
-			if sheriff != null and sheriff.position.distance_to(Vector2(32, 229)) > 0.5:
+			if sheriff != null and sheriff.position.distance_to(Vector2(184, 205)) > 0.5:
 				errors.append("Sheriff must stand on PlayerPoint1")
-			if deputy != null and deputy.position.distance_to(Vector2(-26, 279)) > 0.5:
+			if deputy != null and deputy.position.distance_to(Vector2(238, 252)) > 0.5:
 				errors.append("Deputy must stand on PlayerPoint2")
-			if snake != null and snake.position.distance_to(Vector2(234, 241)) > 0.5:
-				errors.append("Snake must stand on EnemyPoint1")
 			bc.battle_ui.set_battle_hud_visible(true)
 			bc.battle_ui.show_main_menu()
 			bc.battle_ui.set_combat_chrome_visible(false)
@@ -147,11 +146,13 @@ func _run() -> void:
 				errors.append("Camera clamp must stay inside arena min")
 			bc.start_battle()
 			await process_frame
-			if sheriff != null and sheriff.position.distance_to(Vector2(32, 229)) > 0.5:
+			if bc.camera_rig != null and bc.camera_rig.camera_home.distance_to(Vector2(292, 228)) > 0.5:
+				errors.append("Battle must start on BattleCameraDefault (292, 228)")
+			if sheriff != null and sheriff.position.distance_to(Vector2(184, 205)) > 0.5:
 				errors.append("Runtime must keep Sheriff on PlayerPoint1")
-			if deputy != null and deputy.position.distance_to(Vector2(-26, 279)) > 0.5:
+			if deputy != null and deputy.position.distance_to(Vector2(238, 252)) > 0.5:
 				errors.append("Runtime must keep Deputy on PlayerPoint2")
-			if snake != null and snake.position.distance_to(Vector2(234, 241)) > 0.5:
+			if snake != null and snake.position.distance_to(Vector2(377, 229)) > 0.5:
 				errors.append("Runtime must keep wave 1 Snake on EnemyPoint1")
 			bc.wave_manager.current_wave_number = 4
 			bc.wave_manager.spawn_current_wave(bc)
@@ -165,9 +166,9 @@ func _run() -> void:
 				ordered.sort_custom(func(a: BattleActor, b: BattleActor) -> bool:
 					return String(a.name) < String(b.name)
 				)
-				if ordered[0].position.distance_to(Vector2(234, 241)) > 0.5:
+				if ordered[0].position.distance_to(Vector2(377, 229)) > 0.5:
 					errors.append("First wave enemy must spawn on EnemyPoint1")
-				if ordered[1].position.distance_to(Vector2(286, 229)) > 0.5:
+				if ordered[1].position.distance_to(Vector2(426, 199)) > 0.5:
 					errors.append("Second wave enemy must spawn on EnemyPoint2")
 		game.queue_free()
 

@@ -2,8 +2,11 @@ extends Node
 class_name BattleCameraRig
 
 ## Shared battle camera tween, home capture, turn-focus, and Attack-reset.
+## Battle home comes from `BattleCameraMarkers/BattleCameraDefault`.
 ## WASD pans go through `ease_to_player_pan`, which then owns the camera so
 ## turn-focus and Attack-reset cannot yank the chosen pan away.
+
+const DEFAULT_MARKER_PATH := "BattleCameraMarkers/BattleCameraDefault"
 
 @export var camera_path: NodePath = NodePath("../Camera2D")
 @export var battle_camera_zoom: Vector2 = UILayoutConstants.BATTLE_CAMERA_ZOOM
@@ -20,14 +23,30 @@ var _tween: Tween = null
 func _ready() -> void:
 	_camera = get_node_or_null(camera_path) as Camera2D
 	if _camera != null:
-		camera_home = _camera.position
+		camera_home = _default_home_position()
 
 
 func capture_home() -> void:
 	if _camera == null:
 		return
+	camera_home = _default_home_position()
+	_camera.position = BattleArenaBounds.clamp_camera_position(
+		camera_home,
+		BattleArenaBounds.rect_from_scene(get_parent())
+	)
 	camera_home = _camera.position
 	player_owns_camera = false
+
+
+func _default_home_position() -> Vector2:
+	var root: Node = get_parent()
+	if root != null:
+		var marker: Node2D = root.get_node_or_null(DEFAULT_MARKER_PATH) as Node2D
+		if marker != null:
+			return marker.global_position
+	if _camera != null:
+		return _camera.position
+	return camera_home
 
 
 func apply_battle_zoom() -> void:

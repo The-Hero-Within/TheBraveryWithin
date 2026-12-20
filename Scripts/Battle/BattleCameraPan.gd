@@ -2,7 +2,7 @@ extends Node
 class_name BattleCameraPan
 
 ## WASD pans the battle camera to four named markers, clamped to the arena.
-## Edit `BattleCameraMarkers/BattleCameraW|A|S|D` in `game.tscn` to retune.
+## Battle starts on `BattleCameraDefault`. Edit `BattleCameraMarkers` in `game.tscn` to retune.
 
 const MARKER_ROOT_NAME := "BattleCameraMarkers"
 const MARKER_BY_ACTION := {
