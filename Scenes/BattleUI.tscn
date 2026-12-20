@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://csegbarhpbp01" path="res://Scripts/Battle/SegmentedHudBar.gd" id="10_segbar"]
 [ext_resource type="Texture2D" uid="uid://ddbty3s82kp6y" path="res://Assets/UI/Source/UI_HP_segment.png" id="11_hp_seg"]
 [ext_resource type="Texture2D" uid="uid://okrwdvi28q7m" path="res://Assets/UI/Source/UI_BP_Segment.png" id="12_bp_seg"]
+[ext_resource type="Texture2D" uid="uid://gt46s6uegy8j" path="res://Assets/UI/Source/UI_Settings_Bright.png" id="13_settings_p"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_holster"]
 texture = ExtResource("3_holster")
@@ -198,5 +199,6 @@ offset_right = 925.0
 offset_bottom = 30.0
 scale = Vector2(2, 2)
 texture_normal = ExtResource("2_settings")
+texture_pressed = ExtResource("13_settings_p")
 ignore_texture_size = true
 stretch_mode = 5

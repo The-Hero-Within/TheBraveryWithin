@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://cmainmenustubarcade"]
+[gd_scene load_steps=10 format=3 uid="uid://cmainmenustubarcade"]
 
 [ext_resource type="Script" path="res://Scripts/MainMenu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Title.png" id="2_title"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_YT.png" id="6_yt"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_DC.png" id="7_dc"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/settings.png" id="8_settings"]
+[ext_resource type="Texture2D" uid="uid://gt46s6uegy8j" path="res://Assets/UI/Source/UI_Settings_Bright.png" id="9_settings_p"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -119,5 +120,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 texture_normal = ExtResource("8_settings")
+texture_pressed = ExtResource("9_settings_p")
 ignore_texture_size = true
 stretch_mode = 5
