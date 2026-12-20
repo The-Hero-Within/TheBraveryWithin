@@ -31,9 +31,9 @@ signal move_chosen(move: BattleMoveData)
 @onready var _turn_order_strip: Control = %TurnOrderStrip
 @onready var _turn_holster_decor: Panel = %TurnHolsterDecor
 @onready var _bottom_bar_decor: Panel = %BottomBarDecor
-@onready var _hp_bar: ProgressBar = %HpBar
+@onready var _hp_bar: SegmentedHudBar = %HpBar
 @onready var _hp_value_label: Label = %HpValueLabel
-@onready var _bp_bar: ProgressBar = %BpBar
+@onready var _bp_bar: SegmentedHudBar = %BpBar
 @onready var _name_label: Label = %NameLabel
 @onready var _description_label: Label = %DescriptionLabel
 @onready var _portrait: TextureRect = %Portrait
