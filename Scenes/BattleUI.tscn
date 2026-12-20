@@ -52,26 +52,26 @@ mouse_filter = 2
 
 [node name="TurnPlayer" type="Control" parent="HudRoot/TurnOrderStrip" unique_id=1700140832]
 anchors_preset = 0
-offset_left = 57.0
-offset_top = 45.0
-offset_right = 111.0
-offset_bottom = 95.0
+offset_left = 46.0
+offset_top = 36.0
+offset_right = 90.0
+offset_bottom = 78.0
 mouse_filter = 2
 
 [node name="NextTurn" type="Control" parent="HudRoot/TurnOrderStrip" unique_id=1731933429]
 anchors_preset = 0
-offset_left = 37.0
-offset_top = 151.0
-offset_right = 74.0
-offset_bottom = 186.0
+offset_left = 30.0
+offset_top = 124.0
+offset_right = 60.0
+offset_bottom = 154.0
 mouse_filter = 2
 
 [node name="LastTurn" type="Control" parent="HudRoot/TurnOrderStrip" unique_id=1389273344]
 anchors_preset = 0
-offset_left = 12.0
-offset_top = 237.0
-offset_right = 49.0
-offset_bottom = 273.0
+offset_left = 10.0
+offset_top = 196.0
+offset_right = 40.0
+offset_bottom = 226.0
 mouse_filter = 2
 
 [node name="BottomBarDecor" type="Panel" parent="HudRoot" unique_id=136671179]
@@ -173,9 +173,9 @@ text = "Flee"
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 56.0
-offset_top = 400.0
+offset_top = 409.0
 offset_right = 100.0
-offset_bottom = 445.0
+offset_bottom = 451.0
 mouse_filter = 2
 expand_mode = 3
 stretch_mode = 5
