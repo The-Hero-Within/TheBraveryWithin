@@ -22,7 +22,7 @@ func _on_arcade_pressed() -> void:
 
 
 func _on_youtube_pressed() -> void:
-	OS.shell_open("https://www.youtube.com/")
+	OS.shell_open("https://www.youtube.com/@TheHeroWithinofficial")
 
 
 func _on_discord_pressed() -> void:
