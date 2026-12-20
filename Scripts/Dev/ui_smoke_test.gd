@@ -80,6 +80,21 @@ func _run() -> void:
 			for marker_name in ["BattleCameraW", "BattleCameraA", "BattleCameraS", "BattleCameraD", "BattleArenaMin", "BattleArenaMax"]:
 				if game.get_node_or_null("BattleCameraMarkers/" + marker_name) == null:
 					errors.append("game.tscn missing camera marker " + marker_name)
+			var camera: Camera2D = game.get_node_or_null("Camera2D") as Camera2D
+			var marker_w: Node2D = game.get_node_or_null("BattleCameraMarkers/BattleCameraW") as Node2D
+			var marker_a: Node2D = game.get_node_or_null("BattleCameraMarkers/BattleCameraA") as Node2D
+			var marker_s: Node2D = game.get_node_or_null("BattleCameraMarkers/BattleCameraS") as Node2D
+			var marker_d: Node2D = game.get_node_or_null("BattleCameraMarkers/BattleCameraD") as Node2D
+			if camera == null or camera.position.distance_to(Vector2(292, 228)) > 0.5:
+				errors.append("Default battle camera must sit on BattleCameraD (292, 228)")
+			if marker_d == null or marker_d.position.distance_to(Vector2(292, 228)) > 0.5:
+				errors.append("BattleCameraD must stay at (292, 228)")
+			if marker_w == null or marker_w.position.distance_to(Vector2(292, 202)) > 0.5:
+				errors.append("BattleCameraW must stay at shifted (292, 202)")
+			if marker_a == null or marker_a.position.distance_to(Vector2(184, 242)) > 0.5:
+				errors.append("BattleCameraA must stay at shifted (184, 242)")
+			if marker_s == null or marker_s.position.distance_to(Vector2(292, 324)) > 0.5:
+				errors.append("BattleCameraS must stay at shifted (292, 324)")
 			var sheriff: Node2D = game.get_node_or_null("Sheriff") as Node2D
 			var deputy: Node2D = game.get_node_or_null("Deputy") as Node2D
 			var snake: Node2D = game.get_node_or_null("Snake") as Node2D
