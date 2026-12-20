@@ -6,6 +6,7 @@ class_name BattleActor
 @onready var health_bar: HealthBar = get_node_or_null("HealthBar")
 
 var current_hp: int = 0
+var current_bp: int = 0
 var display_label: String = ""
 
 var active_statuses: Array[String] = []
@@ -19,6 +20,7 @@ func _ready() -> void:
 		push_warning(name + " has no BattleUnitData assigned.")
 		return
 	current_hp = unit_data.max_hp
+	current_bp = unit_data.max_bp
 	refresh_health_bar()
 
 
@@ -35,6 +37,7 @@ func refresh_health_bar() -> void:
 	if health_bar == null or unit_data == null:
 		return
 	health_bar.set_health(current_hp, unit_data.max_hp)
+	health_bar.set_bravery(current_bp, unit_data.max_bp, is_in_group("battle_players"))
 	health_bar.set_unit_name(get_display_name())
 
 

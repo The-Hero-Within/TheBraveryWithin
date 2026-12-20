@@ -34,6 +34,7 @@ signal move_chosen(move: BattleMoveData)
 @onready var _hp_bar: SegmentedHudBar = %HpBar
 @onready var _hp_value_label: Label = %HpValueLabel
 @onready var _bp_bar: SegmentedHudBar = %BpBar
+var _bp_value_label: Label
 @onready var _name_label: Label = %NameLabel
 var _type_label: Label
 @onready var _description_label: Label = %DescriptionLabel
@@ -54,6 +55,7 @@ var _status_actor: BattleActor = null
 
 func _ready() -> void:
 	_ensure_type_label()
+	_ensure_bp_value_label()
 	BattleHudLayout.apply(_hud_root)
 	_chrome_slide = BattleUiSlide.new()
 	_chrome_slide.name = "BattleUiSlide"
@@ -85,6 +87,8 @@ func _ready() -> void:
 
 func _apply_placeholder_typography() -> void:
 	BraveryUITypography.apply_hp_value_label(_hp_value_label)
+	if _bp_value_label != null:
+		BraveryUITypography.apply_hp_value_label(_bp_value_label)
 	BraveryUITypography.apply_name_label(_name_label, BattleHudLayout.NAME_LABEL_FONT_SIZE)
 	BraveryUITypography.apply_description_label(_description_label)
 	if _type_label != null:
@@ -353,6 +357,21 @@ func turn_info_text(actor: BattleActor) -> String:
 	return "It's " + actor.get_display_name() + "'s turn. " + type_text + ". Choose an action."
 
 
+func _ensure_bp_value_label() -> void:
+	if _hud_root == null:
+		return
+	_bp_value_label = _hud_root.get_node_or_null("BpValueLabel") as Label
+	if _bp_value_label != null:
+		return
+	_bp_value_label = Label.new()
+	_bp_value_label.name = "BpValueLabel"
+	_bp_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bp_value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_bp_value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bp_value_label.z_index = 100
+	_hud_root.add_child(_bp_value_label)
+
+
 func _ensure_type_label() -> void:
 	if _hud_root == null:
 		return
@@ -372,8 +391,13 @@ func _apply_bravery_or_type(actor: BattleActor) -> void:
 	var show_bp: bool = BattleUnitTypes.shows_bravery_points(actor)
 	_set_chrome_visible(_bp_bar, show_bp)
 	if show_bp and actor != null and actor.unit_data != null:
-		_bp_bar.max_value = actor.unit_data.max_hp
-		_bp_bar.value = actor.unit_data.max_hp
+		_bp_bar.max_value = actor.unit_data.max_bp
+		_bp_bar.value = actor.current_bp
+	if _bp_value_label != null:
+		if show_bp and actor != null and actor.unit_data != null:
+			_bp_value_label.text = "%d/%d" % [actor.current_bp, actor.unit_data.max_bp]
+			BraveryUITypography.apply_hp_value_label(_bp_value_label)
+		_set_chrome_visible(_bp_value_label, show_bp)
 	var type_text: String = BattleUnitTypes.type_display(actor)
 	if _type_label != null:
 		_type_label.text = type_text
@@ -387,12 +411,13 @@ func _inspect_text(actor: BattleActor) -> String:
 	var lines: PackedStringArray = []
 	lines.append(actor.get_display_name())
 	if BattleUnitTypes.shows_bravery_points(actor):
-		lines.append("HP %d/%d   BP %d/%d" % [actor.current_hp, data.max_hp, data.max_hp, data.max_hp])
+		lines.append("HP %d/%d   BP %d/%d" % [actor.current_hp, data.max_hp, actor.current_bp, data.max_bp])
 	else:
 		lines.append("HP %d/%d" % [actor.current_hp, data.max_hp])
 	var type_text: String = BattleUnitTypes.type_display(actor)
 	if not type_text.is_empty():
 		lines.append(type_text)
+	lines.append("Fear: ---")
 	lines.append("SPD %d  ATK %d  DEF %d" % [data.speed, data.base_damage, data.defense])
 	var move_names: PackedStringArray = []
 	for move in data.moves:

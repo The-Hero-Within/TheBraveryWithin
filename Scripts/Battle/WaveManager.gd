@@ -70,6 +70,7 @@ func spawn_current_wave(parent: Node) -> void:
 			for actor in placed:
 				if actor.unit_data != null:
 					actor.current_hp = actor.unit_data.max_hp
+					actor.current_bp = actor.unit_data.max_bp
 			if placed.size() >= enemy_scenes.size() and enemy_scenes.size() > 0:
 				return
 			_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, placed.size())
@@ -105,6 +106,7 @@ func _spawn_enemy_scenes(
 			var actor := instance as BattleActor
 			if actor.unit_data != null:
 				actor.current_hp = actor.unit_data.max_hp
+				actor.current_bp = actor.unit_data.max_bp
 				if enemy_scenes.size() > 1:
 					actor.display_label = actor.unit_data.display_name + " " + char(64 + i)
 				actor.refresh_health_bar()

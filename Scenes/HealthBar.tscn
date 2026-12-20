@@ -14,6 +14,16 @@ polygon = PackedVector2Array(-11, 0, 11, 0, 11, 1, -11, 1)
 color = Color(0.8, 0.05, 0.05, 1)
 polygon = PackedVector2Array(-11, 0, 11, 0, 11, 1, -11, 1)
 
+[node name="BpBackground" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.02, 0.04, 0.1, 1)
+polygon = PackedVector2Array(-11, 2, 11, 2, 11, 3, -11, 3)
+
+[node name="BpFill" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.15, 0.4, 0.9, 1)
+polygon = PackedVector2Array(-11, 2, 11, 2, 11, 3, -11, 3)
+
 [node name="HpText" type="Node2D" parent="."]
 z_index = 1
 script = ExtResource("2_hp_text")

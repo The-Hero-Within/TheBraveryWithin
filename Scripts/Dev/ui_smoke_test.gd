@@ -173,6 +173,15 @@ func _run() -> void:
 				fill = sheriff.get_node_or_null("HealthBar/Fill") as Polygon2D
 			if fill == null or fill.color.r < 0.7 or fill.color.g > 0.2:
 				errors.append("Red health bar indicator must stay unchanged")
+			var sheriff_bp: Polygon2D = sheriff.get_node_or_null("HealthBar/BpFill") as Polygon2D if sheriff != null else null
+			var deputy_bp: Polygon2D = deputy.get_node_or_null("HealthBar/BpFill") as Polygon2D if deputy != null else null
+			var snake_bp: Polygon2D = snake.get_node_or_null("HealthBar/BpFill") as Polygon2D if snake != null else null
+			if sheriff_bp == null or not sheriff_bp.visible or sheriff_bp.color.b < 0.7:
+				errors.append("Friendly Sheriff must show a blue BP bar under the red health bar")
+			if deputy_bp == null or not deputy_bp.visible or deputy_bp.color.b < 0.7:
+				errors.append("Friendly Deputy must show a blue BP bar under the red health bar")
+			if snake_bp != null and snake_bp.visible:
+				errors.append("Enemy Snake must not show a world BP bar")
 			bc.menu_mode = "inspect"
 			bc.battle_ui.show_inspect(snake as BattleActor)
 			var name_label: Label = bc.battle_ui.get_node("%NameLabel") as Label
@@ -190,10 +199,15 @@ func _run() -> void:
 				errors.append("Enemy inspect must not show BP")
 			if desc_label != null and desc_label.text.contains("Terror"):
 				errors.append("Current Snake must stay Reptile, not Terror")
+			if desc_label == null or not desc_label.text.contains("Fear: ---"):
+				errors.append("Enemy character page must show Fear: ---")
 			var bp_bar: CanvasItem = bc.battle_ui.get_node("%BpBar") as CanvasItem
 			var type_label: Label = bc.battle_ui.get_node_or_null("HudRoot/TypeLabel") as Label
 			if bp_bar != null and bp_bar.visible:
 				errors.append("Enemy inspect must hide the BP bar")
+			var bp_value: Label = bc.battle_ui.get_node_or_null("HudRoot/BpValueLabel") as Label
+			if bp_value != null and bp_value.visible:
+				errors.append("Enemy inspect must hide the Bravery number")
 			if type_label == null or type_label.text != "Type: Reptile" or not type_label.visible:
 				errors.append("Enemy HUD must show Type: Reptile instead of BP")
 			if attack_btn_game != null and attack_btn_game.visible:
@@ -207,6 +221,8 @@ func _run() -> void:
 				errors.append("Leaving inspect must restore the current turn unit")
 			if bp_bar != null and not bp_bar.visible:
 				errors.append("Friendly HUD must keep the BP bar")
+			if bp_value == null or not bp_value.visible or not bp_value.text.contains("/"):
+				errors.append("Friendly HUD must show a Bravery current/max number")
 			if desc_label != null and bc.current_actor != null and not desc_label.text.contains(BattleUnitTypes.type_display(bc.current_actor)):
 				errors.append("Friendly HUD info must show the current unit Type")
 			if sheriff != null and BattleUnitTypes.type_display(sheriff as BattleActor) != "Type: Gunslinger":
@@ -219,8 +235,12 @@ func _run() -> void:
 			bc.battle_ui.show_inspect(sheriff as BattleActor)
 			if desc_label == null or not desc_label.text.contains("Type: Gunslinger"):
 				errors.append("Friendly inspect must show Type: Gunslinger")
+			if desc_label == null or not desc_label.text.contains("Fear: ---"):
+				errors.append("Friendly character page must show Fear: ---")
 			if bp_bar != null and not bp_bar.visible:
 				errors.append("Friendly inspect must keep the BP bar")
+			if bp_value == null or not bp_value.visible or bp_value.text != "100/100":
+				errors.append("Friendly inspect must show the Bravery number")
 			bc._return_from_inspect()
 			_press_q(bc)
 			var q_fade: Color = bc.battle_ui.get_hud_modulate()

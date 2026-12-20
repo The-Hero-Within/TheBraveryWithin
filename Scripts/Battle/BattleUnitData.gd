@@ -8,6 +8,7 @@ class_name BattleUnitData
 ## Adjectives such as Terrifying, Quick, Brutal, Savage, Tough. Boss may be stored here and is not displayed.
 @export var special_classifications: PackedStringArray = []
 @export var max_hp: int = 100
+@export var max_bp: int = 100
 @export var speed: int = 10
 
 # Optional explicit idle animation. If empty, BattleActor falls back to

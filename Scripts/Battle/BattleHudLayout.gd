@@ -17,6 +17,7 @@ const DESCRIPTION_LABEL: Rect2 = Rect2(287, 418, 658, 109)
 const HP_BAR: Rect2 = Rect2(8, 467, 140, 15)
 const HP_VALUE_LABEL: Rect2 = Rect2(8, 468, 140, 13)
 const BP_BAR: Rect2 = Rect2(8, 484, 140, 14)
+const BP_VALUE_LABEL: Rect2 = Rect2(8, 484, 140, 14)
 const TYPE_LABEL: Rect2 = Rect2(8, 484, 140, 14)
 const BOTTOM_BAR_DECOR: Rect2 = Rect2(0, 388, 960, 152)
 const NAME_LABEL: Rect2 = Rect2(8, 511, 142, 27)
@@ -41,6 +42,7 @@ static func apply(hud_root: Control) -> void:
 	_lock_if_present(hud_root, "HpBar", HP_BAR)
 	_lock_if_present(hud_root, "HpValueLabel", HP_VALUE_LABEL)
 	_lock_if_present(hud_root, "BpBar", BP_BAR)
+	_lock_if_present(hud_root, "BpValueLabel", BP_VALUE_LABEL)
 	_lock_if_present(hud_root, "TypeLabel", TYPE_LABEL)
 	_lock_if_present(hud_root, "NameLabel", NAME_LABEL)
 	_lock_if_present(hud_root, "ItemButton", ITEM_BUTTON)
@@ -83,6 +85,7 @@ static func _apply_input_filters(hud_root: Control) -> void:
 		"HpBar",
 		"HpValueLabel",
 		"BpBar",
+		"BpValueLabel",
 		"TypeLabel",
 		"NameLabel",
 	])
