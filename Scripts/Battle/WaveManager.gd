@@ -107,6 +107,7 @@ func _spawn_enemy_scenes(
 				actor.current_hp = actor.unit_data.max_hp
 				if enemy_scenes.size() > 1:
 					actor.display_label = actor.unit_data.display_name + " " + char(64 + i)
+				actor.refresh_health_bar()
 
 
 func _place_enemies_on_points(actors: Array[BattleActor], spawn_points: BattleSpawnPoints) -> void:

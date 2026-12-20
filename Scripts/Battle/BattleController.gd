@@ -168,6 +168,17 @@ func _input(event: InputEvent) -> void:
 					await use_move(pending_attacker, clicked, selected_move, false)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not battle_active or menu_mode == "targeting" or menu_mode == "busy":
+		return
+	if not player_actors.has(current_actor):
+		return
+	if event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT and mouse_event.pressed:
+			_handle_inspect_click()
+
+
 func start_battle(wave_count_override: int = -1, encounter_override: Resource = null) -> void:
 	if encounter_override != null:
 		encounter_data = encounter_override
@@ -473,6 +484,8 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, 
 	target.current_hp = max(target.current_hp - result["damage"], 0)
 	target.refresh_health_bar()
 	battle_ui.refresh_actor_status(target)
+	if menu_mode == "inspect" and battle_ui.get_status_actor() == target:
+		battle_ui.show_inspect(target)
 	battle_ui.show_damage(target, result)
 
 	attacker.start_move_cooldown(move, not is_combo)
@@ -569,6 +582,36 @@ func _on_move_chosen(move: BattleMoveData) -> void:
 			target_candidates.append(actor)
 	battle_ui.enter_targeting_mode(move)
 	_set_targeting_fade(true)
+
+
+func _handle_inspect_click() -> void:
+	var living: Array[BattleActor] = []
+	for actor in player_actors + enemy_actors:
+		if actor != null and not actor.is_queued_for_deletion() and not actor.is_defeated():
+			living.append(actor)
+	var clicked: BattleActor = BattleUnitInspect.actor_under_mouse(
+		living,
+		get_global_mouse_position(),
+		target_click_radius
+	)
+	if clicked == null or clicked == current_actor:
+		_return_from_inspect()
+		return
+	menu_mode = "inspect"
+	battle_ui.show_inspect(clicked)
+	get_viewport().set_input_as_handled()
+
+
+func _return_from_inspect() -> void:
+	if menu_mode != "inspect":
+		return
+	menu_mode = "main"
+	if current_actor != null:
+		battle_ui.set_active_actor(current_actor)
+	battle_ui.show_main_menu()
+	if current_actor != null:
+		battle_ui.show_info("It's " + current_actor.get_display_name() + "'s turn. Choose an action.")
+	get_viewport().set_input_as_handled()
 
 
 func _get_target_under_mouse() -> BattleActor:

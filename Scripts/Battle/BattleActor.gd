@@ -35,6 +35,7 @@ func refresh_health_bar() -> void:
 	if health_bar == null or unit_data == null:
 		return
 	health_bar.set_health(current_hp, unit_data.max_hp)
+	health_bar.set_unit_name(get_display_name())
 
 
 func is_defeated() -> bool:

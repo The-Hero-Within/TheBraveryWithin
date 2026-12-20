@@ -154,6 +154,40 @@ func _run() -> void:
 				errors.append("Runtime must keep Deputy on PlayerPoint2")
 			if snake != null and snake.position.distance_to(Vector2(377, 229)) > 0.5:
 				errors.append("Runtime must keep wave 1 Snake on EnemyPoint1")
+			var sheriff_name: Label = _world_name_label(sheriff)
+			var snake_name: Label = _world_name_label(snake)
+			if sheriff_name == null or sheriff_name.text != "SHERIFF":
+				errors.append("Battlefield Sheriff label must show the name, not HP")
+			if snake_name == null or snake_name.text != "SNAKE":
+				errors.append("Battlefield Snake label must show the name, not HP")
+			var hud_hp: Label = bc.battle_ui.get_node("%HpValueLabel") as Label
+			if hud_hp == null or not hud_hp.text.contains("/"):
+				errors.append("HUD HP number must stay a current/max value")
+			var fill: Polygon2D = null
+			if sheriff != null:
+				fill = sheriff.get_node_or_null("HealthBar/Fill") as Polygon2D
+			if fill == null or fill.color.r < 0.7 or fill.color.g > 0.2:
+				errors.append("Red health bar indicator must stay unchanged")
+			bc.menu_mode = "inspect"
+			bc.battle_ui.show_inspect(snake as BattleActor)
+			var name_label: Label = bc.battle_ui.get_node("%NameLabel") as Label
+			var desc_label: Label = bc.battle_ui.get_node("%DescriptionLabel") as Label
+			var item_btn_game: CanvasItem = bc.battle_ui.get_node("%ItemButton") as CanvasItem
+			if name_label == null or name_label.text != "SNAKE":
+				errors.append("Inspect must show the clicked unit name")
+			if hud_hp == null or hud_hp.text != "40/40":
+				errors.append("Inspect must show the clicked unit HUD HP")
+			if desc_label == null or not desc_label.text.contains("HP 40/40"):
+				errors.append("Inspect must show the clicked unit description")
+			if attack_btn_game != null and attack_btn_game.visible:
+				errors.append("Inspect must hide Attack")
+			if item_btn_game != null and item_btn_game.visible:
+				errors.append("Inspect must hide Items")
+			bc._return_from_inspect()
+			if attack_btn_game != null and not attack_btn_game.visible:
+				errors.append("Leaving inspect must restore Attack")
+			if name_label != null and bc.current_actor != null and name_label.text != bc.current_actor.get_display_name().to_upper():
+				errors.append("Leaving inspect must restore the current turn unit")
 			_press_q(bc)
 			var q_fade: Color = bc.battle_ui.get_hud_modulate()
 			if absf(q_fade.a - 0.4) > 0.01:
@@ -302,6 +336,18 @@ func _run() -> void:
 		for e in errors:
 			push_error("UI_SMOKE_TEST: " + e)
 		quit(1)
+
+
+func _world_name_label(actor: Node) -> Label:
+	if actor == null:
+		return null
+	var hp_text: Node = actor.get_node_or_null("HealthBar/HpText")
+	if hp_text == null:
+		return null
+	for child in hp_text.get_children():
+		if child is Label:
+			return child as Label
+	return null
 
 
 func _press_q(bc: BattleController) -> void:

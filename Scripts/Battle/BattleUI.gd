@@ -233,6 +233,10 @@ func refresh_actor_status(actor: BattleActor) -> void:
 		_apply_actor_status(actor)
 
 
+func get_status_actor() -> BattleActor:
+	return _status_actor
+
+
 func _apply_actor_status(actor: BattleActor) -> void:
 	if actor == null or actor.unit_data == null:
 		_portrait.texture = null
@@ -249,6 +253,18 @@ func _apply_actor_status(actor: BattleActor) -> void:
 	_portrait.texture = portrait_tex
 	_set_chrome_visible(_portrait, portrait_tex != null)
 	_portrait.modulate = Color.WHITE
+
+
+func show_inspect(actor: BattleActor) -> void:
+	if not _hud_visible or actor == null:
+		return
+	_display_mode = "inspect"
+	_selected_move_button = null
+	set_active_actor(actor)
+	_set_chrome_visible(_attack_button, false)
+	_set_chrome_visible(_item_button, false)
+	_set_info_text(_inspect_text(actor))
+	_set_info_panel_visible(true)
 
 
 func show_main_menu() -> void:
@@ -323,6 +339,23 @@ func _set_info_panel_visible(visible: bool) -> void:
 func _set_info_text(text: String) -> void:
 	if _description_label != null:
 		_description_label.text = text
+
+
+func _inspect_text(actor: BattleActor) -> String:
+	if actor == null or actor.unit_data == null:
+		return ""
+	var data: BattleUnitData = actor.unit_data
+	var lines: PackedStringArray = []
+	lines.append(actor.get_display_name())
+	lines.append("HP %d/%d   BP %d/%d" % [actor.current_hp, data.max_hp, data.max_hp, data.max_hp])
+	lines.append("SPD %d  ATK %d  DEF %d" % [data.speed, data.base_damage, data.defense])
+	var move_names: PackedStringArray = []
+	for move in data.moves:
+		if move != null:
+			move_names.append(move.display_name)
+	if not move_names.is_empty():
+		lines.append("Moves: " + ", ".join(move_names))
+	return "\n".join(lines)
 
 
 func _on_button_pressed(index: int) -> void:

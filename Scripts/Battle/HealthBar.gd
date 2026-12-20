@@ -18,8 +18,13 @@ func _ready() -> void:
 func set_health(current: int, max_hp: int) -> void:
 	var ratio: float = clamp(float(current) / float(max(max_hp, 1)), 0.0, 1.0)
 	_set_polygon(_fill, bar_width * ratio)
-	if show_hp_text:
-		_hp_text.set_hp_text(str(current) + "/" + str(max_hp))
+
+
+func set_unit_name(unit_name: String) -> void:
+	if not show_hp_text or _hp_text == null:
+		return
+	if _hp_text.has_method("set_unit_name"):
+		_hp_text.set_unit_name(unit_name)
 
 
 # Bars grow from the left edge so the fill shrinks toward it as HP drops.
