@@ -139,3 +139,4 @@ animation = &"idle"
 autoplay = "idle"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=291974021]
+zoom = Vector2(2, 2)

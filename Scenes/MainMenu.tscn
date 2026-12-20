@@ -55,7 +55,7 @@ theme_override_constants/separation = 8
 alignment = 1
 
 [node name="TitleArt" type="TextureRect" parent="ScreenMargin/ScreenVBox/MenuCenter/MenuVBox"]
-custom_minimum_size = Vector2(237, 138)
+custom_minimum_size = Vector2(474, 276)
 layout_mode = 2
 size_flags_horizontal = 4
 texture = ExtResource("2_title")
@@ -63,7 +63,7 @@ stretch_mode = 5
 
 [node name="PlayButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/MenuCenter/MenuVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(132, 46)
+custom_minimum_size = Vector2(264, 92)
 layout_mode = 2
 size_flags_horizontal = 4
 texture_normal = ExtResource("3_play")
@@ -72,7 +72,7 @@ stretch_mode = 5
 
 [node name="ArcadeButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/MenuCenter/MenuVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(132, 40)
+custom_minimum_size = Vector2(264, 80)
 layout_mode = 2
 size_flags_horizontal = 4
 texture_normal = ExtResource("4_arcade")
@@ -100,7 +100,7 @@ theme_override_constants/separation = 6
 
 [node name="YoutubeButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/FooterMargin/FooterHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(16, 14)
+custom_minimum_size = Vector2(32, 28)
 layout_mode = 2
 texture_normal = ExtResource("6_yt")
 ignore_texture_size = true
@@ -108,7 +108,7 @@ stretch_mode = 5
 
 [node name="DiscordButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/FooterMargin/FooterHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(15, 15)
+custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 texture_normal = ExtResource("7_dc")
 ignore_texture_size = true
@@ -116,7 +116,7 @@ stretch_mode = 5
 
 [node name="SettingsButton" type="TextureButton" parent="ScreenMargin/ScreenVBox/FooterMargin/FooterHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 texture_normal = ExtResource("8_settings")
 ignore_texture_size = true

@@ -51,14 +51,18 @@ func _draw() -> void:
 	if fill_w <= 0.0:
 		return
 
-	# Keep the authored shading rows; center the strip in the saved bar rect.
-	var y: float = floorf((size.y - tex_h) * 0.5)
+	# Draw each native column at the shared 2× art scale; keep saved bar rects.
+	var scale: float = UILayoutConstants.ART_SCALE
+	var draw_w: float = tex_w * scale
+	var draw_h: float = tex_h * scale
+	var y: float = floorf((size.y - draw_h) * 0.5)
 	var x: float = 0.0
 	while x < fill_w:
-		var col_w: float = minf(tex_w, fill_w - x)
+		var col_w: float = minf(draw_w, fill_w - x)
+		var src_w: float = col_w / scale
 		draw_texture_rect_region(
 			segment_texture,
-			Rect2(x, y, col_w, tex_h),
-			Rect2(0.0, 0.0, col_w, tex_h)
+			Rect2(x, y, col_w, draw_h),
+			Rect2(0.0, 0.0, src_w, tex_h)
 		)
-		x += tex_w
+		x += draw_w

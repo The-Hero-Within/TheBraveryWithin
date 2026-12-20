@@ -3,11 +3,11 @@ extends RefCounted
 
 ## Locked geometry from `Scenes/BattleUI.tscn` on disk (960×540 viewport).
 ## Update when Bryson saves layout changes in the editor.
-## Node scale (e.g. TurnHolsterDecor 1.15, SettingsButton 2×) stays from the scene; locks set position + size only.
+## Node scale (e.g. TurnHolsterDecor, AttackButton, ItemButton, SettingsButton 2×) stays from the scene; locks set position + size only.
 
 const TURN_SLOT_MARKER_NAMES: Array[String] = ["TurnPlayer", "NextTurn", "LastTurn"]
 
-const TURN_HOLSTER_DECOR: Rect2 = Rect2(0, 0, 148, 300)
+const TURN_HOLSTER_DECOR: Rect2 = Rect2(0, 0, 69, 144)
 const TURN_ORDER_STRIP: Rect2 = Rect2(0, 10, 70, 308)
 const TURN_PLAYER: Rect2 = Rect2(57, 45, 54, 50)
 const NEXT_TURN: Rect2 = Rect2(37, 151, 37, 35)
@@ -20,8 +20,8 @@ const BP_BAR: Rect2 = Rect2(8, 480, 140, 14)
 const BOTTOM_BAR_DECOR: Rect2 = Rect2(0, 373, 960, 152)
 const NAME_LABEL: Rect2 = Rect2(8, 511, 142, 27)
 const NAME_LABEL_FONT_SIZE: int = 12
-const ITEM_BUTTON: Rect2 = Rect2(156, 485, 116, 48)
-const ATTACK_BUTTON: Rect2 = Rect2(156, 440, 116, 47)
+const ITEM_BUTTON: Rect2 = Rect2(156, 485, 58, 23)
+const ATTACK_BUTTON: Rect2 = Rect2(156, 440, 58, 23)
 const FLEE_BUTTON: Rect2 = Rect2(197, 510, 120, 20)
 const SETTINGS_BUTTON: Rect2 = Rect2(907, 15, 16, 16)
 
