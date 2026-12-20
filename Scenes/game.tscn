@@ -87,7 +87,7 @@ script = ExtResource("17_coord")
 
 [node name="BattleCameraMarkers" type="Node2D" parent="." unique_id=108917591]
 
-[node name="BattleCameraDefault" type="Marker2D" parent="BattleCameraMarkers"]
+[node name="BattleCameraDefault" type="Marker2D" parent="BattleCameraMarkers" unique_id=239491090]
 position = Vector2(292, 228)
 
 [node name="BattleCameraW" type="Marker2D" parent="BattleCameraMarkers" unique_id=1995861405]
@@ -100,7 +100,7 @@ position = Vector2(172, 251)
 position = Vector2(292, 303)
 
 [node name="BattleCameraD" type="Marker2D" parent="BattleCameraMarkers" unique_id=248848812]
-position = Vector2(412, 228)
+position = Vector2(409, 247)
 
 [node name="BattleArenaMin" type="Marker2D" parent="BattleCameraMarkers" unique_id=1252500477]
 position = Vector2(-336, 176)

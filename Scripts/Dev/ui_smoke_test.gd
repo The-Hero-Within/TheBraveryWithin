@@ -92,8 +92,8 @@ func _run() -> void:
 				errors.append("Battle camera zoom must stay at 2x")
 			if marker_default == null or marker_default.position.distance_to(Vector2(292, 228)) > 0.5:
 				errors.append("BattleCameraDefault must stay at (292, 228)")
-			if marker_d == null or marker_d.position.distance_to(Vector2(412, 228)) > 0.5:
-				errors.append("BattleCameraD must stay at (412, 228)")
+			if marker_d == null or marker_d.position.distance_to(Vector2(409, 247)) > 0.5:
+				errors.append("BattleCameraD must stay at saved (409, 247)")
 			if marker_w == null or marker_w.position.distance_to(Vector2(292, 186)) > 0.5:
 				errors.append("BattleCameraW must stay at saved (292, 186)")
 			if marker_a == null or marker_a.position.distance_to(Vector2(172, 251)) > 0.5:
@@ -245,7 +245,7 @@ func _run() -> void:
 			await process_frame
 			await process_frame
 			await create_timer(0.4).timeout
-			if camera != null and camera.position.distance_to(Vector2(412, 228)) > 1.0:
+			if camera != null and camera.position.distance_to(Vector2(409, 247)) > 1.0:
 				errors.append("Holding D must ease the camera to BattleCameraD")
 			Input.action_press("move_left")
 			await process_frame
@@ -257,7 +257,7 @@ func _run() -> void:
 			await process_frame
 			await process_frame
 			await create_timer(0.4).timeout
-			if camera != null and camera.position.distance_to(Vector2(412, 228)) > 1.0:
+			if camera != null and camera.position.distance_to(Vector2(409, 247)) > 1.0:
 				errors.append("Releasing A while D is still held must return to BattleCameraD")
 			Input.action_release("move_right")
 			await process_frame
@@ -291,7 +291,7 @@ func _run() -> void:
 			await process_frame
 			await process_frame
 			await create_timer(0.4).timeout
-			if camera != null and camera.position.distance_to(Vector2(412, 186)) > 1.0:
+			if camera != null and camera.position.distance_to(Vector2(409, 186)) > 1.0:
 				errors.append("Holding WD must ease the camera to the W/D corner")
 			Input.action_release("move_up")
 			Input.action_release("move_right")
@@ -309,7 +309,7 @@ func _run() -> void:
 			await process_frame
 			await process_frame
 			await create_timer(0.4).timeout
-			if camera != null and camera.position.distance_to(Vector2(412, 303)) > 1.0:
+			if camera != null and camera.position.distance_to(Vector2(409, 303)) > 1.0:
 				errors.append("Holding SD must ease the camera to the S/D corner")
 			Input.action_release("move_down")
 			Input.action_release("move_right")
