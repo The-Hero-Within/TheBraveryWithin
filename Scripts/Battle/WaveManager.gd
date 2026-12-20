@@ -18,6 +18,7 @@ var _enemy_spawn_anchor: Vector2 = Vector2.ZERO
 
 func initialize(encounter: Resource, wave_count_fallback: int) -> void:
 	_encounter = encounter
+	_enemy_spawn_anchor = Vector2.ZERO
 	active_encounter_waves.clear()
 	current_wave_number = 1
 	waiting_for_wave_start = false
@@ -60,23 +61,34 @@ func spawn_current_wave(parent: Node) -> void:
 		return
 
 	var enemy_scenes: Array[PackedScene] = wave.get_enemy_scenes()
+	var spawn_points: BattleSpawnPoints = parent.get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
 
 	if current_wave_number == 1:
 		var placed: Array[BattleActor] = _scene_placed_enemies(parent)
-		if placed.size() >= enemy_scenes.size() and enemy_scenes.size() > 0:
-			var anchor: Node2D = placed[0] as Node2D
-			if anchor != null:
-				_enemy_spawn_anchor = anchor.global_position
+		if placed.size() > 0:
+			_place_enemies_on_points(placed, spawn_points)
 			for actor in placed:
 				if actor.unit_data != null:
 					actor.current_hp = actor.unit_data.max_hp
+			if placed.size() >= enemy_scenes.size() and enemy_scenes.size() > 0:
+				return
+			_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, placed.size())
 			return
 
 	if remove_scene_enemies_on_spawn:
 		clear_all_enemies()
 
-	var i: int = 0
-	for packed in enemy_scenes:
+	_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, 0)
+
+
+func _spawn_enemy_scenes(
+	parent: Node,
+	enemy_scenes: Array[PackedScene],
+	spawn_points: BattleSpawnPoints,
+	start_index: int
+) -> void:
+	var i: int = start_index
+	for packed in enemy_scenes.slice(start_index):
 		i += 1
 		var scene := packed as PackedScene
 		if scene == null:
@@ -87,17 +99,7 @@ func spawn_current_wave(parent: Node) -> void:
 		instance.add_to_group("battle_enemies")
 
 		if instance is Node2D:
-			var node2d := instance as Node2D
-			if _enemy_spawn_anchor != Vector2.ZERO:
-				node2d.global_position = _enemy_spawn_anchor
-			if i == 1 and _enemy_spawn_anchor == Vector2.ZERO:
-				_enemy_spawn_anchor = node2d.global_position
-			if i > 1:
-				var offset := Vector2(
-					enemy_spawn_spacing.x * float(i - 1),
-					enemy_spawn_spacing.y * float((i - 1) % 2)
-				)
-				node2d.position += offset
+			_place_enemy_instance(instance as Node2D, spawn_points, i - 1)
 
 		if instance is BattleActor:
 			var actor := instance as BattleActor
@@ -105,6 +107,31 @@ func spawn_current_wave(parent: Node) -> void:
 				actor.current_hp = actor.unit_data.max_hp
 				if enemy_scenes.size() > 1:
 					actor.display_label = actor.unit_data.display_name + " " + char(64 + i)
+
+
+func _place_enemies_on_points(actors: Array[BattleActor], spawn_points: BattleSpawnPoints) -> void:
+	if spawn_points != null:
+		spawn_points.place_enemies(actors)
+		return
+	for i in range(actors.size()):
+		_place_enemy_instance(actors[i], null, i)
+
+
+func _place_enemy_instance(actor: Node2D, spawn_points: BattleSpawnPoints, index: int) -> void:
+	if actor == null:
+		return
+	if spawn_points != null:
+		spawn_points.place_enemy(actor, index)
+		return
+	if _enemy_spawn_anchor != Vector2.ZERO:
+		actor.global_position = _enemy_spawn_anchor
+	if index == 0 and _enemy_spawn_anchor == Vector2.ZERO:
+		_enemy_spawn_anchor = actor.global_position
+	if index > 0:
+		actor.position += Vector2(
+			enemy_spawn_spacing.x * float(index),
+			enemy_spawn_spacing.y * float(index % 2)
+		)
 
 
 func clear_all_enemies() -> void:

@@ -71,6 +71,7 @@ func _ready() -> void:
 	battle_ui.move_chosen.connect(_on_move_chosen)
 	battle_ui.set_battle_hud_visible(false)
 	_set_flow_battle_active(false)
+	_place_party_on_spawn_points()
 
 
 func _frame_battle_camera() -> void:
@@ -175,10 +176,12 @@ func start_battle(wave_count_override: int = -1, encounter_override: Resource = 
 
 
 func setup_current_wave(begin_immediately: bool = true) -> void:
+	_place_party_on_spawn_points()
 	if wave_manager.can_spawn_wave():
 		wave_manager.spawn_current_wave(self)
 
 	collect_battle_actors()
+	_place_enemies_on_spawn_points()
 
 	for actor in player_actors + enemy_actors:
 		actor.play_idle()
@@ -266,6 +269,23 @@ func _end_battle_state() -> void:
 func _on_actor_will_be_cleared(actor: BattleActor) -> void:
 	enemy_actors.erase(actor)
 	turn_times.erase(actor)
+
+
+func _place_party_on_spawn_points() -> void:
+	var spawn_points: BattleSpawnPoints = get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
+	if spawn_points != null:
+		spawn_points.place_players(self)
+
+
+func _place_enemies_on_spawn_points() -> void:
+	var spawn_points: BattleSpawnPoints = get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
+	if spawn_points == null:
+		return
+	var ordered: Array[BattleActor] = enemy_actors.duplicate()
+	ordered.sort_custom(func(a: BattleActor, b: BattleActor) -> bool:
+		return String(a.name) < String(b.name)
+	)
+	spawn_points.place_enemies(ordered)
 
 
 func collect_battle_actors() -> void:

@@ -104,6 +104,28 @@ func _run() -> void:
 				errors.append("Deputy position must stay at saved (-26, 279)")
 			if snake == null or snake.position.distance_to(Vector2(234, 241)) > 0.5:
 				errors.append("Snake position must stay at saved (234, 241)")
+			var expected_points := {
+				"PlayerPoint1": Vector2(32, 229),
+				"PlayerPoint2": Vector2(-26, 279),
+				"PlayerPoint3": Vector2(32, 279),
+				"EnemyPoint1": Vector2(234, 241),
+				"EnemyPoint2": Vector2(286, 229),
+				"EnemyPoint3": Vector2(286, 265),
+				"EnemyPoint4": Vector2(338, 241),
+				"EnemyPoint5": Vector2(338, 277),
+			}
+			for point_name in expected_points.keys():
+				var point: Node2D = game.get_node_or_null("BattleSpawnPoints/" + str(point_name)) as Node2D
+				if point == null:
+					errors.append("game.tscn missing spawn point " + str(point_name))
+				elif point.position.distance_to(expected_points[point_name]) > 0.5:
+					errors.append(str(point_name) + " must stay at " + str(expected_points[point_name]))
+			if sheriff != null and sheriff.position.distance_to(Vector2(32, 229)) > 0.5:
+				errors.append("Sheriff must stand on PlayerPoint1")
+			if deputy != null and deputy.position.distance_to(Vector2(-26, 279)) > 0.5:
+				errors.append("Deputy must stand on PlayerPoint2")
+			if snake != null and snake.position.distance_to(Vector2(234, 241)) > 0.5:
+				errors.append("Snake must stand on EnemyPoint1")
 			bc.battle_ui.set_battle_hud_visible(true)
 			bc.battle_ui.show_main_menu()
 			bc.battle_ui.set_combat_chrome_visible(false)
@@ -123,6 +145,30 @@ func _run() -> void:
 			var clamped: Vector2 = BattleArenaBounds.clamp_camera_position(Vector2(-9999, -9999), arena)
 			if clamped.x < arena.position.x - 0.01 or clamped.y < arena.position.y - 0.01:
 				errors.append("Camera clamp must stay inside arena min")
+			bc.start_battle()
+			await process_frame
+			if sheriff != null and sheriff.position.distance_to(Vector2(32, 229)) > 0.5:
+				errors.append("Runtime must keep Sheriff on PlayerPoint1")
+			if deputy != null and deputy.position.distance_to(Vector2(-26, 279)) > 0.5:
+				errors.append("Runtime must keep Deputy on PlayerPoint2")
+			if snake != null and snake.position.distance_to(Vector2(234, 241)) > 0.5:
+				errors.append("Runtime must keep wave 1 Snake on EnemyPoint1")
+			bc.wave_manager.current_wave_number = 4
+			bc.wave_manager.spawn_current_wave(bc)
+			await process_frame
+			bc.collect_battle_actors()
+			bc._place_enemies_on_spawn_points()
+			if bc.enemy_actors.size() < 2:
+				errors.append("Wave 4 should spawn at least 2 enemies onto enemy points")
+			else:
+				var ordered: Array[BattleActor] = bc.enemy_actors.duplicate()
+				ordered.sort_custom(func(a: BattleActor, b: BattleActor) -> bool:
+					return String(a.name) < String(b.name)
+				)
+				if ordered[0].position.distance_to(Vector2(234, 241)) > 0.5:
+					errors.append("First wave enemy must spawn on EnemyPoint1")
+				if ordered[1].position.distance_to(Vector2(286, 229)) > 0.5:
+					errors.append("Second wave enemy must spawn on EnemyPoint2")
 		game.queue_free()
 
 	if errors.is_empty():

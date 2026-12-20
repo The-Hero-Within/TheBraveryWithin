@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://b0ekvplqnjeef" path="res://Scripts/Battle/BattleCameraPan.gd" id="20_campan"]
 [ext_resource type="Script" uid="uid://dx3kcw2cjwhhf" path="res://Scripts/Battle/BattleUiCombatToggle.gd" id="21_uitog"]
 [ext_resource type="Script" uid="uid://dojvm15maoik5" path="res://Scripts/Battle/BattleTargetingFade.gd" id="22_tgtfade"]
+[ext_resource type="Script" uid="uid://bps0kwkjina5m" path="res://Scripts/Battle/BattleSpawnPoints.gd" id="23_spawn"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iotsf"]
 texture = ExtResource("1_80nbo")
@@ -115,3 +116,30 @@ script = ExtResource("21_uitog")
 
 [node name="BattleTargetingFade" type="Node" parent="."]
 script = ExtResource("22_tgtfade")
+
+[node name="BattleSpawnPoints" type="Node2D" parent="."]
+script = ExtResource("23_spawn")
+
+[node name="PlayerPoint1" type="Marker2D" parent="BattleSpawnPoints"]
+position = Vector2(32, 229)
+
+[node name="PlayerPoint2" type="Marker2D" parent="BattleSpawnPoints"]
+position = Vector2(-26, 279)
+
+[node name="PlayerPoint3" type="Marker2D" parent="BattleSpawnPoints"]
+position = Vector2(32, 279)
+
+[node name="EnemyPoint1" type="Marker2D" parent="BattleSpawnPoints"]
+position = Vector2(234, 241)
+
+[node name="EnemyPoint2" type="Marker2D" parent="BattleSpawnPoints"]
+position = Vector2(286, 229)
+
+[node name="EnemyPoint3" type="Marker2D" parent="BattleSpawnPoints"]
+position = Vector2(286, 265)
+
+[node name="EnemyPoint4" type="Marker2D" parent="BattleSpawnPoints"]
+position = Vector2(338, 241)
+
+[node name="EnemyPoint5" type="Marker2D" parent="BattleSpawnPoints"]
+position = Vector2(338, 277)
