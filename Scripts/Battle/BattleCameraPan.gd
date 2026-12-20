@@ -1,10 +1,12 @@
 extends Node
 class_name BattleCameraPan
 
-## WASD pans the battle camera to four named markers, clamped to the arena.
-## Battle starts on `BattleCameraDefault`. Edit `BattleCameraMarkers` in `game.tscn` to retune.
+## Hold WASD to ease the battle camera to that key's saved marker.
+## Release returns to `BattleCameraDefault`, unless another pan key is still held.
+## Edit `BattleCameraMarkers` in `game.tscn` to retune.
 
 const MARKER_ROOT_NAME := "BattleCameraMarkers"
+const DEFAULT_MARKER_NAME := "BattleCameraDefault"
 const MARKER_BY_ACTION := {
 	&"move_up": "BattleCameraW",
 	&"move_left": "BattleCameraA",
@@ -18,6 +20,9 @@ var battle_active: bool = false
 var dodge_blocking: bool = false
 
 var _camera_rig: BattleCameraRig
+var _held_order: Array[StringName] = []
+var _pan_active: bool = false
+var _applied_action: StringName = &""
 
 
 func _ready() -> void:
@@ -26,22 +31,52 @@ func _ready() -> void:
 
 func set_battle_active(active: bool) -> void:
 	battle_active = active
+	if not active:
+		_held_order.clear()
+		_pan_active = false
+		_applied_action = &""
 
 
 func set_dodge_blocking(blocking: bool) -> void:
 	dodge_blocking = blocking
+	if not blocking and battle_active:
+		_apply_held_target()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not battle_active or dodge_blocking:
+func _process(_delta: float) -> void:
+	if not battle_active or _camera_rig == null:
 		return
+	_update_held_order()
+	if dodge_blocking:
+		return
+	_apply_held_target()
+
+
+func _update_held_order() -> void:
+	for action in MARKER_BY_ACTION.keys():
+		var pressed: bool = Input.is_action_pressed(action)
+		var held_index: int = _held_order.find(action)
+		if pressed and held_index < 0:
+			_held_order.append(action)
+		elif not pressed and held_index >= 0:
+			_held_order.remove_at(held_index)
+
+
+func _apply_held_target() -> void:
 	if _camera_rig == null:
 		return
-	for action in MARKER_BY_ACTION.keys():
-		if event.is_action_pressed(action):
-			_pan_to_marker(String(MARKER_BY_ACTION[action]))
-			get_viewport().set_input_as_handled()
-			return
+	if _held_order.is_empty():
+		if _pan_active:
+			_camera_rig.return_from_player_pan()
+			_pan_active = false
+			_applied_action = &""
+		return
+	var action: StringName = _held_order[_held_order.size() - 1]
+	if _pan_active and action == _applied_action:
+		return
+	_pan_to_marker(String(MARKER_BY_ACTION[action]))
+	_pan_active = true
+	_applied_action = action
 
 
 func _pan_to_marker(marker_name: String) -> void:

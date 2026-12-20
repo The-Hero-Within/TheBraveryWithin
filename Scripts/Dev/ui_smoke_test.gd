@@ -154,6 +154,37 @@ func _run() -> void:
 				errors.append("Runtime must keep Deputy on PlayerPoint2")
 			if snake != null and snake.position.distance_to(Vector2(377, 229)) > 0.5:
 				errors.append("Runtime must keep wave 1 Snake on EnemyPoint1")
+			var intro: Node = game.get_node_or_null("IntroSnakeCutscene")
+			if intro != null and intro.has_method("start_intro"):
+				intro.call("start_intro")
+			await process_frame
+			await process_frame
+			Input.action_press("move_right")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(412, 228)) > 1.0:
+				errors.append("Holding D must ease the camera to BattleCameraD")
+			Input.action_press("move_left")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(172, 251)) > 1.0:
+				errors.append("Holding A while D is held must pan to BattleCameraA")
+			Input.action_release("move_left")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(412, 228)) > 1.0:
+				errors.append("Releasing A while D is still held must return to BattleCameraD")
+			Input.action_release("move_right")
+			await process_frame
+			await process_frame
+			await create_timer(0.4).timeout
+			if camera != null and camera.position.distance_to(Vector2(292, 228)) > 1.0:
+				errors.append("Releasing the last pan key must ease back to BattleCameraDefault")
+			Input.action_release("move_left")
+			Input.action_release("move_right")
 			bc.wave_manager.current_wave_number = 4
 			bc.wave_manager.spawn_current_wave(bc)
 			await process_frame

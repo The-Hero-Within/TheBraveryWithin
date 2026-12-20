@@ -3,8 +3,9 @@ class_name BattleCameraRig
 
 ## Shared battle camera tween, home capture, turn-focus, and Attack-reset.
 ## Battle home comes from `BattleCameraMarkers/BattleCameraDefault`.
-## WASD pans go through `ease_to_player_pan`, which then owns the camera so
-## turn-focus and Attack-reset cannot yank the chosen pan away.
+## Holding WASD pans through `ease_to_player_pan`, which owns the camera so
+## turn-focus and Attack-reset cannot yank the held pan away. Releasing the
+## last pan key calls `return_from_player_pan` and eases back to Default.
 
 const DEFAULT_MARKER_PATH := "BattleCameraMarkers/BattleCameraDefault"
 
@@ -70,6 +71,11 @@ func ease_toward_actor(actor: BattleActor) -> void:
 func ease_to_player_pan(target: Vector2) -> void:
 	player_owns_camera = true
 	ease_to(target)
+
+
+func return_from_player_pan() -> void:
+	player_owns_camera = false
+	ease_to(camera_home)
 
 
 func ease_to(target: Vector2) -> void:
