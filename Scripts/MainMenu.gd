@@ -26,7 +26,7 @@ func _on_youtube_pressed() -> void:
 
 
 func _on_discord_pressed() -> void:
-	push_warning("MainMenu: Discord link not configured yet.")
+	OS.shell_open("https://discord.gg/JzEzdNaZm")
 
 
 func _on_settings_pressed() -> void:
