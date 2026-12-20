@@ -8,6 +8,7 @@
 script = ExtResource("2_akq3l")
 id = "sheriff"
 display_name = "Sheriff"
+unit_type = "Gunslinger"
 base_damage = 12
 defense = 2
 moves = Array[ExtResource("1_biefp")]([ExtResource("2_hgk27")])

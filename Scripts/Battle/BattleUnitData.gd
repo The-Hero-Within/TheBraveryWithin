@@ -3,6 +3,10 @@ class_name BattleUnitData
 
 @export var id: String = ""
 @export var display_name: String = "Unit"
+@export var unit_type: String = ""
+@export var is_terror: bool = false
+## Adjectives such as Terrifying, Quick, Brutal, Savage, Tough. Boss may be stored here and is not displayed.
+@export var special_classifications: PackedStringArray = []
 @export var max_hp: int = 100
 @export var speed: int = 10
 

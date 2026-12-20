@@ -352,7 +352,7 @@ func begin_turn() -> void:
 		menu_mode = "main"
 		pending_attacker = actor
 		battle_ui.show_main_menu()
-		battle_ui.show_info("It's " + actor.get_display_name() + "'s turn. Choose an action.")
+		battle_ui.show_info(battle_ui.turn_info_text(actor))
 	else:
 		battle_ui.hide_ui()
 		call_deferred("run_enemy_turn", actor)
@@ -610,7 +610,7 @@ func _return_from_inspect() -> void:
 		battle_ui.set_active_actor(current_actor)
 	battle_ui.show_main_menu()
 	if current_actor != null:
-		battle_ui.show_info("It's " + current_actor.get_display_name() + "'s turn. Choose an action.")
+		battle_ui.show_info(battle_ui.turn_info_text(current_actor))
 	get_viewport().set_input_as_handled()
 
 

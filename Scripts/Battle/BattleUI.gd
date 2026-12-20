@@ -35,6 +35,7 @@ signal move_chosen(move: BattleMoveData)
 @onready var _hp_value_label: Label = %HpValueLabel
 @onready var _bp_bar: SegmentedHudBar = %BpBar
 @onready var _name_label: Label = %NameLabel
+var _type_label: Label
 @onready var _description_label: Label = %DescriptionLabel
 @onready var _portrait: TextureRect = %Portrait
 @onready var _settings_button: BaseButton = %SettingsButton
@@ -52,6 +53,7 @@ var _status_actor: BattleActor = null
 
 
 func _ready() -> void:
+	_ensure_type_label()
 	BattleHudLayout.apply(_hud_root)
 	_chrome_slide = BattleUiSlide.new()
 	_chrome_slide.name = "BattleUiSlide"
@@ -85,6 +87,8 @@ func _apply_placeholder_typography() -> void:
 	BraveryUITypography.apply_hp_value_label(_hp_value_label)
 	BraveryUITypography.apply_name_label(_name_label, BattleHudLayout.NAME_LABEL_FONT_SIZE)
 	BraveryUITypography.apply_description_label(_description_label)
+	if _type_label != null:
+		BraveryUITypography.apply_name_label(_type_label, BraveryUITypography.PLACEHOLDER_FONT_SIZE)
 
 
 func _set_action_buttons_visible(visible: bool) -> void:
@@ -247,8 +251,7 @@ func _apply_actor_status(actor: BattleActor) -> void:
 	_hp_bar.value = actor.current_hp
 	_hp_value_label.text = "%d/%d" % [actor.current_hp, actor.unit_data.max_hp]
 	BraveryUITypography.apply_hp_value_label(_hp_value_label)
-	_bp_bar.max_value = actor.unit_data.max_hp
-	_bp_bar.value = actor.unit_data.max_hp
+	_apply_bravery_or_type(actor)
 	var portrait_tex: Texture2D = _idle_portrait_texture(actor)
 	_portrait.texture = portrait_tex
 	_set_chrome_visible(_portrait, portrait_tex != null)
@@ -341,13 +344,55 @@ func _set_info_text(text: String) -> void:
 		_description_label.text = text
 
 
+func turn_info_text(actor: BattleActor) -> String:
+	if actor == null:
+		return "Choose an action."
+	var type_text: String = BattleUnitTypes.type_display(actor)
+	if type_text.is_empty():
+		return "It's " + actor.get_display_name() + "'s turn. Choose an action."
+	return "It's " + actor.get_display_name() + "'s turn. " + type_text + ". Choose an action."
+
+
+func _ensure_type_label() -> void:
+	if _hud_root == null:
+		return
+	_type_label = _hud_root.get_node_or_null("TypeLabel") as Label
+	if _type_label != null:
+		return
+	_type_label = Label.new()
+	_type_label.name = "TypeLabel"
+	_type_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_type_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_type_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_type_label.visible = false
+	_hud_root.add_child(_type_label)
+
+
+func _apply_bravery_or_type(actor: BattleActor) -> void:
+	var show_bp: bool = BattleUnitTypes.shows_bravery_points(actor)
+	_set_chrome_visible(_bp_bar, show_bp)
+	if show_bp and actor != null and actor.unit_data != null:
+		_bp_bar.max_value = actor.unit_data.max_hp
+		_bp_bar.value = actor.unit_data.max_hp
+	var type_text: String = BattleUnitTypes.type_display(actor)
+	if _type_label != null:
+		_type_label.text = type_text
+		_set_chrome_visible(_type_label, not show_bp and not type_text.is_empty())
+
+
 func _inspect_text(actor: BattleActor) -> String:
 	if actor == null or actor.unit_data == null:
 		return ""
 	var data: BattleUnitData = actor.unit_data
 	var lines: PackedStringArray = []
 	lines.append(actor.get_display_name())
-	lines.append("HP %d/%d   BP %d/%d" % [actor.current_hp, data.max_hp, data.max_hp, data.max_hp])
+	if BattleUnitTypes.shows_bravery_points(actor):
+		lines.append("HP %d/%d   BP %d/%d" % [actor.current_hp, data.max_hp, data.max_hp, data.max_hp])
+	else:
+		lines.append("HP %d/%d" % [actor.current_hp, data.max_hp])
+	var type_text: String = BattleUnitTypes.type_display(actor)
+	if not type_text.is_empty():
+		lines.append(type_text)
 	lines.append("SPD %d  ATK %d  DEF %d" % [data.speed, data.base_damage, data.defense])
 	var move_names: PackedStringArray = []
 	for move in data.moves:

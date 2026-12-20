@@ -8,6 +8,7 @@
 script = ExtResource("2_dpun")
 id = "deputy"
 display_name = "Deputy"
+unit_type = "Deadeye"
 max_hp = 80
 speed = 14
 idle_animation = "SheriffIdle"

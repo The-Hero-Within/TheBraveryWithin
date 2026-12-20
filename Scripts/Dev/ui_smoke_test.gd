@@ -184,6 +184,18 @@ func _run() -> void:
 				errors.append("Inspect must show the clicked unit HUD HP")
 			if desc_label == null or not desc_label.text.contains("HP 40/40"):
 				errors.append("Inspect must show the clicked unit description")
+			if desc_label == null or not desc_label.text.contains("Type: Reptile"):
+				errors.append("Enemy inspect must show Type: Reptile")
+			if desc_label != null and desc_label.text.contains("BP"):
+				errors.append("Enemy inspect must not show BP")
+			if desc_label != null and desc_label.text.contains("Terror"):
+				errors.append("Current Snake must stay Reptile, not Terror")
+			var bp_bar: CanvasItem = bc.battle_ui.get_node("%BpBar") as CanvasItem
+			var type_label: Label = bc.battle_ui.get_node_or_null("HudRoot/TypeLabel") as Label
+			if bp_bar != null and bp_bar.visible:
+				errors.append("Enemy inspect must hide the BP bar")
+			if type_label == null or type_label.text != "Type: Reptile" or not type_label.visible:
+				errors.append("Enemy HUD must show Type: Reptile instead of BP")
 			if attack_btn_game != null and attack_btn_game.visible:
 				errors.append("Inspect must hide Attack")
 			if item_btn_game != null and item_btn_game.visible:
@@ -193,6 +205,23 @@ func _run() -> void:
 				errors.append("Leaving inspect must restore Attack")
 			if name_label != null and bc.current_actor != null and name_label.text != bc.current_actor.get_display_name().to_upper():
 				errors.append("Leaving inspect must restore the current turn unit")
+			if bp_bar != null and not bp_bar.visible:
+				errors.append("Friendly HUD must keep the BP bar")
+			if desc_label != null and bc.current_actor != null and not desc_label.text.contains(BattleUnitTypes.type_display(bc.current_actor)):
+				errors.append("Friendly HUD info must show the current unit Type")
+			if sheriff != null and BattleUnitTypes.type_display(sheriff as BattleActor) != "Type: Gunslinger":
+				errors.append("Sheriff must display Type: Gunslinger")
+			if deputy != null and BattleUnitTypes.type_display(deputy as BattleActor) != "Type: Deadeye":
+				errors.append("Deputy must display Type: Deadeye")
+			if snake != null and BattleUnitTypes.type_display(snake as BattleActor) != "Type: Reptile":
+				errors.append("Snake must display Type: Reptile")
+			bc.menu_mode = "inspect"
+			bc.battle_ui.show_inspect(sheriff as BattleActor)
+			if desc_label == null or not desc_label.text.contains("Type: Gunslinger"):
+				errors.append("Friendly inspect must show Type: Gunslinger")
+			if bp_bar != null and not bp_bar.visible:
+				errors.append("Friendly inspect must keep the BP bar")
+			bc._return_from_inspect()
 			_press_q(bc)
 			var q_fade: Color = bc.battle_ui.get_hud_modulate()
 			if absf(q_fade.a - 0.4) > 0.01:

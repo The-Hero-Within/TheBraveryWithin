@@ -13,6 +13,7 @@ const BOTTOM_NODE_NAMES: Array[String] = [
 	"HpBar",
 	"HpValueLabel",
 	"BpBar",
+	"TypeLabel",
 	"NameLabel",
 	"DescriptionLabel",
 	"ItemButton",
