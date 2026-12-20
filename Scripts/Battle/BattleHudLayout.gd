@@ -13,17 +13,17 @@ const TURN_PLAYER: Rect2 = Rect2(57, 45, 54, 50)
 const NEXT_TURN: Rect2 = Rect2(37, 151, 37, 35)
 const LAST_TURN: Rect2 = Rect2(12, 237, 37, 36)
 const PORTRAIT: Rect2 = Rect2(56, 400, 44, 45)
-const DESCRIPTION_LABEL: Rect2 = Rect2(288, 410, 654, 122)
-const HP_BAR: Rect2 = Rect2(8, 460, 140, 15)
-const HP_VALUE_LABEL: Rect2 = Rect2(8, 462, 140, 13)
-const BP_BAR: Rect2 = Rect2(8, 480, 140, 14)
-const BOTTOM_BAR_DECOR: Rect2 = Rect2(0, 373, 960, 152)
+const DESCRIPTION_LABEL: Rect2 = Rect2(287, 418, 658, 109)
+const HP_BAR: Rect2 = Rect2(8, 467, 140, 15)
+const HP_VALUE_LABEL: Rect2 = Rect2(8, 468, 140, 13)
+const BP_BAR: Rect2 = Rect2(8, 484, 140, 14)
+const BOTTOM_BAR_DECOR: Rect2 = Rect2(0, 387, 960, 152)
 const NAME_LABEL: Rect2 = Rect2(8, 511, 142, 27)
 const NAME_LABEL_FONT_SIZE: int = 12
 const ITEM_BUTTON: Rect2 = Rect2(156, 485, 58, 23)
 const ATTACK_BUTTON: Rect2 = Rect2(156, 440, 58, 23)
 const FLEE_BUTTON: Rect2 = Rect2(197, 510, 120, 20)
-const SETTINGS_BUTTON: Rect2 = Rect2(907, 15, 16, 16)
+const SETTINGS_BUTTON: Rect2 = Rect2(909, 14, 16, 16)
 
 
 static func apply(hud_root: Control) -> void:
