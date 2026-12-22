@@ -464,36 +464,39 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, 
 			next_turn()
 		return
 
-	if randf() > move.accuracy:
-		battle_ui.show_damage(target, {"missed": true})
-		await get_tree().create_timer(0.25).timeout
-		attacker.start_move_cooldown(move, not is_combo)
+	var quality_mult: float = 1.0 + mg["quality"] * 0.5
+	var hit_count: int = max(move.hit_count, 1)
+	var landed_hit: bool = false
+
+	for _hit_index in range(hit_count):
+		if target.is_defeated():
+			break
+		var result: Dictionary = battle_logic.calculate_damage(attacker, target, move)
+		if result.get("missed", false):
+			battle_ui.show_damage(target, result)
+			await get_tree().create_timer(0.25).timeout
+			continue
+
+		landed_hit = true
+		result["damage"] = roundi(float(result["damage"]) * quality_mult)
+		if result["was_crit"]:
+			_any_crit_this_turn = true
+		if move.on_hit_apply_status != "":
+			target.apply_status(move.on_hit_apply_status)
+
+		target.current_hp = max(target.current_hp - result["damage"], 0)
+		target.refresh_health_bar()
+		battle_ui.refresh_actor_status(target)
+		if menu_mode == "inspect" and battle_ui.get_status_actor() == target:
+			battle_ui.show_inspect(target)
+		battle_ui.show_damage(target, result)
+
+	attacker.start_move_cooldown(move, not is_combo)
+
+	if not landed_hit:
 		if battle_active:
 			next_turn()
 		return
-
-	var result: Dictionary = battle_logic.calculate_damage(attacker, target, move)
-
-	# Apply quality bonus from mini-game
-	var quality_mult: float = 1.0 + mg["quality"] * 0.5
-	result["damage"] = roundi(float(result["damage"]) * quality_mult)
-
-	# Track crit for combo conditions
-	if result["was_crit"]:
-		_any_crit_this_turn = true
-
-	# Apply status effect
-	if move.on_hit_apply_status != "":
-		target.apply_status(move.on_hit_apply_status)
-
-	target.current_hp = max(target.current_hp - result["damage"], 0)
-	target.refresh_health_bar()
-	battle_ui.refresh_actor_status(target)
-	if menu_mode == "inspect" and battle_ui.get_status_actor() == target:
-		battle_ui.show_inspect(target)
-	battle_ui.show_damage(target, result)
-
-	attacker.start_move_cooldown(move, not is_combo)
 
 	if target.is_defeated():
 		await get_tree().create_timer(0.45).timeout

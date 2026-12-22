@@ -7,6 +7,7 @@ class_name BattleMoveData
 @export var damage_multiplier: float = 1.0
 @export var random_damage_min: int = 0
 @export var random_damage_max: int = 0
+@export var hit_count: int = 1
 
 @export_range(0.0, 1.0, 0.01) var accuracy: float = 1.0
 @export_range(0.0, 1.0, 0.01) var crit_chance_bonus: float = 0.0

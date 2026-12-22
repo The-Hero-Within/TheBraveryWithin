@@ -9,26 +9,56 @@ const TURN_TIME_BASE: float = 100.0
 @export var min_damage_floor: int = 1
 
 
+func true_hit_chance(attacker: BattleActor, target: BattleActor) -> float:
+	var accuracy: float = 0.0
+	var dodge: float = 0.0
+	if attacker != null and attacker.unit_data != null:
+		accuracy = attacker.unit_data.accuracy
+	if target != null and target.unit_data != null:
+		dodge = target.unit_data.dodge_chance
+	return clampf(accuracy - dodge, 0.0, 1.0)
+
+
 func calculate_damage(attacker: BattleActor, target: BattleActor, move: BattleMoveData) -> Dictionary:
+	return resolve_hit(attacker, target, move, randf(), randf(), randf())
+
+
+## Resolve one hit. Crit is checked before weak hit, and a hit cannot be both.
+func resolve_hit(
+	attacker: BattleActor,
+	target: BattleActor,
+	move: BattleMoveData,
+	hit_roll: float,
+	crit_roll: float,
+	weak_roll: float
+) -> Dictionary:
+	if attacker == null or target == null or move == null or attacker.unit_data == null or target.unit_data == null:
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true}
+
+	if hit_roll > true_hit_chance(attacker, target):
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true}
+
 	var random_bonus: int = randi_range(move.random_damage_min, move.random_damage_max)
 	var raw_damage: float = float(attacker.unit_data.base_damage + random_bonus) * move.damage_multiplier
 	var final_damage: int = roundi(raw_damage) - target.unit_data.defense
 
 	var was_crit: bool = false
 	var was_weak: bool = false
+	var crit_chance: float = attacker.unit_data.crit_chance + move.crit_chance_bonus
+	var weak_chance: float = attacker.unit_data.weak_chance + move.weak_hit_chance
 
-	if randf() <= attacker.unit_data.crit_chance + move.crit_chance_bonus:
-		final_damage = roundi(float(final_damage) * move.crit_multiplier)
+	if crit_roll <= crit_chance:
+		final_damage = roundi(float(final_damage) * attacker.unit_data.crit_multiplier)
 		was_crit = true
-
-	if randf() <= attacker.unit_data.weak_chance + move.weak_hit_chance:
-		final_damage = roundi(float(final_damage) * move.weak_hit_multiplier)
+	elif weak_roll <= weak_chance:
+		final_damage = roundi(float(final_damage) * attacker.unit_data.weak_hit_multiplier)
 		was_weak = true
 
 	return {
 		"damage": max(final_damage, min_damage_floor),
 		"was_crit": was_crit,
 		"was_weak": was_weak,
+		"missed": false,
 	}
 
 
