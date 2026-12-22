@@ -1,6 +1,7 @@
-[gd_scene load_steps=10 format=3 uid="uid://cmainmenustubarcade"]
+[gd_scene load_steps=11 format=3 uid="uid://cmainmenustubarcade"]
 
 [ext_resource type="Script" path="res://Scripts/MainMenu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://Scripts/Audio/HomeScreenClickSound.gd" id="10_click"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Title.png" id="2_title"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Play_greyed.png" id="3_play"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Arcade.png" id="4_arcade"]
@@ -18,6 +19,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+
+[node name="HomeScreenClickSound" type="Node" parent="."]
+script = ExtResource("10_click")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
