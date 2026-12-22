@@ -71,10 +71,10 @@ func run() -> bool:
 	_expected_action = ACTIONS[pick]
 	_succeeded = false
 	_window_active = true
+	visible = true
 	if camera_pan != null:
 		camera_pan.set_dodge_blocking(true)
 	_prompt_label.text = "Press [" + LABELS[pick] + "] to dodge!"
-	visible = true
 
 	var elapsed: float = 0.0
 	while elapsed < WINDOW_SECONDS and _window_active:

@@ -78,6 +78,12 @@ func return_from_player_pan() -> void:
 	ease_to(camera_home)
 
 
+func freeze_in_place() -> void:
+	if _tween != null:
+		_tween.kill()
+		_tween = null
+
+
 func ease_to(target: Vector2) -> void:
 	if _camera == null:
 		return

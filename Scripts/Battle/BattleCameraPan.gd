@@ -46,7 +46,12 @@ func set_battle_active(active: bool) -> void:
 
 func set_dodge_blocking(blocking: bool) -> void:
 	dodge_blocking = blocking
-	if not blocking and battle_active:
+	if blocking:
+		if _camera_rig != null:
+			_camera_rig.freeze_in_place()
+		_applied_target = ""
+		return
+	if battle_active:
 		_apply_held_target()
 
 
