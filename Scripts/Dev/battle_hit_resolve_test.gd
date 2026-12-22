@@ -68,19 +68,19 @@ func _run() -> void:
 	var standard: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 1.0)
 	if standard.get("missed", true) or standard.get("was_crit", true) or standard.get("was_weak", true):
 		errors.append("A landed hit with failed crit and weak rolls must be standard damage")
-	if int(standard.get("damage", 0)) != 8:
-		errors.append("Standard Shoot damage must stay Attack 8 minus Defense 0")
+	if int(standard.get("damage", 0)) != 13:
+		errors.append("Standard Shoot damage must stay Attack 13 minus Defense 0")
 
 	var crit: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.0, 0.0)
 	if not crit.get("was_crit", false) or crit.get("was_weak", false):
 		errors.append("Crit must resolve before weak hit, and a hit cannot be both")
-	if int(crit.get("damage", 0)) != 10:
+	if int(crit.get("damage", 0)) != 17:
 		errors.append("Crit must multiply standard damage by the unit crit multiplier")
 
 	var weak: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.0)
 	if weak.get("was_crit", true) or not weak.get("was_weak", false):
 		errors.append("Weak hit must apply only when crit fails")
-	if int(weak.get("damage", 0)) != 4:
+	if int(weak.get("damage", 0)) != 7:
 		errors.append("Weak hit must multiply standard damage by the unit weak hit multiplier")
 
 	var quickdraw_crit: Dictionary = logic.resolve_hit(attacker, target, quickdraw, 0.0, 0.20, 0.0)
@@ -125,7 +125,7 @@ func _run() -> void:
 	var resisted: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 0.24)
 	if resisted.get("missed", true) or not resisted.get("status_resisted", false):
 		errors.append("A landed hit can still have its status resisted")
-	if int(resisted.get("damage", 0)) != 8:
+	if int(resisted.get("damage", 0)) != 13:
 		errors.append("Resistance must not block damage on a landed hit")
 
 	var applied: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 0.25)
@@ -160,10 +160,10 @@ func _run() -> void:
 	if not forced_miss.get("missed", false):
 		errors.append("A guaranteed miss must ignore a successful hit roll")
 	var forced_hit: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.99, 0.99, 0.99, 1.0, perfect)
-	if forced_hit.get("missed", true) or int(forced_hit.get("damage", 0)) != 11:
-		errors.append("A perfect hit must land for Attack 8 + 3")
+	if forced_hit.get("missed", true) or int(forced_hit.get("damage", 0)) != 16:
+		errors.append("A perfect hit must land for Attack 13 + 3")
 	var reduced: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 1.0, {"damage_scale": 0.65})
-	if int(reduced.get("damage", 0)) != 6:
+	if int(reduced.get("damage", 0)) != 9:
 		errors.append("Player attack damage must round up after the 35% defense reduction")
 
 	var enemy_attacker := BattleActor.new()
@@ -177,7 +177,7 @@ func _run() -> void:
 	bite.random_damage_min = 0
 	bite.random_damage_max = 0
 	var taken: Dictionary = logic.resolve_hit(enemy_attacker, player_target, bite, 0.0, 0.99, 0.99, 1.0, {"damage_scale": 0.65})
-	if int(taken.get("damage", 0)) != 2:
+	if int(taken.get("damage", 0)) != 4:
 		errors.append("Damage players take must round down after the 35% defense reduction")
 	enemy_attacker.free()
 	player_target.free()

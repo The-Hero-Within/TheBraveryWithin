@@ -56,9 +56,9 @@ func _run() -> void:
 		while last_two.size() > 2:
 			last_two.pop_front()
 
-	_check_unit(errors, "res://Resources/BattleUnits/Coyote.tres", "Coyote", "Hound", 36, 0, 7, 6, 0.19, 1.32, 4.0, 0.0, 0.0, 0.0)
-	_check_unit(errors, "res://Resources/BattleUnits/Buzzard.tres", "Buzzard", "Avian", 42, 3, 4, 3, 0.15, 1.25, 18.0, 12.0, 6.0, 0.0)
-	_check_unit(errors, "res://Resources/BattleUnits/Skeleton.tres", "Skeleton", "Undead", 55, 0, 4, 6, 0.07, 1.125, 0.0, 60.0, 0.0, 0.0)
+	_check_unit(errors, "res://Resources/BattleUnits/Coyote.tres", "Coyote", "Hound", 36, 0, 7, 9, 0.19, 1.32, 4.0, 0.0, 0.0, 0.0)
+	_check_unit(errors, "res://Resources/BattleUnits/Buzzard.tres", "Buzzard", "Avian", 42, 3, 4, 6, 0.15, 1.25, 18.0, 12.0, 6.0, 0.0)
+	_check_unit(errors, "res://Resources/BattleUnits/Skeleton.tres", "Skeleton", "Undead", 55, 0, 4, 9, 0.07, 1.125, 0.0, 60.0, 0.0, 0.0)
 	var snake: BattleUnitData = load("res://Resources/BattleUnits/Snake.tres") as BattleUnitData
 	if snake == null or snake.unit_type != "Reptile" or snake.max_hp != 40 or not is_equal_approx(snake.dodge_chance, 25.0):
 		errors.append("Snake must stay Reptile with current defaults")
@@ -92,7 +92,7 @@ func _run() -> void:
 	var skeleton := BattleActor.new()
 	skeleton.unit_data = (load("res://Resources/BattleUnits/Skeleton.tres") as BattleUnitData).duplicate() as BattleUnitData
 	BattleTerrorApply.apply_elite(skeleton, BattleTerrorApply.SAVAGE)
-	if skeleton.unit_data.base_damage != 8 or not is_equal_approx(skeleton.unit_data.crit_chance, 0.34):
+	if skeleton.unit_data.base_damage != 11 or not is_equal_approx(skeleton.unit_data.crit_chance, 0.34):
 		errors.append("Savage elite must add 2 damage and 27% crit")
 	if not is_equal_approx(skeleton.unit_data.crit_multiplier, 1.325) or not is_equal_approx(skeleton.unit_data.accuracy, 1.05):
 		errors.append("Savage elite must add 0.2 crit multiplier and 15% Accuracy")
@@ -100,7 +100,7 @@ func _run() -> void:
 	var brutal := BattleActor.new()
 	brutal.unit_data = (load("res://Resources/BattleUnits/Coyote.tres") as BattleUnitData).duplicate() as BattleUnitData
 	BattleTerrorApply.apply_elite(brutal, BattleTerrorApply.BRUTAL)
-	if brutal.unit_data.base_damage != 10 or not is_equal_approx(brutal.unit_data.crit_chance, 0.37):
+	if brutal.unit_data.base_damage != 13 or not is_equal_approx(brutal.unit_data.crit_chance, 0.37):
 		errors.append("Brutal elite must add 4 damage and 18% crit")
 	if not is_equal_approx(brutal.unit_data.crit_multiplier, 1.44):
 		errors.append("Brutal elite must add 0.12 crit multiplier")
