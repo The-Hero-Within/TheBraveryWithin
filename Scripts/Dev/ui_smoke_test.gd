@@ -184,6 +184,12 @@ func _run() -> void:
 				errors.append("Deputy must use hidden Save 20 and Luck 0")
 			if snake != null and (not is_equal_approx((snake as BattleActor).unit_data.save, 0.0) or not is_equal_approx((snake as BattleActor).unit_data.luck, 0.0)):
 				errors.append("Snake must use hidden Save 0 and Luck 0")
+			if sheriff != null and not is_equal_approx((sheriff as BattleActor).unit_data.dodge_chance, 25.0):
+				errors.append("Sheriff must use temporary Dodge 25")
+			if deputy != null and not is_equal_approx((deputy as BattleActor).unit_data.dodge_chance, 50.0):
+				errors.append("Deputy must use temporary Dodge 50")
+			if snake != null and not is_equal_approx((snake as BattleActor).unit_data.dodge_chance, 25.0):
+				errors.append("Snake must use temporary Dodge 25")
 			var sheriff_name: Label = _world_name_label(sheriff)
 			var snake_name: Label = _world_name_label(snake)
 			if sheriff_name == null or sheriff_name.text != "SHERIFF":

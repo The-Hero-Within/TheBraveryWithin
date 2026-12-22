@@ -20,9 +20,15 @@ func _run() -> void:
 	attacker.unit_data = sheriff_data.duplicate() as BattleUnitData
 	var target := BattleActor.new()
 	target.unit_data = snake_data.duplicate() as BattleUnitData
+	target.unit_data.dodge_chance = 0.0
 
 	if shoot.hit_count != 1:
 		errors.append("Current moves must stay single-hit unless authored otherwise")
+	if not is_equal_approx(sheriff_data.dodge_chance, 25.0) or not is_equal_approx(snake_data.dodge_chance, 25.0):
+		errors.append("Sheriff and Snake must use the temporary Dodge 25 test value")
+	var deputy_data: BattleUnitData = load("res://Resources/BattleUnits/Deputy.tres") as BattleUnitData
+	if deputy_data == null or not is_equal_approx(deputy_data.dodge_chance, 50.0):
+		errors.append("Deputy must use the temporary Dodge 50 test value")
 	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
 		errors.append("True hit chance must be attacker Accuracy minus target Dodge")
 
@@ -57,6 +63,11 @@ func _run() -> void:
 	target.unit_data.dodge_chance = 0.2
 	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.7):
 		errors.append("Target Dodge must subtract from attacker Accuracy")
+	target.unit_data.dodge_chance = 25.0
+	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.65):
+		errors.append("Dodge 25 must subtract 25% from attacker Accuracy")
+	if not is_equal_approx(logic.dodge_trigger_chance(target), 0.25):
+		errors.append("Dodge 25 must give a 25% defense minigame trigger chance")
 	target.unit_data.dodge_chance = 0.0
 
 	if not is_equal_approx(logic.status_resist_chance(target), 0.0):

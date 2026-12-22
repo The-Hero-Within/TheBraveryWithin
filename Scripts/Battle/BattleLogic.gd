@@ -19,9 +19,9 @@ func true_hit_chance(attacker: BattleActor, target: BattleActor, accuracy_bonus:
 	var accuracy: float = 0.0
 	var dodge: float = 0.0
 	if attacker != null and attacker.unit_data != null:
-		accuracy = attacker.unit_data.accuracy
+		accuracy = percent_chance(attacker.unit_data.accuracy)
 	if target != null and target.unit_data != null:
-		dodge = target.unit_data.dodge_chance
+		dodge = percent_chance(target.unit_data.dodge_chance)
 	return clampf(accuracy + accuracy_bonus - dodge, 0.0, 1.0)
 
 
