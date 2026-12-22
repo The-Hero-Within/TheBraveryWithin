@@ -30,6 +30,7 @@ var _camera_rig: BattleCameraRig
 var _held_order: Array[StringName] = []
 var _pan_active: bool = false
 var _applied_target: String = ""
+var _suppress_held_until_release: bool = false
 
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func set_battle_active(active: bool) -> void:
 		_held_order.clear()
 		_pan_active = false
 		_applied_target = ""
+		_suppress_held_until_release = false
 
 
 func set_dodge_blocking(blocking: bool) -> void:
@@ -52,6 +54,10 @@ func set_dodge_blocking(blocking: bool) -> void:
 		_applied_target = ""
 		return
 	if battle_active:
+		_suppress_held_until_release = _any_pan_key_held()
+		if _suppress_held_until_release:
+			_held_order.clear()
+			return
 		_apply_held_target()
 
 
@@ -63,7 +69,19 @@ func _process(_delta: float) -> void:
 		if _camera_rig != null:
 			_camera_rig.freeze_in_place()
 		return
+	if _suppress_held_until_release:
+		if _any_pan_key_held():
+			return
+		_suppress_held_until_release = false
+		_held_order.clear()
 	_apply_held_target()
+
+
+func _any_pan_key_held() -> bool:
+	for action in MARKER_BY_ACTION.keys():
+		if Input.is_action_pressed(action):
+			return true
+	return false
 
 
 func _update_held_order() -> void:

@@ -105,14 +105,25 @@ func _run() -> void:
 	for keycode in corner_keys:
 		_hold_key(keycode, false)
 
-	var window_started: int = Time.get_ticks_msec()
-	while defense.visible and _elapsed_seconds(window_started) < 3.2:
+	if not defense.visible:
+		errors.append("Live dodge prompt must stay open until the prompted key is pressed")
+	var dodge_key: Key = _key_for_action(defense._expected_action)
+	var dodge_marker: Vector2 = _marker_for_action(defense._expected_action)
+	var before_dodge: Vector2 = camera.position
+	_hold_key(dodge_key, true)
+	await _wait_seconds(0.45)
+	if camera.position.distance_to(before_dodge) > 1.0 or camera.position.distance_to(dodge_marker) <= 2.0:
+		errors.append("Pressing the prompted dodge key must not pan the battle camera")
+	_hold_key(dodge_key, false)
+	var restore_started: int = Time.get_ticks_msec()
+	while (defense.visible or pan.dodge_blocking) and _elapsed_seconds(restore_started) < 4.0:
+		if defense.visible:
+			_hold_key(_key_for_action(defense._expected_action), true)
+			await process_frame
+			_hold_key(_key_for_action(defense._expected_action), false)
 		await process_frame
 	if defense.visible or pan.dodge_blocking:
 		errors.append("Live dodge prompt must restore camera panning when it ends")
-	var dodge_window: float = _elapsed_seconds(prompt_started)
-	if dodge_window < 2.4:
-		errors.append("Live dodge prompt must keep the 2.8 second window while camera freeze is active")
 
 	_hold_key(KEY_D, true)
 	await _wait_seconds(0.45)
@@ -137,6 +148,26 @@ func _wait_for_battle(bc: BattleController) -> bool:
 		bc.start_battle()
 		await process_frame
 	return bc.battle_active
+
+
+func _key_for_action(action: StringName) -> Key:
+	if action == &"move_up":
+		return KEY_W
+	if action == &"move_left":
+		return KEY_A
+	if action == &"move_down":
+		return KEY_S
+	return KEY_D
+
+
+func _marker_for_action(action: StringName) -> Vector2:
+	if action == &"move_up":
+		return Vector2(292, 186)
+	if action == &"move_left":
+		return Vector2(172, 251)
+	if action == &"move_down":
+		return Vector2(292, 303)
+	return Vector2(409, 247)
 
 
 func _corner_keys_avoiding(expected_action: StringName) -> Array[int]:
