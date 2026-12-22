@@ -4,6 +4,8 @@ class_name BattleUnitData
 @export var id: String = ""
 @export var display_name: String = "Unit"
 @export var unit_type: String = ""
+## Hidden enemy combat role. Not shown in the UI.
+@export var hidden_role: String = ""
 @export var is_terror: bool = false
 ## Adjectives such as Terrifying, Quick, Brutal, Savage, Tough. Boss may be stored here and is not displayed.
 @export var special_classifications: PackedStringArray = []

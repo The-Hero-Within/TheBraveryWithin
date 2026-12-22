@@ -9,6 +9,7 @@ script = ExtResource("2_n1er4")
 id = "snake"
 display_name = "Snake"
 unit_type = "Reptile"
+hidden_role = "Burst"
 max_hp = 40
 speed = 8
 base_damage = 7

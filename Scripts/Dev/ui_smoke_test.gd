@@ -154,6 +154,13 @@ func _run() -> void:
 				errors.append("Runtime must keep Deputy on PlayerPoint2")
 			if snake != null and snake.position.distance_to(Vector2(377, 229)) > 0.5:
 				errors.append("Runtime must keep wave 1 Snake on EnemyPoint1")
+			if bc.current_actor != deputy:
+				errors.append("Opening turn must start with the fastest unit, Deputy")
+			var opening: Array[BattleActor] = BattleTurnOrder.forecast(bc.turn_order, bc.turn_index, 3)
+			if opening.size() < 3 or opening[0] != deputy or opening[1] != sheriff or opening[2] != snake:
+				errors.append("Opening turn order must be Deputy, Sheriff, Snake")
+			if snake != null and (snake as BattleActor).unit_data.hidden_role != "Burst":
+				errors.append("Snake hidden role must be Burst")
 			var sheriff_name: Label = _world_name_label(sheriff)
 			var snake_name: Label = _world_name_label(snake)
 			if sheriff_name == null or sheriff_name.text != "SHERIFF":

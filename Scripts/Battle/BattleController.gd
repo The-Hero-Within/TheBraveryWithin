@@ -33,6 +33,9 @@ var battle_active: bool = false
 var player_actors: Array[BattleActor] = []
 var enemy_actors: Array[BattleActor] = []
 var turn_times: Dictionary = {}
+var turn_order: Array[BattleActor] = []
+var turn_index: int = 0
+var _turn_random_ranks: Dictionary = {}
 var current_actor: BattleActor = null
 var menu_mode: String = "main"
 var pending_attacker: BattleActor = null
@@ -322,19 +325,22 @@ func collect_battle_actors() -> void:
 func build_timeline() -> void:
 	turn_times.clear()
 	current_actor = null
+	recalculate_turn_order()
+
+
+func recalculate_turn_order() -> void:
+	## Rebuild only at match/wave start or when a unit's speed changes.
+	turn_order = BattleTurnOrder.build_cycle(player_actors + enemy_actors, _turn_random_ranks)
+	turn_index = 0
 	for actor in player_actors + enemy_actors:
 		if actor != null and not actor.is_defeated():
-			turn_times[actor] = battle_logic.turn_delay(actor)
+			turn_times[actor] = float(turn_index)
 
 
 func begin_turn() -> void:
-	current_actor = battle_logic.pick_next_actor(turn_times)
+	current_actor = _actor_at_turn_index()
 	var actor: BattleActor = current_actor
 	if actor == null:
-		return
-	if actor.is_defeated():
-		turn_times.erase(actor)
-		begin_turn()
 		return
 
 	actor.tick_cooldowns()
@@ -344,7 +350,7 @@ func begin_turn() -> void:
 
 	battle_ui.set_battle_hud_visible(true)
 	_set_targeting_fade(false)
-	battle_ui.refresh_turn_order(battle_logic.forecast_turns(turn_times, battle_ui.turn_order_visible_slots), player_actors)
+	battle_ui.refresh_turn_order(BattleTurnOrder.forecast(turn_order, turn_index, battle_ui.turn_order_visible_slots), player_actors)
 	battle_ui.set_active_actor(actor)
 	_ease_camera_toward_actor(actor)
 
@@ -362,10 +368,9 @@ func next_turn() -> void:
 	_combo_active = false
 	_any_crit_this_turn = false
 
-	if turn_times.is_empty():
+	if turn_order.is_empty():
 		return
-	if current_actor != null and turn_times.has(current_actor):
-		turn_times[current_actor] = turn_times[current_actor] + battle_logic.turn_delay(current_actor)
+	_advance_turn_index()
 	begin_turn()
 
 
@@ -627,6 +632,25 @@ func _get_target_under_mouse() -> BattleActor:
 			closest = target
 			closest_dist = dist
 	return closest
+
+
+func _advance_turn_index() -> void:
+	if turn_order.is_empty():
+		return
+	turn_index = (turn_index + 1) % turn_order.size()
+
+
+func _actor_at_turn_index() -> BattleActor:
+	if turn_order.is_empty():
+		return null
+	var guard: int = 0
+	while guard < turn_order.size():
+		var actor: BattleActor = turn_order[turn_index]
+		if actor != null and not actor.is_queued_for_deletion() and not actor.is_defeated():
+			return actor
+		_advance_turn_index()
+		guard += 1
+	return null
 
 
 func _get_random_living_player() -> BattleActor:
