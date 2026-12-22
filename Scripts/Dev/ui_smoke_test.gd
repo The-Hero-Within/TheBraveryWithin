@@ -273,8 +273,8 @@ func _run() -> void:
 				errors.append("Friendly HUD must keep the BP bar")
 			if bp_value == null or not bp_value.visible or not bp_value.text.contains("/"):
 				errors.append("Friendly HUD must show a Bravery current/max number")
-			if desc_label != null and bc.current_actor != null and not desc_label.text.contains(BattleUnitTypes.type_display(bc.current_actor)):
-				errors.append("Friendly HUD info must show the current unit Type")
+			if desc_label != null and (desc_label.text.contains("Type:") or (bc.current_actor != null and desc_label.text.contains(BattleUnitTypes.type_display(bc.current_actor)))):
+				errors.append("Combat description must hide Type during normal combat")
 			if sheriff != null and BattleUnitTypes.type_display(sheriff as BattleActor) != "Type: Gunslinger":
 				errors.append("Sheriff must display Type: Gunslinger")
 			if deputy != null and BattleUnitTypes.type_display(deputy as BattleActor) != "Type: Deadeye":

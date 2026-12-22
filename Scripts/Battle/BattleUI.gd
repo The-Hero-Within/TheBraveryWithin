@@ -356,10 +356,7 @@ func _set_info_text(text: String) -> void:
 func turn_info_text(actor: BattleActor) -> String:
 	if actor == null:
 		return "Choose an action."
-	var type_text: String = BattleUnitTypes.type_display(actor)
-	if type_text.is_empty():
-		return "It's " + actor.get_display_name() + "'s turn. Choose an action."
-	return "It's " + actor.get_display_name() + "'s turn. " + type_text + ". Choose an action."
+	return "It's " + actor.get_display_name() + "'s turn. Choose an action."
 
 
 func _ensure_bp_value_label() -> void:
