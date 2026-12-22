@@ -15,7 +15,7 @@ const HP_VALUE_FILL: Color = Color("#ffffff")
 const PLACEHOLDER_FONT_SIZE: int = 8
 const DESCRIPTION_FONT_SIZE: int = 11
 const HUD_HP_VALUE_FONT_SIZE: int = 8
-const WORLD_HP_VALUE_FONT_SIZE: int = 6
+const WORLD_HP_VALUE_FONT_SIZE: int = 8
 const OUTLINE_SIZE: int = 1
 const SHADOW_OFFSET: Vector2i = Vector2i(1, 1)
 
