@@ -60,6 +60,8 @@ func _process(_delta: float) -> void:
 		return
 	_update_held_order()
 	if dodge_blocking:
+		if _camera_rig != null:
+			_camera_rig.freeze_in_place()
 		return
 	_apply_held_target()
 

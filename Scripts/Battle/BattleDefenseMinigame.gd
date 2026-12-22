@@ -72,6 +72,16 @@ func should_trigger(target: BattleActor, logic: BattleLogic, dodge_roll: float =
 	return roll < logic.dodge_trigger_chance(target)
 
 
+func begin_dodge_sequence() -> void:
+	if camera_pan != null:
+		camera_pan.set_dodge_blocking(true)
+
+
+func cancel_dodge_sequence() -> void:
+	if camera_pan != null:
+		camera_pan.set_dodge_blocking(false)
+
+
 func timed_out() -> bool:
 	return _timed_out
 

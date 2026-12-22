@@ -371,13 +371,18 @@ func run_enemy_turn(actor: BattleActor) -> void:
 	# Flash target and announce
 	_flash_actor_red(target)
 	battle_ui.show_message(actor.get_display_name() + " targets " + target.get_display_name() + "!")
+	var dodge_ready: bool = _defense_minigame != null and _defense_minigame.should_trigger(target, battle_logic)
+	if dodge_ready:
+		_defense_minigame.begin_dodge_sequence()
 	await get_tree().create_timer(0.6).timeout
 
 	if not battle_active:
+		if dodge_ready:
+			_defense_minigame.cancel_dodge_sequence()
 		return
 
 	var defense_scale: float = 1.0
-	if _defense_minigame != null and _defense_minigame.should_trigger(target, battle_logic):
+	if dodge_ready:
 		var dodged: bool = await _defense_minigame.run()
 		if dodged:
 			battle_ui.show_message(target.get_display_name() + " dodged!")
