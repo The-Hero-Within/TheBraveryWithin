@@ -26,11 +26,13 @@ func _run() -> void:
 	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
 		errors.append("True hit chance must be attacker Accuracy minus target Dodge")
 
-	var miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.91, 0.0, 0.0)
+	var miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.91, 0.0, 0.0, 0.0)
 	if not miss.get("missed", false) or int(miss.get("damage", -1)) != 0 or miss.get("was_crit", true) or miss.get("was_weak", true):
 		errors.append("A miss must deal no damage and apply no crit or weak hit")
+	if not miss.get("status_resisted", false):
+		errors.append("A miss must apply no status")
 
-	var standard: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99)
+	var standard: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 1.0)
 	if standard.get("missed", true) or standard.get("was_crit", true) or standard.get("was_weak", true):
 		errors.append("A landed hit with failed crit and weak rolls must be standard damage")
 	if int(standard.get("damage", 0)) != 8:
@@ -56,6 +58,26 @@ func _run() -> void:
 	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.7):
 		errors.append("Target Dodge must subtract from attacker Accuracy")
 	target.unit_data.dodge_chance = 0.0
+
+	if not is_equal_approx(logic.status_resist_chance(target), 0.0):
+		errors.append("Current Resistance 0 must give a 0% status resist chance")
+	target.unit_data.resistance = 0.25
+	if not is_equal_approx(logic.status_resist_chance(target), 0.25):
+		errors.append("Resistance 0.25 must be a 25% chance to ignore status")
+	target.unit_data.resistance = 25.0
+	if not is_equal_approx(logic.status_resist_chance(target), 0.25):
+		errors.append("25 Resistance must be a 25% chance to ignore status")
+
+	var resisted: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 0.24)
+	if resisted.get("missed", true) or not resisted.get("status_resisted", false):
+		errors.append("A landed hit can still have its status resisted")
+	if int(resisted.get("damage", 0)) != 8:
+		errors.append("Resistance must not block damage on a landed hit")
+
+	var applied: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 0.25)
+	if applied.get("status_resisted", true):
+		errors.append("A resist roll above Resistance must allow status")
+	target.unit_data.resistance = 0.0
 
 	attacker.free()
 	target.free()

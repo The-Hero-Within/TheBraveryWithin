@@ -481,7 +481,7 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, 
 		result["damage"] = roundi(float(result["damage"]) * quality_mult)
 		if result["was_crit"]:
 			_any_crit_this_turn = true
-		if move.on_hit_apply_status != "":
+		if move.on_hit_apply_status != "" and not result.get("status_resisted", false):
 			target.apply_status(move.on_hit_apply_status)
 
 		target.current_hp = max(target.current_hp - result["damage"], 0)

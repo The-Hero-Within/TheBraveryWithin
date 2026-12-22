@@ -19,24 +19,37 @@ func true_hit_chance(attacker: BattleActor, target: BattleActor) -> float:
 	return clampf(accuracy - dodge, 0.0, 1.0)
 
 
+func status_resist_chance(target: BattleActor) -> float:
+	if target == null or target.unit_data == null:
+		return 0.0
+	var resistance: float = target.unit_data.resistance
+	if resistance > 1.0:
+		resistance /= 100.0
+	return clampf(resistance, 0.0, 1.0)
+
+
 func calculate_damage(attacker: BattleActor, target: BattleActor, move: BattleMoveData) -> Dictionary:
-	return resolve_hit(attacker, target, move, randf(), randf(), randf())
+	return resolve_hit(attacker, target, move, randf(), randf(), randf(), randf())
 
 
 ## Resolve one hit. Crit is checked before weak hit, and a hit cannot be both.
+## Resistance is checked after Accuracy/Dodge and before damage.
 func resolve_hit(
 	attacker: BattleActor,
 	target: BattleActor,
 	move: BattleMoveData,
 	hit_roll: float,
 	crit_roll: float,
-	weak_roll: float
+	weak_roll: float,
+	resist_roll: float = 1.0
 ) -> Dictionary:
 	if attacker == null or target == null or move == null or attacker.unit_data == null or target.unit_data == null:
-		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true}
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "status_resisted": true}
 
 	if hit_roll > true_hit_chance(attacker, target):
-		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true}
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "status_resisted": true}
+
+	var status_resisted: bool = resist_roll < status_resist_chance(target)
 
 	var random_bonus: int = randi_range(move.random_damage_min, move.random_damage_max)
 	var raw_damage: float = float(attacker.unit_data.base_damage + random_bonus) * move.damage_multiplier
@@ -59,6 +72,7 @@ func resolve_hit(
 		"was_crit": was_crit,
 		"was_weak": was_weak,
 		"missed": false,
+		"status_resisted": status_resisted,
 	}
 
 
