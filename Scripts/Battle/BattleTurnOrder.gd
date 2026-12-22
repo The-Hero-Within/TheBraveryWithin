@@ -2,8 +2,7 @@ extends RefCounted
 class_name BattleTurnOrder
 
 ## Speed order with extra turns from the slowest living unit on screen.
-## Units have attack (`base_damage`) but no accuracy stat, so accuracy is
-## skipped in ties instead of inventing a number.
+## Accuracy is used in ties only when both units have a set accuracy value.
 
 const ENEMY_ROLE_ORDER: PackedStringArray = [
 	"Support",
@@ -86,6 +85,10 @@ static func acts_before(a: BattleActor, b: BattleActor, random_ranks: Dictionary
 		return attack_a > attack_b
 	if a.current_hp != b.current_hp:
 		return a.current_hp < b.current_hp
+	var accuracy_a: float = unit_accuracy(a)
+	var accuracy_b: float = unit_accuracy(b)
+	if accuracy_a >= 0.0 and accuracy_b >= 0.0 and not is_equal_approx(accuracy_a, accuracy_b):
+		return accuracy_a > accuracy_b
 	return int(random_ranks.get(a, 0)) < int(random_ranks.get(b, 0))
 
 
@@ -99,6 +102,12 @@ static func unit_attack(actor: BattleActor) -> int:
 	if actor == null or actor.unit_data == null:
 		return 0
 	return actor.unit_data.base_damage
+
+
+static func unit_accuracy(actor: BattleActor) -> float:
+	if actor == null or actor.unit_data == null:
+		return BattleUnitData.UNSET_STAT
+	return actor.unit_data.accuracy
 
 
 static func _living_actors(actors: Array[BattleActor]) -> Array[BattleActor]:
