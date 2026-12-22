@@ -73,8 +73,20 @@ func _run() -> void:
 		errors.append("The wave banner must start off the right side of the screen")
 	if not sheriff.is_walking():
 		errors.append("A living character must play their walk animation between waves")
+	var sheriff_sprite: AnimatedSprite2D = sheriff.get_sprite()
+	if sheriff_sprite == null or sheriff_sprite.animation != "SheriffWalkRight":
+		errors.append("Sheriff must play the right walk between waves")
+	elif not _sheriff_walk_uses_right_sheet(sheriff_sprite):
+		errors.append("Sheriff right walk must use sheriff walk right.png")
 	if deputy.is_walking():
 		errors.append("A dead character must not walk between waves")
+	for unused in [
+		"res://Assets/Characters/Sheriff/Updated/sheriff walk left.png",
+		"res://Assets/Characters/Sheriff/Updated/sheriff walk front.png",
+		"res://Assets/Characters/Sheriff/Updated/sheriff walk back.png",
+	]:
+		if not FileAccess.file_exists(unused):
+			errors.append("Unused Sheriff walk sheet must stay in the project: " + unused)
 
 	var start_x: float = banner.banner_x()
 	var entered_from_right: bool = false
@@ -137,6 +149,18 @@ func _run() -> void:
 
 	game.queue_free()
 	_finish(errors)
+
+
+func _sheriff_walk_uses_right_sheet(sprite: AnimatedSprite2D) -> bool:
+	if sprite == null or sprite.sprite_frames == null:
+		return false
+	if sprite.sprite_frames.get_frame_count("SheriffWalkRight") < 1:
+		return false
+	var texture: Texture2D = sprite.sprite_frames.get_frame_texture("SheriffWalkRight", 0)
+	if texture is AtlasTexture:
+		var atlas := (texture as AtlasTexture).atlas
+		return atlas != null and atlas.resource_path.ends_with("sheriff walk right.png")
+	return texture != null and texture.resource_path.ends_with("sheriff walk right.png")
 
 
 func _finish(errors: PackedStringArray) -> void:

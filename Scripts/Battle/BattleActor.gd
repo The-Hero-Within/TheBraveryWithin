@@ -86,6 +86,8 @@ func get_walk_animation_name() -> StringName:
 	var sprite := get_sprite()
 	if sprite == null or sprite.sprite_frames == null:
 		return StringName("")
+	if unit_data != null and unit_data.display_name == "Sheriff" and sprite.sprite_frames.has_animation("SheriffWalkRight"):
+		return StringName("SheriffWalkRight")
 	if unit_data != null:
 		var named_walk := StringName(unit_data.display_name + "Walk")
 		if sprite.sprite_frames.has_animation(named_walk):

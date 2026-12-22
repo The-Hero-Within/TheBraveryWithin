@@ -299,4 +299,33 @@ animations = [{
 "loop": true,
 "name": &"SheriffWalk",
 "speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_10p8p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ru5vv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bkvts")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rvxw2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_11dfr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b4aru")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4b7ji")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oq760")
+}],
+"loop": true,
+"name": &"SheriffWalkRight",
+"speed": 7.0
 }]
