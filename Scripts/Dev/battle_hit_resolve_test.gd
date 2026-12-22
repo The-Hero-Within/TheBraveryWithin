@@ -70,14 +70,30 @@ func _run() -> void:
 		errors.append("Dodge 25 must give a 25% defense minigame trigger chance")
 	target.unit_data.dodge_chance = 0.0
 
-	if not is_equal_approx(logic.status_resist_chance(target), 0.0):
+	if not is_equal_approx(logic.status_resist_chance(attacker, target), 0.0):
 		errors.append("Current Resistance 0 must give a 0% status resist chance")
 	target.unit_data.resistance = 0.25
-	if not is_equal_approx(logic.status_resist_chance(target), 0.25):
+	if not is_equal_approx(logic.status_resist_chance(attacker, target), 0.25):
 		errors.append("Resistance 0.25 must be a 25% chance to ignore status")
 	target.unit_data.resistance = 25.0
-	if not is_equal_approx(logic.status_resist_chance(target), 0.25):
+	if not is_equal_approx(logic.status_resist_chance(attacker, target), 0.25):
 		errors.append("25 Resistance must be a 25% chance to ignore status")
+	attacker.unit_data.luck = 10.0
+	if not is_equal_approx(logic.status_resist_chance(attacker, target), 0.15):
+		errors.append("Attacker Luck must subtract from the Resistance check")
+	target.unit_data.luck = 5.0
+	if not is_equal_approx(logic.status_resist_chance(attacker, target), 0.20):
+		errors.append("Target Luck must add to the Resistance check")
+	attacker.unit_data.luck = 40.0
+	target.unit_data.luck = 0.0
+	if not is_equal_approx(logic.status_resist_chance(attacker, target), 0.0):
+		errors.append("Resistance check must clamp below 0")
+	attacker.unit_data.luck = 0.0
+	target.unit_data.luck = 90.0
+	if not is_equal_approx(logic.status_resist_chance(attacker, target), 1.0):
+		errors.append("Resistance check must clamp above 100%")
+	attacker.unit_data.luck = 0.0
+	target.unit_data.luck = 0.0
 
 	var resisted: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 0.24)
 	if resisted.get("missed", true) or not resisted.get("status_resisted", false):

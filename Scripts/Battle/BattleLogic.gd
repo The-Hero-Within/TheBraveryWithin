@@ -37,13 +37,15 @@ func save_chance(target: BattleActor) -> float:
 	return percent_chance(target.unit_data.save + target.unit_data.luck)
 
 
-func status_resist_chance(target: BattleActor) -> float:
+func status_resist_chance(attacker: BattleActor, target: BattleActor) -> float:
 	if target == null or target.unit_data == null:
 		return 0.0
-	var resistance: float = target.unit_data.resistance
-	if resistance > 1.0:
-		resistance /= 100.0
-	return clampf(resistance, 0.0, 1.0)
+	var resistance: float = percent_chance(target.unit_data.resistance)
+	var attacker_luck: float = 0.0
+	var target_luck: float = percent_chance(target.unit_data.luck)
+	if attacker != null and attacker.unit_data != null:
+		attacker_luck = percent_chance(attacker.unit_data.luck)
+	return clampf(resistance - attacker_luck + target_luck, 0.0, 1.0)
 
 
 func calculate_damage(attacker: BattleActor, target: BattleActor, move: BattleMoveData, modifiers: Dictionary = {}) -> Dictionary:
@@ -72,7 +74,7 @@ func resolve_hit(
 	if not modifiers.get("guaranteed_hit", false) and hit_roll > true_hit_chance(attacker, target, accuracy_bonus):
 		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "status_resisted": true}
 
-	var status_resisted: bool = resist_roll < status_resist_chance(target)
+	var status_resisted: bool = resist_roll < status_resist_chance(attacker, target)
 
 	var random_bonus: int = randi_range(move.random_damage_min, move.random_damage_max)
 	var base_damage: float = float(attacker.unit_data.base_damage) + float(modifiers.get("base_damage_bonus", 0.0))
