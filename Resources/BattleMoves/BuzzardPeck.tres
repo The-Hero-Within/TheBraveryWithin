@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BattleMoveData" format=3]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_bzpk"]
+
+[resource]
+script = ExtResource("1_bzpk")
+id = "buzzardpeck"
+display_name = "Peck"
+metadata/_custom_type_script = "uid://d4neqfse07b35"
