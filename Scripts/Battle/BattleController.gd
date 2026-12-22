@@ -21,6 +21,7 @@ var _minigame: MiniGame
 var _attack_minigame: BattleAttackMinigame
 var _defense_minigame: BattleDefenseMinigame
 var _combat_apply: BattleCombatApply
+var _animation_speed: BattleAnimationSpeed
 
 @export var encounter_data: Resource
 @export var intended_wave_count: int = 1
@@ -60,15 +61,19 @@ func _ready() -> void:
 	_minigame.name = "MiniGame"
 	add_child(_minigame)
 
+	_animation_speed = preload("res://Scripts/Battle/BattleAnimationSpeed.gd").new()
+	_animation_speed.name = "BattleAnimationSpeed"
+	add_child(_animation_speed)
+
 	_attack_minigame = preload("res://Scripts/Battle/BattleAttackMinigame.gd").new()
 	_attack_minigame.name = "BattleAttackMinigame"
 	add_child(_attack_minigame)
-	_attack_minigame.setup(_minigame)
+	_attack_minigame.setup(_minigame, _animation_speed, self)
 
 	_defense_minigame = preload("res://Scripts/Battle/BattleDefenseMinigame.gd").new()
 	_defense_minigame.name = "BattleDefenseMinigame"
 	add_child(_defense_minigame)
-	_defense_minigame.setup(camera_pan)
+	_defense_minigame.setup(camera_pan, _animation_speed, self)
 
 	_combat_apply = preload("res://Scripts/Battle/BattleCombatApply.gd").new()
 	_combat_apply.name = "BattleCombatApply"
@@ -406,11 +411,18 @@ func use_move(
 	battle_ui.hide_ui()
 	menu_mode = "busy"
 	_set_targeting_fade(false)
-	await attacker.play_move_animation(move)
+	await BattleMinigameTiming.wait_declare_pause(get_tree())
 
 	var hit_modifiers: Dictionary = modifiers.duplicate()
-	if attacker.is_in_group("battle_players") and _attack_minigame != null:
+	if attacker.is_in_group("battle_players") and _attack_minigame != null and _attack_minigame.has_minigame(move):
 		var performance: Dictionary = await _attack_minigame.run_for_move(move)
+		if performance.get("timed_out", false):
+			battle_ui.show_damage(target, {"missed": true})
+			await get_tree().create_timer(0.25).timeout
+			attacker.start_move_cooldown(move, not is_combo)
+			if battle_active:
+				next_turn()
+			return
 		if performance.get("grade", "") == "bad" and _combo_active:
 			battle_ui.show_message("Combo broken!")
 			await get_tree().create_timer(0.4).timeout
@@ -418,6 +430,8 @@ func use_move(
 				next_turn()
 			return
 		hit_modifiers.merge(performance, true)
+
+	await attacker.play_move_animation(move)
 
 	var applied: Dictionary = await _combat_apply.apply_move(
 		attacker,

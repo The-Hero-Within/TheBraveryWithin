@@ -60,7 +60,7 @@ func _run() -> void:
 
 	Input.action_release("move_up")
 	Input.action_release("move_right")
-	await create_timer(1.6).timeout
+	await create_timer(3.0).timeout
 	if defense.visible or pan.dodge_blocking:
 		errors.append("Defense minigame must restore camera panning when it ends")
 
@@ -89,7 +89,7 @@ func _run() -> void:
 	if camera.position.distance_to(Vector2(409, 247)) <= 1.0:
 		errors.append("A mid-pan camera must not finish easing to BattleCameraD during the defense minigame")
 	Input.action_release("move_right")
-	await create_timer(1.6).timeout
+	await create_timer(3.0).timeout
 	if camera.position.distance_to(Vector2(292, 228)) > 1.0:
 		errors.append("After a frozen pan, releasing D must ease back to BattleCameraDefault")
 

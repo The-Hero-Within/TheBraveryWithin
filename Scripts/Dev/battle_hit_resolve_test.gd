@@ -144,6 +144,9 @@ func _run() -> void:
 	var bad: Dictionary = attack_minigame.modifiers_from_quality(0.0)
 	if not bad.get("guaranteed_miss", false):
 		errors.append("Bad attack performance must guarantee a miss")
+	var timed_out: Dictionary = attack_minigame.modifiers_from_quality(1.0, true)
+	if not timed_out.get("timed_out", false) or not timed_out.get("guaranteed_miss", false):
+		errors.append("A timed-out attack minigame must count as a miss")
 	var perfect: Dictionary = attack_minigame.modifiers_from_quality(1.0)
 	if not perfect.get("guaranteed_hit", false) or not is_equal_approx(float(perfect.get("crit_bonus", 0.0)), 0.10) or not is_equal_approx(float(perfect.get("base_damage_bonus", 0.0)), 3.0):
 		errors.append("Perfect attack performance must guarantee a hit, +10% crit, and +3 base damage")

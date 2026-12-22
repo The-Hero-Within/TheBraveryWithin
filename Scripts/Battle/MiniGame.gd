@@ -22,6 +22,7 @@ var _cursor_pos: float = 0.0
 var _cursor_dir: float = 1.0
 var _sweet_start: float = 0.0
 var _sweet_width: float = 0.0
+var _elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -95,6 +96,7 @@ func _run_timing_bar() -> void:
 	_cursor_pos = 0.0
 	_cursor_dir = 1.0
 	_cursor.position.x = 0.0
+	_elapsed = 0.0
 
 	_prompt_label.text = "Press [Space] at the right time!"
 	_result_label.text = ""
@@ -104,6 +106,11 @@ func _run_timing_bar() -> void:
 
 func _process(delta: float) -> void:
 	if not _running:
+		return
+
+	_elapsed += delta
+	if _elapsed >= BattleMinigameTiming.COMPLETE_SECONDS:
+		_resolve(true)
 		return
 
 	_cursor_pos += CURSOR_SPEED * _cursor_dir * delta
@@ -124,16 +131,16 @@ func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_accept"):
 		return
 	get_viewport().set_input_as_handled()
-	_resolve()
+	_resolve(false)
 
 
-func _resolve() -> void:
+func _resolve(timed_out: bool) -> void:
 	_running = false
 
 	var cursor_center: float = _cursor_pos + CURSOR_WIDTH * 0.5
 	var quality: float = 0.0
 
-	if cursor_center >= _sweet_start and cursor_center <= _sweet_start + _sweet_width:
+	if not timed_out and cursor_center >= _sweet_start and cursor_center <= _sweet_start + _sweet_width:
 		var center_of_sweet: float = _sweet_start + _sweet_width * 0.5
 		var half: float = _sweet_width * 0.5
 		quality = 1.0 - absf(cursor_center - center_of_sweet) / half
@@ -146,7 +153,10 @@ func _resolve() -> void:
 	elif success:
 		grade = "other"
 
-	if grade == "perfect":
+	if timed_out:
+		_result_label.text = "Miss!"
+		_cursor.color = Color(1.0, 0.2, 0.2)
+	elif grade == "perfect":
 		_result_label.text = "Perfect!"
 		_cursor.color = Color(0.2, 1.0, 0.2)
 	elif success:
@@ -159,4 +169,9 @@ func _resolve() -> void:
 	await get_tree().create_timer(0.4).timeout
 	visible = false
 	_cursor.color = Color(1.0, 0.9, 0.1)
-	completed.emit({"success": success, "quality": quality, "grade": grade})
+	completed.emit({
+		"success": success,
+		"quality": quality,
+		"grade": grade,
+		"timed_out": timed_out,
+	})

@@ -3,20 +3,24 @@ class_name BattleDefenseMinigame
 
 ## WASD defense prompt. Space is not part of this flow.
 ## Triggers only after the defending player's dodge chance succeeds.
+## Battle animations slow to 0.2 before the prompt, then restore when it ends.
 
 signal finished(success: bool)
 
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 const LABELS: Array[String] = ["A", "D", "W", "S"]
-const WINDOW_SECONDS := 1.5
+const WINDOW_SECONDS := BattleMinigameTiming.COMPLETE_SECONDS
 const FAIL_DAMAGE_SCALE := 0.65
 
 var camera_pan: BattleCameraPan
+var animation_speed: BattleAnimationSpeed
+var battle_root: Node
 
 var _prompt_label: Label
 var _window_active: bool = false
 var _expected_action: StringName = &""
 var _succeeded: bool = false
+var _timed_out: bool = false
 
 
 func _ready() -> void:
@@ -25,8 +29,10 @@ func _ready() -> void:
 	_build_prompt()
 
 
-func setup(pan: BattleCameraPan) -> void:
+func setup(pan: BattleCameraPan, speed: BattleAnimationSpeed = null, root: Node = null) -> void:
 	camera_pan = pan
+	animation_speed = speed
+	battle_root = root
 
 
 func _build_prompt() -> void:
@@ -66,10 +72,17 @@ func should_trigger(target: BattleActor, logic: BattleLogic, dodge_roll: float =
 	return roll < logic.dodge_trigger_chance(target)
 
 
+func timed_out() -> bool:
+	return _timed_out
+
+
 func run() -> bool:
 	var pick: int = randi() % ACTIONS.size()
 	_expected_action = ACTIONS[pick]
 	_succeeded = false
+	_timed_out = false
+	if animation_speed != null:
+		animation_speed.slow_on_screen(battle_root)
 	_window_active = true
 	visible = true
 	if camera_pan != null:
@@ -81,7 +94,11 @@ func run() -> bool:
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
 
+	if _window_active:
+		_timed_out = true
 	_close_window()
+	if animation_speed != null:
+		animation_speed.restore()
 	finished.emit(_succeeded)
 	return _succeeded
 
