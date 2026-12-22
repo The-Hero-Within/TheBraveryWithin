@@ -154,23 +154,30 @@ func _run() -> void:
 				errors.append("Runtime must keep Deputy on PlayerPoint2")
 			if snake != null and snake.position.distance_to(Vector2(377, 229)) > 0.5:
 				errors.append("Runtime must keep wave 1 Snake on EnemyPoint1")
-			if bc.current_actor != deputy:
-				errors.append("Opening turn must start with the fastest unit, Deputy")
+			if bc.current_actor != sheriff and bc.current_actor != deputy:
+				errors.append("Opening turn must start with a Speed 6 player")
 			var opening: Array[BattleActor] = BattleTurnOrder.forecast(bc.turn_order, bc.turn_index, 3)
-			if opening.size() < 3 or opening[0] != deputy or opening[1] != sheriff or opening[2] != snake:
-				errors.append("Opening turn order must be Deputy, Sheriff, Snake")
+			var players_first: bool = opening.size() >= 3 and opening[2] == snake and opening[0] != snake and opening[1] != snake and opening[0] != opening[1]
+			if not players_first:
+				errors.append("Opening turn order must be both Speed 6 players, then Snake")
 			if snake != null and (snake as BattleActor).unit_data.hidden_role != "Burst":
 				errors.append("Snake hidden role must be Burst")
 			if deputy != null and not is_equal_approx((deputy as BattleActor).unit_data.accuracy, 0.9):
 				errors.append("Deputy accuracy must be the 90% default")
 			if snake != null and not is_equal_approx((snake as BattleActor).unit_data.accuracy, 0.9):
 				errors.append("Snake accuracy must be the 90% default")
-			if sheriff != null and (sheriff as BattleActor).unit_data.speed != 10:
-				errors.append("Sheriff Speed must stay at the current value")
-			if deputy != null and (deputy as BattleActor).unit_data.max_hp != 80:
-				errors.append("Deputy Health must stay at the current value")
-			if snake != null and (snake as BattleActor).unit_data.base_damage != 7:
-				errors.append("Snake Attack must stay at the current value")
+			if sheriff != null:
+				var sheriff_data: BattleUnitData = (sheriff as BattleActor).unit_data
+				if sheriff_data.max_hp != 100 or sheriff_data.defense != 2 or sheriff_data.speed != 6 or sheriff_data.base_damage != 8 or sheriff_data.max_bp != 100:
+					errors.append("Sheriff must use the player default stats")
+			if deputy != null:
+				var deputy_data: BattleUnitData = (deputy as BattleActor).unit_data
+				if deputy_data.max_hp != 100 or deputy_data.defense != 2 or deputy_data.speed != 6 or deputy_data.base_damage != 8 or deputy_data.max_bp != 100:
+					errors.append("Deputy must use the player default stats")
+			if snake != null:
+				var snake_data: BattleUnitData = (snake as BattleActor).unit_data
+				if snake_data.max_hp != 40 or snake_data.defense != 0 or snake_data.speed != 4 or snake_data.base_damage != 6:
+					errors.append("Snake must use the enemy default stats")
 			var sheriff_name: Label = _world_name_label(sheriff)
 			var snake_name: Label = _world_name_label(snake)
 			if sheriff_name == null or sheriff_name.text != "SHERIFF":
