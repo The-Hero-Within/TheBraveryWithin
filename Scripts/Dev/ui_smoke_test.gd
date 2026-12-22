@@ -161,10 +161,16 @@ func _run() -> void:
 				errors.append("Opening turn order must be Deputy, Sheriff, Snake")
 			if snake != null and (snake as BattleActor).unit_data.hidden_role != "Burst":
 				errors.append("Snake hidden role must be Burst")
-			if deputy != null and (deputy as BattleActor).unit_data.has_accuracy():
-				errors.append("Deputy accuracy must stay unset until Bryson gives a number")
-			if snake != null and (snake as BattleActor).unit_data.has_accuracy():
-				errors.append("Snake accuracy must stay unset until Bryson gives a number")
+			if deputy != null and not is_equal_approx((deputy as BattleActor).unit_data.accuracy, 0.9):
+				errors.append("Deputy accuracy must be the 90% default")
+			if snake != null and not is_equal_approx((snake as BattleActor).unit_data.accuracy, 0.9):
+				errors.append("Snake accuracy must be the 90% default")
+			if sheriff != null and (sheriff as BattleActor).unit_data.speed != 10:
+				errors.append("Sheriff Speed must stay at the current value")
+			if deputy != null and (deputy as BattleActor).unit_data.max_hp != 80:
+				errors.append("Deputy Health must stay at the current value")
+			if snake != null and (snake as BattleActor).unit_data.base_damage != 7:
+				errors.append("Snake Attack must stay at the current value")
 			var sheriff_name: Label = _world_name_label(sheriff)
 			var snake_name: Label = _world_name_label(snake)
 			if sheriff_name == null or sheriff_name.text != "SHERIFF":

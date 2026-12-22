@@ -23,16 +23,15 @@ class_name BattleUnitData
 
 @export_range(0.5, 3.0, 0.05) var unit_size_rating: float = 1.0
 
-## Hidden combat stats. Existing crit/weak chance values stay as they are.
-@export_range(0.0, 1.0, 0.01) var crit_chance: float = 0.05
-@export_range(0.0, 1.0, 0.01) var weak_chance: float = 0.05
-## PLACEHOLDER_UNSET = -1. Bryson has not given these numbers yet.
+## Hidden combat stats. Bryson defaults: crit 15%, weak 10%, multipliers 1.25/0.5, dodge 0, resistance 0, accuracy 90%.
+@export_range(0.0, 1.0, 0.01) var crit_chance: float = 0.15
+@export_range(0.0, 1.0, 0.01) var weak_chance: float = 0.10
 const UNSET_STAT: float = -1.0
-@export var crit_multiplier: float = UNSET_STAT
-@export var weak_hit_multiplier: float = UNSET_STAT
-@export var accuracy: float = UNSET_STAT
-@export var resistance: float = UNSET_STAT
-@export var dodge_chance: float = UNSET_STAT
+@export var crit_multiplier: float = 1.25
+@export var weak_hit_multiplier: float = 0.5
+@export var accuracy: float = 0.90
+@export var resistance: float = 0.0
+@export var dodge_chance: float = 0.0
 
 @export var moves: Array[BattleMoveData] = []
 
