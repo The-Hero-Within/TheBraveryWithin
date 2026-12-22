@@ -62,6 +62,10 @@ func _run() -> void:
 	var snake: BattleUnitData = load("res://Resources/BattleUnits/Snake.tres") as BattleUnitData
 	if snake == null or snake.unit_type != "Reptile" or snake.max_hp != 40 or not is_equal_approx(snake.dodge_chance, 25.0):
 		errors.append("Snake must stay Reptile with current defaults")
+	_check_bite(errors, snake, "Snake")
+	_check_bite(errors, load("res://Resources/BattleUnits/Coyote.tres") as BattleUnitData, "Coyote")
+	_check_bite(errors, load("res://Resources/BattleUnits/Buzzard.tres") as BattleUnitData, "Buzzard")
+	_check_bite(errors, load("res://Resources/BattleUnits/Skeleton.tres") as BattleUnitData, "Skeleton")
 
 	var coyote := BattleActor.new()
 	coyote.unit_data = (load("res://Resources/BattleUnits/Coyote.tres") as BattleUnitData).duplicate() as BattleUnitData
@@ -144,6 +148,14 @@ func _check_unit(
 		errors.append(display_name + " Luck/Save must match the approved values")
 	if not is_equal_approx(data.accuracy, 0.9) or not is_equal_approx(data.weak_chance, 0.1) or not is_equal_approx(data.weak_hit_multiplier, 0.5):
 		errors.append(display_name + " unspecified hidden stats must stay enemy defaults")
+
+
+func _check_bite(errors: PackedStringArray, data: BattleUnitData, display_name: String) -> void:
+	if data == null or data.moves.size() != 1 or data.moves[0] == null:
+		errors.append(display_name + " must use the existing Bite move")
+		return
+	if data.moves[0].display_name != "Bite" or data.moves[0].resource_path != "res://Resources/BattleMoves/SnakeBite.tres":
+		errors.append(display_name + " must reuse SnakeBite.tres")
 
 
 func _finish(errors: PackedStringArray) -> void:

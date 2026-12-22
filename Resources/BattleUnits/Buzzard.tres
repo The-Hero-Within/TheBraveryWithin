@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_bzu"]
 [ext_resource type="Script" uid="uid://ci3p28lx80p7r" path="res://Scripts/Battle/BattleUnitData.gd" id="2_bzu"]
-[ext_resource type="Resource" path="res://Resources/BattleMoves/BuzzardPeck.tres" id="3_bzu"]
+[ext_resource type="Resource" uid="uid://xvbln8brp3ps" path="res://Resources/BattleMoves/SnakeBite.tres" id="3_bzu"]
 
 [resource]
 script = ExtResource("2_bzu")
