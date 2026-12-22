@@ -16,6 +16,7 @@
 [ext_resource type="Script" uid="uid://dx3kcw2cjwhhf" path="res://Scripts/Battle/BattleUiCombatToggle.gd" id="21_uitog"]
 [ext_resource type="Script" uid="uid://dojvm15maoik5" path="res://Scripts/Battle/BattleTargetingFade.gd" id="22_tgtfade"]
 [ext_resource type="Script" uid="uid://bps0kwkjina5m" path="res://Scripts/Battle/BattleSpawnPoints.gd" id="23_spawn"]
+[ext_resource type="Script" path="res://Scripts/Audio/BattleBackgroundMusic.gd" id="24_bgm"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iotsf"]
 texture = ExtResource("1_80nbo")
@@ -82,6 +83,9 @@ script = ExtResource("14_turnind")
 
 [node name="ArcadeRunCoordinator" type="Node" parent="." unique_id=23371760]
 script = ExtResource("17_coord")
+
+[node name="BattleBackgroundMusic" type="Node" parent="."]
+script = ExtResource("24_bgm")
 
 [node name="GameOverUI" parent="." unique_id=1388406508 instance=ExtResource("18_gover")]
 
