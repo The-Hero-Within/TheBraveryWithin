@@ -79,7 +79,7 @@ func resolve_hit(
 	var random_bonus: int = randi_range(move.random_damage_min, move.random_damage_max)
 	var base_damage: float = float(attacker.unit_data.base_damage) + float(modifiers.get("base_damage_bonus", 0.0))
 	var raw_damage: float = (base_damage + float(random_bonus)) * move.damage_multiplier
-	var final_damage: int = roundi(raw_damage) - target.unit_data.defense
+	var final_damage: int = BattleDamageRound.to_whole(raw_damage, attacker, target) - target.unit_data.defense
 
 	var was_crit: bool = false
 	var was_weak: bool = false
@@ -87,16 +87,16 @@ func resolve_hit(
 	var weak_chance: float = attacker.unit_data.weak_chance + move.weak_hit_chance
 
 	if crit_roll <= crit_chance:
-		final_damage = roundi(float(final_damage) * attacker.unit_data.crit_multiplier)
+		final_damage = BattleDamageRound.to_whole(float(final_damage) * attacker.unit_data.crit_multiplier, attacker, target)
 		was_crit = true
 	elif weak_roll <= weak_chance:
-		final_damage = roundi(float(final_damage) * attacker.unit_data.weak_hit_multiplier)
+		final_damage = BattleDamageRound.to_whole(float(final_damage) * attacker.unit_data.weak_hit_multiplier, attacker, target)
 		was_weak = true
 
 	var damage: int = max(final_damage, min_damage_floor)
 	var damage_scale: float = float(modifiers.get("damage_scale", 1.0))
 	if not is_equal_approx(damage_scale, 1.0):
-		damage = max(roundi(float(damage) * damage_scale), min_damage_floor)
+		damage = max(BattleDamageRound.to_whole(float(damage) * damage_scale, attacker, target), min_damage_floor)
 
 	return {
 		"damage": damage,

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BattleWaveData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleWaveData.gd" id="1_wave"]
+[ext_resource type="PackedScene" path="res://Scenes/BattleActors/SkeletonBattleActor.tscn" id="2_skeleton"]
+[ext_resource type="PackedScene" path="res://Scenes/BattleActors/BuzzardBattleActor.tscn" id="3_buzzard"]
+
+[resource]
+script = ExtResource("1_wave")
+wave_name = "1 Skeleton + 1 Buzzard"
+enemy_slot_1 = ExtResource("2_skeleton")
+enemy_slot_2 = ExtResource("3_buzzard")

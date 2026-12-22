@@ -14,6 +14,7 @@ const ENEMY_TYPES: PackedStringArray = [
 	"Spectre",
 	"Feline",
 	"Avian",
+	"Undead",
 ]
 const SPECIAL_CLASSIFICATIONS: PackedStringArray = [
 	"Terrifying",

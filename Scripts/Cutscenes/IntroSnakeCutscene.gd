@@ -94,6 +94,10 @@ func _process(delta: float) -> void:
 func start_intro() -> void:
 	if cutscene_started:
 		return
+	if game is BattleController and (game as BattleController).battle_active:
+		cutscene_started = true
+		cutscene_finished = true
+		return
 	cutscene_started = true
 	CutsceneManager.register_cutscene(self)
 	camera.zoom = intro_camera_zoom
@@ -213,7 +217,7 @@ func kill_active_tween() -> void:
 
 
 func play_animation_if_available(sprite: AnimatedSprite2D, animation_name: String) -> void:
-	if sprite == null or sprite.sprite_frames == null:
+	if sprite == null or not is_instance_valid(sprite) or sprite.sprite_frames == null:
 		return
 	if not sprite.sprite_frames.has_animation(animation_name):
 		return

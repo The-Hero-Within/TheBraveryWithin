@@ -24,6 +24,9 @@ func initialize(encounter: Resource, wave_count_fallback: int) -> void:
 	waiting_for_wave_start = false
 	wave_is_revealed_waiting_to_start = false
 
+	if encounter != null and encounter.has_method("reset_selection"):
+		encounter.call("reset_selection")
+
 	if encounter == null or not encounter.has_method("get_waves"):
 		intended_wave_count = max(wave_count_fallback, 1)
 		return
@@ -63,7 +66,7 @@ func spawn_current_wave(parent: Node) -> void:
 	var enemy_scenes: Array[PackedScene] = wave.get_enemy_scenes()
 	var spawn_points: BattleSpawnPoints = parent.get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
 
-	if current_wave_number == 1:
+	if current_wave_number == 1 and not _is_endless():
 		var placed: Array[BattleActor] = _scene_placed_enemies(parent)
 		if placed.size() > 0:
 			_place_enemies_on_points(placed, spawn_points)
@@ -72,14 +75,17 @@ func spawn_current_wave(parent: Node) -> void:
 					actor.current_hp = actor.unit_data.max_hp
 					actor.current_bp = actor.unit_data.max_bp
 			if placed.size() >= enemy_scenes.size() and enemy_scenes.size() > 0:
+				_apply_terror(parent)
 				return
 			_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, placed.size())
+			_apply_terror(parent)
 			return
 
 	if remove_scene_enemies_on_spawn:
 		clear_all_enemies()
 
 	_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, 0)
+	_apply_terror(parent)
 
 
 func _spawn_enemy_scenes(
@@ -146,6 +152,16 @@ func clear_all_enemies() -> void:
 		if enemy is BattleActor:
 			actor_will_be_cleared.emit(enemy as BattleActor)
 		enemy.queue_free()
+
+
+func _apply_terror(parent: Node) -> void:
+	var enemies: Array[BattleActor] = []
+	for node in get_tree().get_nodes_in_group("battle_enemies"):
+		if node == null or node.is_queued_for_deletion():
+			continue
+		if node is BattleActor and parent.is_ancestor_of(node):
+			enemies.append(node as BattleActor)
+	BattleTerrorApply.maybe_apply(enemies)
 
 
 func _is_endless() -> bool:

@@ -18,8 +18,10 @@ func _run() -> void:
 
 	var attacker := BattleActor.new()
 	attacker.unit_data = sheriff_data.duplicate() as BattleUnitData
+	attacker.add_to_group("battle_players")
 	var target := BattleActor.new()
 	target.unit_data = snake_data.duplicate() as BattleUnitData
+	target.add_to_group("battle_enemies")
 	target.unit_data.dodge_chance = 0.0
 
 	if shoot.hit_count != 1:
@@ -133,8 +135,24 @@ func _run() -> void:
 	if forced_hit.get("missed", true) or int(forced_hit.get("damage", 0)) != 11:
 		errors.append("A perfect hit must land for Attack 8 + 3")
 	var reduced: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 1.0, {"damage_scale": 0.65})
-	if int(reduced.get("damage", 0)) != 5:
-		errors.append("A failed defense minigame must reduce damage by 35%")
+	if int(reduced.get("damage", 0)) != 6:
+		errors.append("Player attack damage must round up after the 35% defense reduction")
+
+	var enemy_attacker := BattleActor.new()
+	enemy_attacker.unit_data = snake_data.duplicate() as BattleUnitData
+	enemy_attacker.add_to_group("battle_enemies")
+	var player_target := BattleActor.new()
+	player_target.unit_data = sheriff_data.duplicate() as BattleUnitData
+	player_target.add_to_group("battle_players")
+	player_target.unit_data.dodge_chance = 0.0
+	var bite: BattleMoveData = (load("res://Resources/BattleMoves/SnakeBite.tres") as BattleMoveData).duplicate() as BattleMoveData
+	bite.random_damage_min = 0
+	bite.random_damage_max = 0
+	var taken: Dictionary = logic.resolve_hit(enemy_attacker, player_target, bite, 0.0, 0.99, 0.99, 1.0, {"damage_scale": 0.65})
+	if int(taken.get("damage", 0)) != 2:
+		errors.append("Damage players take must round down after the 35% defense reduction")
+	enemy_attacker.free()
+	player_target.free()
 
 	attack_minigame.free()
 	attacker.free()

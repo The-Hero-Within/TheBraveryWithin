@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BattleUnitData" format=3]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_sku"]
+[ext_resource type="Script" uid="uid://ci3p28lx80p7r" path="res://Scripts/Battle/BattleUnitData.gd" id="2_sku"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/SkeletonSlash.tres" id="3_sku"]
+
+[resource]
+script = ExtResource("2_sku")
+id = "skeleton"
+display_name = "Skeleton"
+unit_type = "Undead"
+max_hp = 55
+speed = 4
+base_damage = 6
+defense = 0
+crit_chance = 0.07
+weak_chance = 0.1
+crit_multiplier = 1.125
+weak_hit_multiplier = 0.5
+accuracy = 0.9
+resistance = 60.0
+dodge_chance = 0.0
+luck = 0.0
+save = 0.0
+moves = Array[ExtResource("1_sku")]([ExtResource("3_sku")])
+metadata/_custom_type_script = "uid://ci3p28lx80p7r"

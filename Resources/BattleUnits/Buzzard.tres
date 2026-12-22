@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BattleUnitData" format=3]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_bzu"]
+[ext_resource type="Script" uid="uid://ci3p28lx80p7r" path="res://Scripts/Battle/BattleUnitData.gd" id="2_bzu"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/BuzzardPeck.tres" id="3_bzu"]
+
+[resource]
+script = ExtResource("2_bzu")
+id = "buzzard"
+display_name = "Buzzard"
+unit_type = "Avian"
+max_hp = 42
+speed = 4
+base_damage = 3
+defense = 3
+crit_chance = 0.15
+weak_chance = 0.1
+crit_multiplier = 1.25
+weak_hit_multiplier = 0.5
+accuracy = 0.9
+resistance = 12.0
+dodge_chance = 18.0
+luck = 6.0
+save = 0.0
+moves = Array[ExtResource("1_bzu")]([ExtResource("3_bzu")])
+metadata/_custom_type_script = "uid://ci3p28lx80p7r"

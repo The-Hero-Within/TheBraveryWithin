@@ -43,6 +43,13 @@ func set_unit_name(unit_name: String) -> void:
 		_hp_text.set_unit_name(unit_name)
 
 
+func set_name_color(color: Color) -> void:
+	if not show_hp_text or _hp_text == null:
+		return
+	if _hp_text.has_method("set_name_color"):
+		_hp_text.set_name_color(color)
+
+
 func _set_bravery_visible(show_bar: bool) -> void:
 	if _bp_background != null:
 		_bp_background.visible = show_bar

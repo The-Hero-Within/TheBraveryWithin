@@ -152,19 +152,21 @@ func _run() -> void:
 				errors.append("Runtime must keep Sheriff on PlayerPoint1")
 			if deputy != null and deputy.position.distance_to(Vector2(238, 252)) > 0.5:
 				errors.append("Runtime must keep Deputy on PlayerPoint2")
-			if snake != null and snake.position.distance_to(Vector2(377, 229)) > 0.5:
-				errors.append("Runtime must keep wave 1 Snake on EnemyPoint1")
-			if bc.current_actor != sheriff and bc.current_actor != deputy:
-				errors.append("Opening turn must start with a Speed 6 player")
+			if bc.enemy_actors.size() < 2:
+				errors.append("Desert wave 1 must spawn a tier 1 template with at least 2 enemies")
+			elif bc.enemy_actors[0].position.distance_to(Vector2(377, 229)) > 0.5:
+				errors.append("Runtime must keep the first wave enemy on EnemyPoint1")
+			if bc.current_actor == null or bc.turn_order.is_empty() or bc.current_actor != bc.turn_order[0]:
+				errors.append("Opening turn must start with the first unit in speed order")
 			var opening: Array[BattleActor] = BattleTurnOrder.forecast(bc.turn_order, bc.turn_index, 3)
-			var players_first: bool = opening.size() >= 3 and opening[2] == snake and opening[0] != snake and opening[1] != snake and opening[0] != opening[1]
-			if not players_first:
-				errors.append("Opening turn order must be both Speed 6 players, then Snake")
-			if snake != null and (snake as BattleActor).unit_data.hidden_role != "Burst":
+			if opening.size() < 3 or opening[0] != bc.current_actor:
+				errors.append("Opening turn order must follow the current speed cycle")
+			var snake_data: BattleUnitData = load("res://Resources/BattleUnits/Snake.tres") as BattleUnitData
+			if snake_data == null or snake_data.hidden_role != "Burst":
 				errors.append("Snake hidden role must be Burst")
 			if deputy != null and not is_equal_approx((deputy as BattleActor).unit_data.accuracy, 0.9):
 				errors.append("Deputy accuracy must be the 90% default")
-			if snake != null and not is_equal_approx((snake as BattleActor).unit_data.accuracy, 0.9):
+			if snake_data == null or not is_equal_approx(snake_data.accuracy, 0.9):
 				errors.append("Snake accuracy must be the 90% default")
 			if sheriff != null:
 				var sheriff_data: BattleUnitData = (sheriff as BattleActor).unit_data
@@ -174,30 +176,35 @@ func _run() -> void:
 				var deputy_data: BattleUnitData = (deputy as BattleActor).unit_data
 				if deputy_data.max_hp != 100 or deputy_data.defense != 2 or deputy_data.speed != 6 or deputy_data.base_damage != 8 or deputy_data.max_bp != 100:
 					errors.append("Deputy must use the player default stats")
-			if snake != null:
-				var snake_data: BattleUnitData = (snake as BattleActor).unit_data
-				if snake_data.max_hp != 40 or snake_data.defense != 0 or snake_data.speed != 4 or snake_data.base_damage != 6:
-					errors.append("Snake must use the enemy default stats")
+			if snake_data == null or snake_data.max_hp != 40 or snake_data.defense != 0 or snake_data.speed != 4 or snake_data.base_damage != 6:
+				errors.append("Snake must use the enemy default stats")
 			if sheriff != null and (not is_equal_approx((sheriff as BattleActor).unit_data.save, 20.0) or not is_equal_approx((sheriff as BattleActor).unit_data.luck, 0.0)):
 				errors.append("Sheriff must use hidden Save 20 and Luck 0")
 			if deputy != null and (not is_equal_approx((deputy as BattleActor).unit_data.save, 20.0) or not is_equal_approx((deputy as BattleActor).unit_data.luck, 0.0)):
 				errors.append("Deputy must use hidden Save 20 and Luck 0")
-			if snake != null and (not is_equal_approx((snake as BattleActor).unit_data.save, 0.0) or not is_equal_approx((snake as BattleActor).unit_data.luck, 0.0)):
+			if snake_data == null or not is_equal_approx(snake_data.save, 0.0) or not is_equal_approx(snake_data.luck, 0.0):
 				errors.append("Snake must use hidden Save 0 and Luck 0")
 			if sheriff != null and not is_equal_approx((sheriff as BattleActor).unit_data.dodge_chance, 25.0):
 				errors.append("Sheriff must use temporary Dodge 25")
 			if deputy != null and not is_equal_approx((deputy as BattleActor).unit_data.dodge_chance, 50.0):
 				errors.append("Deputy must use temporary Dodge 50")
-			if snake != null and not is_equal_approx((snake as BattleActor).unit_data.dodge_chance, 25.0):
+			if snake_data == null or not is_equal_approx(snake_data.dodge_chance, 25.0):
 				errors.append("Snake must use temporary Dodge 25")
+			var first_enemy: BattleActor = bc.enemy_actors[0] if bc.enemy_actors.size() > 0 else null
 			var sheriff_name: Label = _world_name_label(sheriff)
-			var snake_name: Label = _world_name_label(snake)
+			var enemy_name: Label = _world_name_label(first_enemy)
 			if sheriff_name == null or sheriff_name.text != "SHERIFF":
 				errors.append("Battlefield Sheriff label must show the name, not HP")
-			if snake_name == null or snake_name.text != "SNAKE":
-				errors.append("Battlefield Snake label must show the name, not HP")
-			if not _label_is_white(sheriff_name) or not _label_is_white(snake_name):
+			if first_enemy == null or enemy_name == null or enemy_name.text != first_enemy.get_display_name().to_upper():
+				errors.append("Battlefield enemy label must show the name, not HP")
+			if not _label_is_white(sheriff_name):
 				errors.append("Battlefield names must be pure white")
+			if first_enemy != null and not first_enemy.unit_data.is_terror and not _label_is_white(enemy_name):
+				errors.append("Non-elite enemy names must stay pure white")
+			if first_enemy != null and first_enemy.unit_data.is_terror:
+				var elite_color: Color = BattleTerrorApply.name_color(first_enemy)
+				if enemy_name == null or not _label_color_is(enemy_name, elite_color):
+					errors.append("Elite enemy names must use the modifier color")
 			var hud_hp: Label = bc.battle_ui.get_node("%HpValueLabel") as Label
 			if hud_hp == null or not hud_hp.text.contains("/"):
 				errors.append("HUD HP number must stay a current/max value")
@@ -211,30 +218,37 @@ func _run() -> void:
 				errors.append("Red health bar indicator must stay unchanged")
 			var sheriff_bp: Polygon2D = sheriff.get_node_or_null("HealthBar/BpFill") as Polygon2D if sheriff != null else null
 			var deputy_bp: Polygon2D = deputy.get_node_or_null("HealthBar/BpFill") as Polygon2D if deputy != null else null
-			var snake_bp: Polygon2D = snake.get_node_or_null("HealthBar/BpFill") as Polygon2D if snake != null else null
+			var enemy_bp: Polygon2D = first_enemy.get_node_or_null("HealthBar/BpFill") as Polygon2D if first_enemy != null else null
 			if sheriff_bp == null or not sheriff_bp.visible or sheriff_bp.color.b < 0.7:
 				errors.append("Friendly Sheriff must show a blue BP bar under the red health bar")
 			if deputy_bp == null or not deputy_bp.visible or deputy_bp.color.b < 0.7:
 				errors.append("Friendly Deputy must show a blue BP bar under the red health bar")
-			if snake_bp != null and snake_bp.visible:
-				errors.append("Enemy Snake must not show a world BP bar")
+			if enemy_bp != null and enemy_bp.visible:
+				errors.append("Enemy units must not show a world BP bar")
+			var wait_player_turn: int = 0
+			while bc.battle_active and bc.current_actor != null and not bc.player_actors.has(bc.current_actor) and wait_player_turn < 90:
+				await create_timer(0.15).timeout
+				wait_player_turn += 1
+			if bc.current_actor == null or not bc.player_actors.has(bc.current_actor):
+				errors.append("Smoke must reach a player turn after faster Desert enemies act")
 			bc.menu_mode = "inspect"
-			bc.battle_ui.show_inspect(snake as BattleActor)
+			bc.battle_ui.show_inspect(first_enemy)
 			var name_label: Label = bc.battle_ui.get_node("%NameLabel") as Label
 			var desc_label: Label = bc.battle_ui.get_node("%DescriptionLabel") as Label
 			var item_btn_game: CanvasItem = bc.battle_ui.get_node("%ItemButton") as CanvasItem
-			if name_label == null or name_label.text != "SNAKE":
+			if first_enemy == null or name_label == null or name_label.text != first_enemy.get_display_name().to_upper():
 				errors.append("Inspect must show the clicked unit name")
-			if hud_hp == null or hud_hp.text != "40/40":
+			var expected_hp := "%d/%d" % [first_enemy.current_hp, first_enemy.unit_data.max_hp] if first_enemy != null else ""
+			if hud_hp == null or hud_hp.text != expected_hp:
 				errors.append("Inspect must show the clicked unit HUD HP")
-			if desc_label == null or not desc_label.text.contains("HP 40/40"):
+			if desc_label == null or not desc_label.text.contains("HP " + expected_hp):
 				errors.append("Inspect must show the clicked unit description")
-			if desc_label == null or not desc_label.text.contains("Type: Reptile"):
-				errors.append("Enemy inspect must show Type: Reptile")
+			if first_enemy == null or desc_label == null or not desc_label.text.contains(BattleUnitTypes.type_display(first_enemy)):
+				errors.append("Enemy inspect must show the enemy Type")
 			if desc_label != null and desc_label.text.contains("BP"):
 				errors.append("Enemy inspect must not show BP")
-			if desc_label != null and desc_label.text.contains("Terror"):
-				errors.append("Current Snake must stay Reptile, not Terror")
+			if snake_data == null or snake_data.unit_type != "Reptile" or snake_data.is_terror:
+				errors.append("Snake must stay Reptile, not Terror")
 			if desc_label == null or not desc_label.text.contains("Fear: ---"):
 				errors.append("Enemy character page must show Fear: ---")
 			var bp_bar: CanvasItem = bc.battle_ui.get_node("%BpBar") as CanvasItem
@@ -244,8 +258,8 @@ func _run() -> void:
 			var bp_value: Label = bc.battle_ui.get_node_or_null("HudRoot/BpValueLabel") as Label
 			if bp_value != null and bp_value.visible:
 				errors.append("Enemy inspect must hide the Bravery number")
-			if type_label == null or type_label.text != "Type: Reptile" or not type_label.visible:
-				errors.append("Enemy HUD must show Type: Reptile instead of BP")
+			if first_enemy == null or type_label == null or type_label.text != BattleUnitTypes.type_display(first_enemy) or not type_label.visible:
+				errors.append("Enemy HUD must show Type instead of BP")
 			if attack_btn_game != null and attack_btn_game.visible:
 				errors.append("Inspect must hide Attack")
 			if item_btn_game != null and item_btn_game.visible:
@@ -265,7 +279,7 @@ func _run() -> void:
 				errors.append("Sheriff must display Type: Gunslinger")
 			if deputy != null and BattleUnitTypes.type_display(deputy as BattleActor) != "Type: Deadeye":
 				errors.append("Deputy must display Type: Deadeye")
-			if snake != null and BattleUnitTypes.type_display(snake as BattleActor) != "Type: Reptile":
+			if snake_data == null or snake_data.unit_type != "Reptile":
 				errors.append("Snake must display Type: Reptile")
 			bc.menu_mode = "inspect"
 			bc.battle_ui.show_inspect(sheriff as BattleActor)
@@ -441,12 +455,16 @@ func _world_name_label(actor: Node) -> Label:
 
 
 func _label_is_white(label: Label) -> bool:
+	return _label_color_is(label, Color("#ffffff"))
+
+
+func _label_color_is(label: Label, expected: Color) -> bool:
 	if label == null:
 		return false
 	var color: Color = label.get_theme_color(&"font_color")
 	if label.label_settings != null:
 		color = label.label_settings.font_color
-	return color.is_equal_approx(Color("#ffffff"))
+	return color.is_equal_approx(expected)
 
 
 func _press_q(bc: BattleController) -> void:

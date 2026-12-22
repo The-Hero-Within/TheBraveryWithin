@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://dw66rrlkjyjy6" path="res://Assets/Terrain/Sand.png" id="1_80nbo"]
 [ext_resource type="Script" uid="uid://bpev565tf8qqb" path="res://Scripts/Battle/BattleController.gd" id="1_eow3j"]
-[ext_resource type="Resource" uid="uid://c137puor3k8ik" path="res://Resources/BattleEncounters/EndlessSnakeEncounter.tres" id="2_h4fw4"]
+[ext_resource type="Resource" path="res://Resources/BattleEncounters/DesertTier1Encounter.tres" id="2_h4fw4"]
 [ext_resource type="Script" uid="uid://i0jnvypxph8a" path="res://Scripts/Cutscenes/IntroSnakeCutscene.gd" id="8_j5wjh"]
 [ext_resource type="PackedScene" uid="uid://6783reoyf7h8" path="res://Scenes/BattleActors/SnakeBattleActor.tscn" id="9_hve3p"]
 [ext_resource type="PackedScene" uid="uid://bb52f8q0iqmya" path="res://Scenes/BattleUI.tscn" id="12_iotsf"]

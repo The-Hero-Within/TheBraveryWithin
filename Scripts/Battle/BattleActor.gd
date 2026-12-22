@@ -39,6 +39,7 @@ func refresh_health_bar() -> void:
 	health_bar.set_health(current_hp, unit_data.max_hp)
 	health_bar.set_bravery(current_bp, unit_data.max_bp, is_in_group("battle_players"))
 	health_bar.set_unit_name(get_display_name())
+	health_bar.set_name_color(BattleTerrorApply.name_color(self))
 
 
 func is_defeated() -> bool:

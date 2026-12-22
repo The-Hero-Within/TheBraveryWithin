@@ -3,6 +3,7 @@ extends Node2D
 ## Name under the battlefield health bar. The red bar itself is unchanged.
 
 var unit_name: String = ""
+var name_color: Color = Color("#ffffff")
 
 var _label: Label
 
@@ -26,20 +27,30 @@ func set_unit_name(value: String) -> void:
 	_apply_text()
 
 
+func set_name_color(value: Color) -> void:
+	if name_color.is_equal_approx(value):
+		return
+	name_color = value
+	if _label != null:
+		_apply_white_name_style()
+
+
 func _apply_white_name_style() -> void:
 	## Project theme paints Labels #b4947d. Isolate like the old world HP numbers
 	## so these names draw pure white.
+	if _label == null:
+		return
 	_label.theme = Theme.new()
 	_label.label_settings = null
 	var settings := LabelSettings.new()
 	settings.font = ThemeDB.fallback_font
 	settings.font_size = BraveryUITypography.PLACEHOLDER_FONT_SIZE
-	settings.font_color = Color("#ffffff")
+	settings.font_color = name_color
 	settings.outline_size = 0
 	_label.label_settings = settings
 	_label.add_theme_font_override(&"font", ThemeDB.fallback_font)
 	_label.add_theme_font_size_override(&"font_size", BraveryUITypography.PLACEHOLDER_FONT_SIZE)
-	_label.add_theme_color_override(&"font_color", Color("#ffffff"))
+	_label.add_theme_color_override(&"font_color", name_color)
 	_label.self_modulate = Color.WHITE
 
 
