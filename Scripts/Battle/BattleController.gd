@@ -507,6 +507,9 @@ func _on_attack_pressed() -> void:
 
 
 func _on_item_pressed() -> void:
+	if menu_mode == "moves":
+		menu_mode = "main"
+		battle_ui.show_main_menu()
 	battle_ui.show_info("Items are not available yet.")
 
 

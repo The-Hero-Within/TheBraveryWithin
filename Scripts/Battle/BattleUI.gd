@@ -40,15 +40,14 @@ var _type_label: Label
 @onready var _description_label: Label = %DescriptionLabel
 @onready var _portrait: TextureRect = %Portrait
 @onready var _settings_button: BaseButton = %SettingsButton
+var _move_list: BattleMoveList
 
 var _hud_visible: bool = false
 var _combat_chrome_visible: bool = true
 var _chrome_slide: BattleUiSlide
 var _chrome_sliding: bool = false
 
-var _current_moves: Array[BattleMoveData] = []
 var _display_mode: String = "main"
-var _selected_move_button: BaseButton = null
 var _flee_enabled: bool = true
 var _status_actor: BattleActor = null
 
@@ -56,6 +55,7 @@ var _status_actor: BattleActor = null
 func _ready() -> void:
 	_ensure_type_label()
 	_ensure_bp_value_label()
+	_ensure_move_list()
 	BattleHudLayout.apply(_hud_root)
 	_chrome_slide = BattleUiSlide.new()
 	_chrome_slide.name = "BattleUiSlide"
@@ -65,6 +65,7 @@ func _ready() -> void:
 	call_deferred("_apply_placeholder_typography")
 	_seed_chrome_intended_visibility()
 	_set_chrome_visible(_description_label, false)
+	_set_chrome_visible(_move_list, false)
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_item_button.disabled = true
 	set_battle_hud_visible(false)
@@ -73,13 +74,6 @@ func _ready() -> void:
 	_attack_button.pressed.connect(_on_button_pressed.bind(0))
 	_item_button.pressed.connect(_on_button_pressed.bind(1))
 	_flee_button.pressed.connect(_on_button_pressed.bind(2))
-	if _attack_button.has_signal("mouse_entered"):
-		_attack_button.mouse_entered.connect(_on_button_hovered.bind(0))
-		_item_button.mouse_entered.connect(_on_button_hovered.bind(1))
-		_flee_button.mouse_entered.connect(_on_button_hovered.bind(2))
-		_attack_button.mouse_exited.connect(_on_button_unhovered.bind(0))
-		_item_button.mouse_exited.connect(_on_button_unhovered.bind(1))
-		_flee_button.mouse_exited.connect(_on_button_unhovered.bind(2))
 	_settings_button.pressed.connect(func() -> void:
 		push_warning("BattleUI: Settings / pause not implemented yet.")
 	)
@@ -266,7 +260,7 @@ func show_inspect(actor: BattleActor) -> void:
 	if not _hud_visible or actor == null:
 		return
 	_display_mode = "inspect"
-	_selected_move_button = null
+	_hide_move_list()
 	set_active_actor(actor)
 	_set_chrome_visible(_attack_button, false)
 	_set_chrome_visible(_item_button, false)
@@ -278,7 +272,7 @@ func show_main_menu() -> void:
 	if not _hud_visible:
 		return
 	_display_mode = "main"
-	_selected_move_button = null
+	_hide_move_list()
 	_reset_highlights()
 	_item_button.disabled = true
 	_attack_button.disabled = false
@@ -293,34 +287,30 @@ func show_main_menu() -> void:
 
 
 func show_move_buttons(moves: Array[BattleMoveData], attacker: BattleActor = null) -> void:
-	_current_moves = moves
 	_display_mode = "moves"
-	_selected_move_button = null
 	_reset_highlights()
-	var btns := _get_buttons()
-	var move_summary: PackedStringArray = []
-	for i in range(btns.size()):
-		if i < moves.size() and moves[i] != null:
-			var move: BattleMoveData = moves[i]
-			var on_cd: bool = attacker != null and attacker.is_move_on_cooldown(move)
-			btns[i].disabled = on_cd
-			btns[i].modulate = Color(0.55, 0.55, 0.55) if on_cd else Color(1, 1, 1)
-			move_summary.append(str(i + 1) + ". " + move.display_name + (" (CD)" if on_cd else ""))
-		else:
-			btns[i].disabled = true
-			btns[i].modulate = Color(1, 1, 1)
-	_set_info_text("Choose an attack.\n" + "\n".join(move_summary))
+	_item_button.disabled = true
+	_attack_button.disabled = false
+	if _flee_enabled:
+		_flee_button.disabled = false
+	else:
+		_flee_button.disabled = true
+	_set_action_buttons_visible(true)
+	_set_info_text("")
+	if _move_list != null:
+		_move_list.show_moves(moves, attacker)
+		_set_chrome_visible(_move_list, true)
 	_set_info_panel_visible(true)
 
 
 func enter_targeting_mode(_move: BattleMoveData) -> void:
+	_hide_move_list()
 	_set_info_text("Select a target.")
 	_set_info_panel_visible(true)
-	if _selected_move_button != null:
-		_selected_move_button.modulate = Color(1.2, 1.2, 0.55, 1.0)
 
 
 func hide_ui() -> void:
+	_hide_move_list()
 	_set_action_buttons_visible(false)
 	_set_info_panel_visible(false)
 
@@ -328,19 +318,34 @@ func hide_ui() -> void:
 func show_message(text: String) -> void:
 	if not _hud_visible:
 		return
+	_hide_move_list()
 	_set_action_buttons_visible(false)
 	_set_info_panel_visible(true)
 	_set_info_text(text)
 
 
 func show_info(text: String) -> void:
+	_hide_move_list()
 	_set_info_text(text)
 	if _hud_visible:
 		_set_info_panel_visible(true)
 
 
+func listed_move_texts() -> PackedStringArray:
+	if _move_list == null:
+		return PackedStringArray()
+	return _move_list.listed_texts()
+
+
+func click_listed_move(index: int) -> void:
+	if _move_list != null:
+		_move_list.click_listed(index)
+
+
 func _set_info_panel_visible(visible: bool) -> void:
 	_set_chrome_visible(_description_label, visible)
+	if not visible:
+		_set_chrome_visible(_move_list, false)
 
 
 func _set_info_text(text: String) -> void:
@@ -370,6 +375,32 @@ func _ensure_bp_value_label() -> void:
 	_bp_value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bp_value_label.z_index = 100
 	_hud_root.add_child(_bp_value_label)
+
+
+func _ensure_move_list() -> void:
+	if _hud_root == null:
+		return
+	_move_list = _hud_root.get_node_or_null("MoveList") as BattleMoveList
+	if _move_list == null:
+		_move_list = BattleMoveList.new()
+		_hud_root.add_child(_move_list)
+	_move_list.setup()
+	if not _move_list.move_clicked.is_connected(_on_listed_move_clicked):
+		_move_list.move_clicked.connect(_on_listed_move_clicked)
+	_set_chrome_visible(_move_list, false)
+
+
+func _hide_move_list() -> void:
+	if _move_list == null:
+		return
+	_move_list.hide_moves()
+	_set_chrome_visible(_move_list, false)
+
+
+func _on_listed_move_clicked(move: BattleMoveData) -> void:
+	if _display_mode != "moves" or move == null:
+		return
+	move_chosen.emit(move)
 
 
 func _ensure_type_label() -> void:
@@ -429,43 +460,14 @@ func _inspect_text(actor: BattleActor) -> String:
 
 
 func _on_button_pressed(index: int) -> void:
-	if _display_mode == "main":
-		match index:
-			0: attack_pressed.emit()
-			1: item_pressed.emit()
-			2:
-				if _flee_enabled:
-					flee_pressed.emit()
+	if _display_mode != "main" and _display_mode != "moves":
 		return
-	if _display_mode == "moves":
-		if index < _current_moves.size() and _current_moves[index] != null:
-			_selected_move_button = _get_buttons()[index]
-			move_chosen.emit(_current_moves[index])
-
-
-func _on_button_hovered(index: int) -> void:
-	if _display_mode != "moves" or _selected_move_button != null:
-		return
-	if index < _current_moves.size() and _current_moves[index] != null:
-		_show_move_stats(_current_moves[index])
-
-
-func _on_button_unhovered(_index: int) -> void:
-	if _display_mode != "moves":
-		return
-	if _selected_move_button == null:
-		_set_info_text("Choose an attack.")
-
-
-func _show_move_stats(move: BattleMoveData) -> void:
-	_set_info_text(
-		move.display_name
-		+ " | Dmg x" + str(move.damage_multiplier)
-		+ " | +Rand " + str(move.random_damage_min) + "-" + str(move.random_damage_max)
-		+ " | Acc " + str(roundi(move.accuracy * 100)) + "%"
-		+ " | Crit +" + str(roundi(move.crit_chance_bonus * 100)) + "%"
-		+ " | Weak " + str(roundi(move.weak_hit_chance * 100)) + "%"
-	)
+	match index:
+		0: attack_pressed.emit()
+		1: item_pressed.emit()
+		2:
+			if _flee_enabled:
+				flee_pressed.emit()
 
 
 func _get_buttons() -> Array[BaseButton]:

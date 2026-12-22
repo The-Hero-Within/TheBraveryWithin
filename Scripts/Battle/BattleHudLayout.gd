@@ -38,6 +38,7 @@ static func apply(hud_root: Control) -> void:
 		_lock_if_present(strip, "LastTurn", LAST_TURN)
 	_lock_if_present(hud_root, "Portrait", PORTRAIT)
 	_lock_if_present(hud_root, "DescriptionLabel", DESCRIPTION_LABEL)
+	_lock_if_present(hud_root, "MoveList", DESCRIPTION_LABEL)
 	_lock_if_present(hud_root, "BottomBarDecor", BOTTOM_BAR_DECOR)
 	_lock_if_present(hud_root, "HpBar", HP_BAR)
 	_lock_if_present(hud_root, "HpValueLabel", HP_VALUE_LABEL)
