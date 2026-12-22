@@ -1,7 +1,9 @@
-[gd_scene load_steps=11 format=3 uid="uid://cmainmenustubarcade"]
+[gd_scene load_steps=13 format=3 uid="uid://cmainmenustubarcade"]
 
 [ext_resource type="Script" path="res://Scripts/MainMenu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://Scripts/Audio/HomeScreenClickSound.gd" id="10_click"]
+[ext_resource type="Script" path="res://Scripts/Audio/Click2Sound.gd" id="11_click2"]
+[ext_resource type="PackedScene" path="res://Scenes/SettingsMenu.tscn" id="12_settings_menu"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Title.png" id="2_title"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Play_greyed.png" id="3_play"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Arcade.png" id="4_arcade"]
@@ -22,6 +24,12 @@ script = ExtResource("1_menu")
 
 [node name="HomeScreenClickSound" type="Node" parent="."]
 script = ExtResource("10_click")
+
+[node name="SettingsMenu" parent="." instance=ExtResource("12_settings_menu")]
+
+[node name="Click2Sound" type="Node" parent="."]
+script = ExtResource("11_click2")
+button_root_path = NodePath("../SettingsMenu")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1

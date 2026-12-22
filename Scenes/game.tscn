@@ -17,6 +17,8 @@
 [ext_resource type="Script" uid="uid://dojvm15maoik5" path="res://Scripts/Battle/BattleTargetingFade.gd" id="22_tgtfade"]
 [ext_resource type="Script" uid="uid://bps0kwkjina5m" path="res://Scripts/Battle/BattleSpawnPoints.gd" id="23_spawn"]
 [ext_resource type="Script" path="res://Scripts/Audio/BattleBackgroundMusic.gd" id="24_bgm"]
+[ext_resource type="Script" path="res://Scripts/Audio/Click2Sound.gd" id="25_click2"]
+[ext_resource type="PackedScene" path="res://Scenes/SettingsMenu.tscn" id="26_settings_menu"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iotsf"]
 texture = ExtResource("1_80nbo")
@@ -86,6 +88,11 @@ script = ExtResource("17_coord")
 
 [node name="BattleBackgroundMusic" type="Node" parent="."]
 script = ExtResource("24_bgm")
+
+[node name="Click2Sound" type="Node" parent="."]
+script = ExtResource("25_click2")
+
+[node name="SettingsMenu" parent="." instance=ExtResource("26_settings_menu")]
 
 [node name="GameOverUI" parent="." unique_id=1388406508 instance=ExtResource("18_gover")]
 

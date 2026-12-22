@@ -56,6 +56,10 @@ func _run() -> void:
 	if mid_position < 0.10:
 		errors.append("Click sound playback must advance after a button click")
 
+	var settings_menu: SettingsMenu = menu.get_node_or_null("SettingsMenu") as SettingsMenu
+	if settings_menu != null:
+		settings_menu.hide_menu()
+		await process_frame
 	_click_control(settings_btn)
 	await process_frame
 	await process_frame

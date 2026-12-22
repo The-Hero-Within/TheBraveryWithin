@@ -46,6 +46,8 @@ func volume_linear() -> float:
 func _connect_interactables(node: Node) -> void:
 	if node == null:
 		return
+	if node is SettingsMenu:
+		return
 	if node is BaseButton:
 		var button := node as BaseButton
 		if not button.pressed.is_connected(play_click):

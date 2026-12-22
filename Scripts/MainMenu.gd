@@ -30,4 +30,8 @@ func _on_discord_pressed() -> void:
 
 
 func _on_settings_pressed() -> void:
+	var settings_menu: SettingsMenu = get_node_or_null("SettingsMenu") as SettingsMenu
+	if settings_menu != null:
+		settings_menu.show_menu()
+		return
 	push_warning("MainMenu: Settings not implemented yet.")

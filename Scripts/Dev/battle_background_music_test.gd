@@ -120,6 +120,10 @@ func _run() -> void:
 			await process_frame
 			if not click.is_playing():
 				errors.append("Home screen click sound must still play after leaving battle")
+			var settings_menu: SettingsMenu = menu.get_node_or_null("SettingsMenu") as SettingsMenu
+			if settings_menu != null:
+				settings_menu.hide_menu()
+				await process_frame
 			_click_at(Vector2(20, 20))
 			await process_frame
 			await process_frame

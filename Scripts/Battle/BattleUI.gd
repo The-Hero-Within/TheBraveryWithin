@@ -74,9 +74,7 @@ func _ready() -> void:
 	_attack_button.pressed.connect(_on_button_pressed.bind(0))
 	_item_button.pressed.connect(_on_button_pressed.bind(1))
 	_flee_button.pressed.connect(_on_button_pressed.bind(2))
-	_settings_button.pressed.connect(func() -> void:
-		push_warning("BattleUI: Settings / pause not implemented yet.")
-	)
+	_settings_button.pressed.connect(_on_settings_pressed)
 
 
 func _apply_placeholder_typography() -> void:
@@ -454,6 +452,17 @@ func _inspect_text(actor: BattleActor) -> String:
 	if not move_names.is_empty():
 		lines.append("Moves: " + ", ".join(move_names))
 	return "\n".join(lines)
+
+
+func _on_settings_pressed() -> void:
+	var host: Node = get_parent()
+	var settings_menu: SettingsMenu = null
+	if host != null:
+		settings_menu = host.get_node_or_null("SettingsMenu") as SettingsMenu
+	if settings_menu != null:
+		settings_menu.show_menu()
+		return
+	push_warning("BattleUI: Settings / pause not implemented yet.")
 
 
 func _on_button_pressed(index: int) -> void:
