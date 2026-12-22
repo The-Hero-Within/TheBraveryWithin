@@ -21,5 +21,7 @@ weak_hit_multiplier = 0.5
 accuracy = 0.9
 resistance = 0.0
 dodge_chance = 0.0
+luck = 0.0
+save = 0.0
 moves = Array[ExtResource("1_2qate")]([ExtResource("2_gm1r1")])
 metadata/_custom_type_script = "uid://ci3p28lx80p7r"

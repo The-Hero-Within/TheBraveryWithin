@@ -79,6 +79,37 @@ func _run() -> void:
 		errors.append("A resist roll above Resistance must allow status")
 	target.unit_data.resistance = 0.0
 
+	if not is_equal_approx(logic.save_chance(attacker), 0.20):
+		errors.append("Player Save 20 plus Luck 0 must be a 20% save chance")
+	if not is_equal_approx(logic.save_chance(target), 0.0):
+		errors.append("Enemy Save 0 plus Luck 0 must be a 0% save chance")
+
+	var attack_minigame := BattleAttackMinigame.new()
+	if attack_minigame.assigned_type(shoot) != "timing_bar":
+		errors.append("Shoot must start its assigned timing_bar minigame")
+	var bad: Dictionary = attack_minigame.modifiers_from_quality(0.0)
+	if not bad.get("guaranteed_miss", false):
+		errors.append("Bad attack performance must guarantee a miss")
+	var perfect: Dictionary = attack_minigame.modifiers_from_quality(1.0)
+	if not perfect.get("guaranteed_hit", false) or not is_equal_approx(float(perfect.get("crit_bonus", 0.0)), 0.10) or not is_equal_approx(float(perfect.get("base_damage_bonus", 0.0)), 3.0):
+		errors.append("Perfect attack performance must guarantee a hit, +10% crit, and +3 base damage")
+	var other: Dictionary = attack_minigame.modifiers_from_quality(0.1)
+	if other.get("guaranteed_hit", true) or other.get("guaranteed_miss", true):
+		errors.append("Other attack performances must not guarantee a hit or miss")
+	if not is_equal_approx(float(other.get("accuracy_bonus", 0.0)), 0.01) or not is_equal_approx(float(other.get("base_damage_bonus", 0.0)), -5.0):
+		errors.append("Worst successful attack performance must add 1 accuracy point and -5 base damage")
+
+	var forced_miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 1.0, bad)
+	if not forced_miss.get("missed", false):
+		errors.append("A guaranteed miss must ignore a successful hit roll")
+	var forced_hit: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.99, 0.99, 0.99, 1.0, perfect)
+	if forced_hit.get("missed", true) or int(forced_hit.get("damage", 0)) != 11:
+		errors.append("A perfect hit must land for Attack 8 + 3")
+	var reduced: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 1.0, {"damage_scale": 0.65})
+	if int(reduced.get("damage", 0)) != 5:
+		errors.append("A failed defense minigame must reduce damage by 35%")
+
+	attack_minigame.free()
 	attacker.free()
 	target.free()
 	logic.free()

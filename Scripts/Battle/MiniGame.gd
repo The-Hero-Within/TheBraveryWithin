@@ -80,7 +80,9 @@ func _build_ui() -> void:
 
 func run(minigame_type: String) -> void:
 	match minigame_type:
-		"timing_bar", _:
+		"timing_bar":
+			_run_timing_bar()
+		_:
 			_run_timing_bar()
 
 
@@ -138,8 +140,16 @@ func _resolve() -> void:
 		quality = clampf(quality, 0.1, 1.0)
 
 	var success: bool = quality > 0.0
+	var grade: String = "bad"
+	if quality >= 0.99:
+		grade = "perfect"
+	elif success:
+		grade = "other"
 
-	if success:
+	if grade == "perfect":
+		_result_label.text = "Perfect!"
+		_cursor.color = Color(0.2, 1.0, 0.2)
+	elif success:
 		_result_label.text = "Nice!" if quality >= 0.6 else "OK"
 		_cursor.color = Color(0.2, 1.0, 0.2)
 	else:
@@ -149,4 +159,4 @@ func _resolve() -> void:
 	await get_tree().create_timer(0.4).timeout
 	visible = false
 	_cursor.color = Color(1.0, 0.9, 0.1)
-	completed.emit({"success": success, "quality": quality})
+	completed.emit({"success": success, "quality": quality, "grade": grade})

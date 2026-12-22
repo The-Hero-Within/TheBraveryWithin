@@ -19,5 +19,6 @@ class_name BattleMoveData
 
 @export var cooldown: int = 0
 @export var combo_condition: String = ""  # "" | "target_burning" | "any_crit_this_turn"
+## Attack minigame assigned to this move. Use "random" only when the move should pick one.
 @export var minigame_type: String = "timing_bar"
 @export var on_hit_apply_status: String = ""

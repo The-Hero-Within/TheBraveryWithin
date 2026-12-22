@@ -32,6 +32,9 @@ const UNSET_STAT: float = -1.0
 @export var accuracy: float = 0.90
 @export var resistance: float = 0.0
 @export var dodge_chance: float = 0.0
+## Hidden. Player Save default is 20; enemy Save default is 0. Luck default is 0.
+@export var luck: float = 0.0
+@export var save: float = 0.0
 
 @export var moves: Array[BattleMoveData] = []
 

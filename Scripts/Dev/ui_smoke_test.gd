@@ -178,6 +178,12 @@ func _run() -> void:
 				var snake_data: BattleUnitData = (snake as BattleActor).unit_data
 				if snake_data.max_hp != 40 or snake_data.defense != 0 or snake_data.speed != 4 or snake_data.base_damage != 6:
 					errors.append("Snake must use the enemy default stats")
+			if sheriff != null and (not is_equal_approx((sheriff as BattleActor).unit_data.save, 20.0) or not is_equal_approx((sheriff as BattleActor).unit_data.luck, 0.0)):
+				errors.append("Sheriff must use hidden Save 20 and Luck 0")
+			if deputy != null and (not is_equal_approx((deputy as BattleActor).unit_data.save, 20.0) or not is_equal_approx((deputy as BattleActor).unit_data.luck, 0.0)):
+				errors.append("Deputy must use hidden Save 20 and Luck 0")
+			if snake != null and (not is_equal_approx((snake as BattleActor).unit_data.save, 0.0) or not is_equal_approx((snake as BattleActor).unit_data.luck, 0.0)):
+				errors.append("Snake must use hidden Save 0 and Luck 0")
 			var sheriff_name: Label = _world_name_label(sheriff)
 			var snake_name: Label = _world_name_label(snake)
 			if sheriff_name == null or sheriff_name.text != "SHERIFF":

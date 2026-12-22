@@ -9,14 +9,32 @@ const TURN_TIME_BASE: float = 100.0
 @export var min_damage_floor: int = 1
 
 
-func true_hit_chance(attacker: BattleActor, target: BattleActor) -> float:
+func percent_chance(value: float) -> float:
+	if value > 1.0:
+		value /= 100.0
+	return clampf(value, 0.0, 1.0)
+
+
+func true_hit_chance(attacker: BattleActor, target: BattleActor, accuracy_bonus: float = 0.0) -> float:
 	var accuracy: float = 0.0
 	var dodge: float = 0.0
 	if attacker != null and attacker.unit_data != null:
 		accuracy = attacker.unit_data.accuracy
 	if target != null and target.unit_data != null:
 		dodge = target.unit_data.dodge_chance
-	return clampf(accuracy - dodge, 0.0, 1.0)
+	return clampf(accuracy + accuracy_bonus - dodge, 0.0, 1.0)
+
+
+func dodge_trigger_chance(target: BattleActor) -> float:
+	if target == null or target.unit_data == null:
+		return 0.0
+	return percent_chance(target.unit_data.dodge_chance)
+
+
+func save_chance(target: BattleActor) -> float:
+	if target == null or target.unit_data == null:
+		return 0.0
+	return percent_chance(target.unit_data.save + target.unit_data.luck)
 
 
 func status_resist_chance(target: BattleActor) -> float:
@@ -28,8 +46,8 @@ func status_resist_chance(target: BattleActor) -> float:
 	return clampf(resistance, 0.0, 1.0)
 
 
-func calculate_damage(attacker: BattleActor, target: BattleActor, move: BattleMoveData) -> Dictionary:
-	return resolve_hit(attacker, target, move, randf(), randf(), randf(), randf())
+func calculate_damage(attacker: BattleActor, target: BattleActor, move: BattleMoveData, modifiers: Dictionary = {}) -> Dictionary:
+	return resolve_hit(attacker, target, move, randf(), randf(), randf(), randf(), modifiers)
 
 
 ## Resolve one hit. Crit is checked before weak hit, and a hit cannot be both.
@@ -41,23 +59,29 @@ func resolve_hit(
 	hit_roll: float,
 	crit_roll: float,
 	weak_roll: float,
-	resist_roll: float = 1.0
+	resist_roll: float = 1.0,
+	modifiers: Dictionary = {}
 ) -> Dictionary:
 	if attacker == null or target == null or move == null or attacker.unit_data == null or target.unit_data == null:
 		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "status_resisted": true}
 
-	if hit_roll > true_hit_chance(attacker, target):
+	if modifiers.get("guaranteed_miss", false):
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "status_resisted": true}
+
+	var accuracy_bonus: float = float(modifiers.get("accuracy_bonus", 0.0))
+	if not modifiers.get("guaranteed_hit", false) and hit_roll > true_hit_chance(attacker, target, accuracy_bonus):
 		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "status_resisted": true}
 
 	var status_resisted: bool = resist_roll < status_resist_chance(target)
 
 	var random_bonus: int = randi_range(move.random_damage_min, move.random_damage_max)
-	var raw_damage: float = float(attacker.unit_data.base_damage + random_bonus) * move.damage_multiplier
+	var base_damage: float = float(attacker.unit_data.base_damage) + float(modifiers.get("base_damage_bonus", 0.0))
+	var raw_damage: float = (base_damage + float(random_bonus)) * move.damage_multiplier
 	var final_damage: int = roundi(raw_damage) - target.unit_data.defense
 
 	var was_crit: bool = false
 	var was_weak: bool = false
-	var crit_chance: float = attacker.unit_data.crit_chance + move.crit_chance_bonus
+	var crit_chance: float = attacker.unit_data.crit_chance + move.crit_chance_bonus + float(modifiers.get("crit_bonus", 0.0))
 	var weak_chance: float = attacker.unit_data.weak_chance + move.weak_hit_chance
 
 	if crit_roll <= crit_chance:
@@ -67,8 +91,13 @@ func resolve_hit(
 		final_damage = roundi(float(final_damage) * attacker.unit_data.weak_hit_multiplier)
 		was_weak = true
 
+	var damage: int = max(final_damage, min_damage_floor)
+	var damage_scale: float = float(modifiers.get("damage_scale", 1.0))
+	if not is_equal_approx(damage_scale, 1.0):
+		damage = max(roundi(float(damage) * damage_scale), min_damage_floor)
+
 	return {
-		"damage": max(final_damage, min_damage_floor),
+		"damage": damage,
 		"was_crit": was_crit,
 		"was_weak": was_weak,
 		"missed": false,

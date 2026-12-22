@@ -18,8 +18,9 @@ signal next_wave_revealed(next_wave_number: int, total_waves: int)
 var battle_logic   # BattleLogic
 var wave_manager   # WaveManager
 var _minigame: MiniGame
-var _dodge_prompt: CanvasLayer
-var _dodge_key_label: Label
+var _attack_minigame: BattleAttackMinigame
+var _defense_minigame: BattleDefenseMinigame
+var _combat_apply: BattleCombatApply
 
 @export var encounter_data: Resource
 @export var intended_wave_count: int = 1
@@ -46,11 +47,6 @@ var target_candidates: Array[BattleActor] = []
 var _combo_active: bool = false
 var _any_crit_this_turn: bool = false
 
-# Dodge state
-var _dodge_window_active: bool = false
-var _dodge_key_expected: StringName = &""
-var _dodge_succeeded_flag: bool = false
-
 func _ready() -> void:
 	battle_logic = preload("res://Scripts/Battle/BattleLogic.gd").new()
 	battle_logic.name = "BattleLogic"
@@ -64,7 +60,20 @@ func _ready() -> void:
 	_minigame.name = "MiniGame"
 	add_child(_minigame)
 
-	_build_dodge_prompt()
+	_attack_minigame = preload("res://Scripts/Battle/BattleAttackMinigame.gd").new()
+	_attack_minigame.name = "BattleAttackMinigame"
+	add_child(_attack_minigame)
+	_attack_minigame.setup(_minigame)
+
+	_defense_minigame = preload("res://Scripts/Battle/BattleDefenseMinigame.gd").new()
+	_defense_minigame.name = "BattleDefenseMinigame"
+	add_child(_defense_minigame)
+	_defense_minigame.setup(camera_pan)
+
+	_combat_apply = preload("res://Scripts/Battle/BattleCombatApply.gd").new()
+	_combat_apply.name = "BattleCombatApply"
+	add_child(_combat_apply)
+	_combat_apply.setup(battle_logic, battle_ui)
 
 	turn_ring.visible = false
 	wave_manager.actor_will_be_cleared.connect(_on_actor_will_be_cleared)
@@ -115,45 +124,9 @@ func _set_targeting_fade(active: bool) -> void:
 		ui_combat_toggle.set_targeting_active(active)
 
 
-func _build_dodge_prompt() -> void:
-	_dodge_prompt = CanvasLayer.new()
-	_dodge_prompt.layer = 150
-	_dodge_prompt.visible = false
-	add_child(_dodge_prompt)
-
-	var panel := PanelContainer.new()
-	panel.anchor_left = 0.5
-	panel.anchor_right = 0.5
-	panel.anchor_top = 0.5
-	panel.anchor_bottom = 0.5
-	panel.offset_left = -90
-	panel.offset_right = 90
-	panel.offset_top = -28
-	panel.offset_bottom = 28
-	_dodge_prompt.add_child(panel)
-
-	_dodge_key_label = Label.new()
-	_dodge_key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_dodge_key_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	panel.add_child(_dodge_key_label)
-
-
 func _input(event: InputEvent) -> void:
 	if not battle_active:
 		return
-
-	if _dodge_window_active and event is InputEventKey and (event as InputEventKey).pressed:
-		if event.is_action_pressed(_dodge_key_expected):
-			_dodge_succeeded_flag = true
-			_dodge_window_active = false
-			_dodge_prompt.visible = false
-			if camera_pan != null:
-				camera_pan.set_dodge_blocking(false)
-			get_viewport().set_input_as_handled()
-			return
-		if event.is_action_pressed("move_left") or event.is_action_pressed("move_right") or event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
-			get_viewport().set_input_as_handled()
-			return
 
 	if event.is_action_pressed("ui_cancel"):
 		if menu_mode == "moves" or menu_mode == "targeting":
@@ -398,18 +371,20 @@ func run_enemy_turn(actor: BattleActor) -> void:
 	if not battle_active:
 		return
 
-	# Dodge window
-	var dodged: bool = await _run_dodge_window(target)
-	if dodged:
-		battle_ui.show_message(target.get_display_name() + " dodged!")
-		await get_tree().create_timer(0.4).timeout
-		if battle_active:
-			next_turn()
-		return
+	var defense_scale: float = 1.0
+	if _defense_minigame != null and _defense_minigame.should_trigger(target, battle_logic):
+		var dodged: bool = await _defense_minigame.run()
+		if dodged:
+			battle_ui.show_message(target.get_display_name() + " dodged!")
+			await get_tree().create_timer(0.4).timeout
+			if battle_active:
+				next_turn()
+			return
+		defense_scale = BattleDefenseMinigame.FAIL_DAMAGE_SCALE
 
 	battle_ui.show_message(actor.get_display_name() + " used " + move.display_name + "!")
 	await get_tree().create_timer(battle_ui.enemy_turn_pause_seconds).timeout
-	await use_move(actor, target, move, false)
+	await use_move(actor, target, move, false, {"damage_scale": defense_scale})
 
 
 func _flash_actor_red(actor: BattleActor) -> void:
@@ -418,32 +393,13 @@ func _flash_actor_red(actor: BattleActor) -> void:
 	tween.tween_property(actor, "modulate", Color(1.0, 1.0, 1.0), 0.15)
 
 
-func _run_dodge_window(_target: BattleActor) -> bool:
-	var actions: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
-	var labels: Array[String] = ["A", "D", "W", "S"]
-	var pick: int = randi() % 4
-
-	_dodge_key_expected = actions[pick]
-	_dodge_succeeded_flag = false
-	_dodge_window_active = true
-	if camera_pan != null:
-		camera_pan.set_dodge_blocking(true)
-	_dodge_key_label.text = "Press [" + labels[pick] + "] to dodge!"
-	_dodge_prompt.visible = true
-
-	var elapsed: float = 0.0
-	while elapsed < 1.5 and _dodge_window_active:
-		await get_tree().process_frame
-		elapsed += get_process_delta_time()
-
-	_dodge_window_active = false
-	_dodge_prompt.visible = false
-	if camera_pan != null:
-		camera_pan.set_dodge_blocking(false)
-	return _dodge_succeeded_flag
-
-
-func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, is_combo: bool) -> void:
+func use_move(
+	attacker: BattleActor,
+	target: BattleActor,
+	move: BattleMoveData,
+	is_combo: bool,
+	modifiers: Dictionary = {}
+) -> void:
 	if attacker == null or target == null or move == null:
 		return
 
@@ -452,48 +408,30 @@ func use_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, 
 	_set_targeting_fade(false)
 	await attacker.play_move_animation(move)
 
-	# Mini-game
-	_minigame.run(move.minigame_type)
-	var mg: Dictionary = await _minigame.completed
+	var hit_modifiers: Dictionary = modifiers.duplicate()
+	if attacker.is_in_group("battle_players") and _attack_minigame != null:
+		var performance: Dictionary = await _attack_minigame.run_for_move(move)
+		if performance.get("grade", "") == "bad" and _combo_active:
+			battle_ui.show_message("Combo broken!")
+			await get_tree().create_timer(0.4).timeout
+			if battle_active:
+				next_turn()
+			return
+		hit_modifiers.merge(performance, true)
 
-	# Combo broken on mini-game failure
-	if not mg["success"] and _combo_active:
-		battle_ui.show_message("Combo broken!")
-		await get_tree().create_timer(0.4).timeout
-		if battle_active:
-			next_turn()
-		return
-
-	var quality_mult: float = 1.0 + mg["quality"] * 0.5
-	var hit_count: int = max(move.hit_count, 1)
-	var landed_hit: bool = false
-
-	for _hit_index in range(hit_count):
-		if target.is_defeated():
-			break
-		var result: Dictionary = battle_logic.calculate_damage(attacker, target, move)
-		if result.get("missed", false):
-			battle_ui.show_damage(target, result)
-			await get_tree().create_timer(0.25).timeout
-			continue
-
-		landed_hit = true
-		result["damage"] = roundi(float(result["damage"]) * quality_mult)
-		if result["was_crit"]:
-			_any_crit_this_turn = true
-		if move.on_hit_apply_status != "" and not result.get("status_resisted", false):
-			target.apply_status(move.on_hit_apply_status)
-
-		target.current_hp = max(target.current_hp - result["damage"], 0)
-		target.refresh_health_bar()
-		battle_ui.refresh_actor_status(target)
-		if menu_mode == "inspect" and battle_ui.get_status_actor() == target:
-			battle_ui.show_inspect(target)
-		battle_ui.show_damage(target, result)
+	var applied: Dictionary = await _combat_apply.apply_move(
+		attacker,
+		target,
+		move,
+		hit_modifiers,
+		menu_mode == "inspect"
+	)
+	if applied.get("any_crit", false):
+		_any_crit_this_turn = true
 
 	attacker.start_move_cooldown(move, not is_combo)
 
-	if not landed_hit:
+	if not applied.get("landed_hit", false):
 		if battle_active:
 			next_turn()
 		return
