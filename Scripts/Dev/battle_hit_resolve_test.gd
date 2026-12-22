@@ -26,6 +26,12 @@ func _run() -> void:
 
 	if shoot.hit_count != 1:
 		errors.append("Current moves must stay single-hit unless authored otherwise")
+	var slash: BattleMoveData = load("res://Resources/BattleMoves/SkeletonSlash.tres") as BattleMoveData
+	if slash == null or slash.hit_count != 2:
+		errors.append("Slash must be a 2 hit attack")
+	var bite_move: BattleMoveData = load("res://Resources/BattleMoves/SnakeBite.tres") as BattleMoveData
+	if bite_move == null or bite_move.hit_count != 1:
+		errors.append("Bite must stay a single-hit move")
 	if not is_equal_approx(sheriff_data.dodge_chance, 25.0) or not is_equal_approx(snake_data.dodge_chance, 25.0):
 		errors.append("Sheriff and Snake must use the temporary Dodge 25 test value")
 	var deputy_data: BattleUnitData = load("res://Resources/BattleUnits/Deputy.tres") as BattleUnitData
@@ -33,6 +39,25 @@ func _run() -> void:
 		errors.append("Deputy must use the temporary Dodge 50 test value")
 	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
 		errors.append("True hit chance must be attacker Accuracy minus target Dodge")
+
+	var slash_miss: Dictionary = logic.resolve_hit(attacker, target, slash, 0.91, 0.0, 0.0, 0.0)
+	var slash_land: Dictionary = logic.resolve_hit(attacker, target, slash, 0.0, 0.99, 0.99, 1.0)
+	if not slash_miss.get("missed", false) or slash_land.get("missed", true):
+		errors.append("Each Slash hit must roll accuracy/dodge separately")
+	var slash_resist: Dictionary = logic.resolve_hit(attacker, target, slash, 0.0, 0.99, 0.99, 0.0)
+	var slash_open: Dictionary = logic.resolve_hit(attacker, target, slash, 0.0, 0.99, 0.99, 1.0)
+	target.unit_data.resistance = 0.25
+	slash_resist = logic.resolve_hit(attacker, target, slash, 0.0, 0.99, 0.99, 0.0)
+	slash_open = logic.resolve_hit(attacker, target, slash, 0.0, 0.99, 0.99, 1.0)
+	if not slash_resist.get("status_resisted", false) or slash_open.get("status_resisted", true):
+		errors.append("Each Slash hit must roll resistance separately")
+	target.unit_data.resistance = 0.0
+	var slash_crit: Dictionary = logic.resolve_hit(attacker, target, slash, 0.0, 0.0, 0.0)
+	var slash_weak: Dictionary = logic.resolve_hit(attacker, target, slash, 0.0, 0.99, 0.0)
+	if not slash_crit.get("was_crit", false) or slash_crit.get("was_weak", true):
+		errors.append("Each Slash hit must roll crit separately")
+	if slash_weak.get("was_crit", true) or not slash_weak.get("was_weak", false):
+		errors.append("Each Slash hit must roll weak hit separately")
 
 	var miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.91, 0.0, 0.0, 0.0)
 	if not miss.get("missed", false) or int(miss.get("damage", -1)) != 0 or miss.get("was_crit", true) or miss.get("was_weak", true):
