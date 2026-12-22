@@ -241,6 +241,10 @@ func handle_wave_won() -> void:
 
 
 func _auto_advance_next_wave() -> void:
+	var transition: BattleWaveTransition = get_node_or_null("BattleWaveTransition") as BattleWaveTransition
+	if transition != null:
+		await transition.play(wave_manager.current_wave_number + 1)
+		return
 	battle_ui.show_message("Wave " + str(wave_manager.current_wave_number) + " cleared! Next wave incoming...")
 	await get_tree().create_timer(2.5).timeout
 	if wave_manager.waiting_for_wave_start:

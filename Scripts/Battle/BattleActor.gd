@@ -70,6 +70,41 @@ func play_idle() -> void:
 		sprite.play(idle)
 
 
+func play_walk() -> void:
+	var sprite := get_sprite()
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	sprite.flip_h = false
+	var walk: StringName = get_walk_animation_name()
+	if walk != StringName(""):
+		sprite.play(walk)
+		return
+	play_idle()
+
+
+func get_walk_animation_name() -> StringName:
+	var sprite := get_sprite()
+	if sprite == null or sprite.sprite_frames == null:
+		return StringName("")
+	if unit_data != null:
+		var named_walk := StringName(unit_data.display_name + "Walk")
+		if sprite.sprite_frames.has_animation(named_walk):
+			return named_walk
+	if sprite.sprite_frames.has_animation("SheriffWalk"):
+		return StringName("SheriffWalk")
+	if sprite.sprite_frames.has_animation("Walk"):
+		return StringName("Walk")
+	return StringName("")
+
+
+func is_walking() -> bool:
+	var sprite := get_sprite()
+	if sprite == null:
+		return false
+	var walk: StringName = get_walk_animation_name()
+	return walk != StringName("") and sprite.animation == walk and sprite.is_playing()
+
+
 # Plays the move's animation once, waits for it to finish, then returns to
 # idle. Falls back to a short pause when the animation is missing.
 func play_move_animation(move: BattleMoveData) -> void:
