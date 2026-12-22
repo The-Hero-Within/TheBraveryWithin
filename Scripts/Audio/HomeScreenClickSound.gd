@@ -15,6 +15,7 @@ func _ready() -> void:
 	_player.name = "ClickPlayer"
 	_player.stream = load(CLICK_PATH) as AudioStream
 	_player.volume_db = linear_to_db(VOLUME_LINEAR)
+	GameAudioSettings.assign_sfx(_player)
 	add_child(_player)
 	_connect_interactables(get_parent())
 

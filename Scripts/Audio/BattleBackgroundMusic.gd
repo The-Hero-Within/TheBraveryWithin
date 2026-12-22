@@ -17,6 +17,7 @@ func _ready() -> void:
 	_player.name = "BattleMusicPlayer"
 	_player.stream = _load_looping_stream()
 	_player.finished.connect(_on_music_finished)
+	GameAudioSettings.assign_music(_player)
 	add_child(_player)
 
 	_battle = get_parent() as BattleController
