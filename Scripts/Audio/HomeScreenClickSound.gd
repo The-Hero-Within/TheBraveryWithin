@@ -17,15 +17,12 @@ func _ready() -> void:
 	_player.volume_db = linear_to_db(VOLUME_LINEAR)
 	GameAudioSettings.assign_sfx(_player)
 	add_child(_player)
+	GameClickSounds.register(_player)
 	_connect_interactables(get_parent())
 
 
 func play_click() -> void:
-	if _player == null or _player.stream == null:
-		return
-	if _player.playing:
-		_player.stop()
-	_player.play()
+	GameClickSounds.play_exclusive(_player)
 
 
 func is_playing() -> bool:

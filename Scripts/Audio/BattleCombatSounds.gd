@@ -19,6 +19,7 @@ const PLAYER_COUNT := 4
 
 var _battle: BattleController
 var _players: Array[AudioStreamPlayer] = []
+var _interact_player: AudioStreamPlayer
 var _streams: Dictionary = {}
 var _next_player: int = 0
 var _last_played_path: String = ""
@@ -28,6 +29,11 @@ var _played_paths: PackedStringArray = []
 func _ready() -> void:
 	_battle = get_parent() as BattleController
 	_load_streams()
+	_interact_player = AudioStreamPlayer.new()
+	_interact_player.name = "InteractSoundPlayer"
+	GameAudioSettings.assign_sfx(_interact_player)
+	add_child(_interact_player)
+	GameClickSounds.register(_interact_player)
 	for index in range(PLAYER_COUNT):
 		var player := AudioStreamPlayer.new()
 		player.name = "CombatSoundPlayer%d" % index
@@ -51,9 +57,9 @@ func _input(event: InputEvent) -> void:
 
 func play_interact(actor: BattleActor) -> void:
 	if _is_sheriff(actor):
-		_play_random(SHERIFF_INTERACT_PATHS)
+		_play_interact_random(SHERIFF_INTERACT_PATHS)
 	elif _is_snake(actor):
-		_play_path(SNAKE_INTERACT_PATH)
+		_play_interact_path(SNAKE_INTERACT_PATH)
 
 
 func on_attack(attacker: BattleActor) -> void:
@@ -86,13 +92,35 @@ func clear_played_paths() -> void:
 
 
 func is_playing() -> bool:
+	if interact_is_playing():
+		return true
 	for player in _players:
 		if player != null and player.playing:
 			return true
 	return false
 
 
+func interact_is_playing() -> bool:
+	return _interact_player != null and _interact_player.playing
+
+
+func interact_playback_position() -> float:
+	if _interact_player == null:
+		return 0.0
+	return _interact_player.get_playback_position()
+
+
+func combat_playing_count() -> int:
+	var count: int = 0
+	for player in _players:
+		if player != null and player.playing:
+			count += 1
+	return count
+
+
 func current_bus() -> String:
+	if _interact_player != null:
+		return _interact_player.bus
 	if _players.is_empty() or _players[0] == null:
 		return ""
 	return _players[0].bus
@@ -123,6 +151,23 @@ func _play_random(paths: PackedStringArray) -> void:
 	if paths.is_empty():
 		return
 	_play_path(paths[randi() % paths.size()])
+
+
+func _play_interact_random(paths: PackedStringArray) -> void:
+	if paths.is_empty():
+		return
+	_play_interact_path(paths[randi() % paths.size()])
+
+
+func _play_interact_path(path: String) -> void:
+	var stream: AudioStream = _streams.get(path) as AudioStream
+	if stream == null or _interact_player == null:
+		return
+	_interact_player.stream = stream
+	GameAudioSettings.assign_sfx(_interact_player)
+	GameClickSounds.play_exclusive(_interact_player)
+	_last_played_path = path
+	_played_paths.append(path)
 
 
 func _play_path(path: String) -> void:
