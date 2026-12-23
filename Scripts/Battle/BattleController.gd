@@ -45,6 +45,7 @@ var menu_mode: String = "main"
 var pending_attacker: BattleActor = null
 var selected_move: BattleMoveData = null
 var selected_item: BattleItemData = null
+var item_turn_use: BattleItemTurnUse
 var target_candidates: Array[BattleActor] = []
 
 # Combo state — reset each turn
@@ -84,6 +85,7 @@ func _ready() -> void:
 	_combat_apply.setup(battle_logic, battle_ui)
 	party_inventory = BattlePartyInventory.new()
 	party_gold = BattlePartyGold.new()
+	item_turn_use = BattleItemTurnUse.new()
 
 	turn_ring.visible = false
 	wave_manager.actor_will_be_cleared.connect(_on_actor_will_be_cleared)
@@ -359,6 +361,8 @@ func begin_turn() -> void:
 		return
 
 	actor.tick_cooldowns()
+	if item_turn_use != null:
+		item_turn_use.reset()
 	if actor.tick_speed_bonus():
 		_recalculate_turn_order_keeping_current()
 
@@ -622,6 +626,12 @@ func _on_item_chosen(item: BattleItemData) -> void:
 func use_item(user: BattleActor, target: BattleActor, item: BattleItemData) -> void:
 	if user == null or target == null or item == null or party_inventory == null:
 		return
+	if item_turn_use != null and item_turn_use.already_used(item):
+		menu_mode = "items"
+		selected_item = null
+		_set_targeting_fade(false)
+		battle_ui.show_item_refuse(party_inventory, item_turn_use.refuse_reason(item))
+		return
 	var result: Dictionary = BattleItemUse.apply(item, target)
 	if not result.get("used", false):
 		menu_mode = "items"
@@ -630,6 +640,8 @@ func use_item(user: BattleActor, target: BattleActor, item: BattleItemData) -> v
 		battle_ui.show_item_refuse(party_inventory, str(result.get("reason", "That item cannot be used.")))
 		return
 	party_inventory.consume_item(item)
+	if item_turn_use != null:
+		item_turn_use.mark_used(item)
 	selected_item = null
 	_set_targeting_fade(false)
 	if result.get("speed_changed", false):
@@ -638,7 +650,10 @@ func use_item(user: BattleActor, target: BattleActor, item: BattleItemData) -> v
 		battle_ui.refresh_actor_status(target)
 		if battle_ui.get_status_actor() == user:
 			battle_ui.refresh_actor_status(user)
-	next_turn()
+		menu_mode = "main"
+		battle_ui.show_main_menu()
+		if current_actor != null:
+			battle_ui.show_info(battle_ui.turn_info_text(current_actor))
 
 
 func _handle_inspect_click() -> void:

@@ -114,19 +114,16 @@ func _check_live_item_use(errors: PackedStringArray) -> void:
 		errors.append("A refused item use must not spend the turn")
 
 	user.current_hp = 80
+	battle.party_inventory.add_item(potion)
 	battle.use_item(user, user, potion)
 	await process_frame
 	if user.current_hp != 100:
 		errors.append("Healing Potion must restore 25 health without exceeding max health")
-	if _owns(battle, "healing_potion"):
-		errors.append("A successful Healing Potion must consume one copy")
-	if not await _wait_for_player_turn(battle):
-		errors.append("Using an item must spend the turn and continue combat")
-		game.queue_free()
-		return
+	if not _owns(battle, "healing_potion"):
+		errors.append("A second Healing Potion copy must stay in the inventory")
+	if battle.current_actor != user or battle.menu_mode != "main":
+		errors.append("Using an item must keep the same unit's turn")
 
-	user = battle.current_actor
-	ally = _other_living_player(battle, user)
 	ally.current_bp = 50
 	battle.use_item(user, ally, juice)
 	await process_frame
@@ -134,13 +131,20 @@ func _check_live_item_use(errors: PackedStringArray) -> void:
 		errors.append("Brave Juice must grant 40 Bravery")
 	if _owns(battle, "brave_juice"):
 		errors.append("A successful Brave Juice must consume one copy")
-	if not await _wait_for_player_turn(battle):
-		errors.append("Brave Juice must spend the turn")
-		game.queue_free()
-		return
+	if battle.current_actor != user or battle.menu_mode != "main":
+		errors.append("A second different item must keep the same unit's turn")
 
-	user = battle.current_actor
-	ally = _other_living_player(battle, user)
+	var owned_before_repeat: int = battle.party_inventory.owned_items().size()
+	user.current_hp = 80
+	battle.use_item(user, user, potion)
+	await process_frame
+	if battle.party_inventory.owned_items().size() != owned_before_repeat:
+		errors.append("A second Healing Potion in the same turn must not be consumed")
+	if user.current_hp != 80:
+		errors.append("A second Healing Potion in the same turn must not heal again")
+	if battle.current_actor != user:
+		errors.append("A refused second use of the same item must not end the turn")
+
 	var ally_speed: int = ally.effective_speed()
 	battle.use_item(user, ally, sugar)
 	await process_frame
@@ -150,6 +154,17 @@ func _check_live_item_use(errors: PackedStringArray) -> void:
 		errors.append("Sugar Cube must last 3 turns")
 	if _owns(battle, "sugar_cube"):
 		errors.append("A successful Sugar Cube must consume one copy")
+	if battle.current_actor != user or battle.menu_mode != "main":
+		errors.append("After using items, the same unit must still be able to act")
+
+	var attack_btn: BaseButton = battle.battle_ui.get_node_or_null("%AttackButton") as BaseButton
+	if attack_btn == null:
+		errors.append("Attack must stay available after item use")
+	else:
+		attack_btn.pressed.emit()
+		await process_frame
+		if battle.menu_mode != "moves":
+			errors.append("After using items, the unit must still be able to attack")
 
 	game.queue_free()
 
