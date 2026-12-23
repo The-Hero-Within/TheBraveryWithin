@@ -1,13 +1,11 @@
 extends Node
 class_name BattleUiCombatToggle
 
-## Combat Q cycles battle UI: normal → targeting fade → hide except Settings → normal.
+## Combat Q toggles battle UI: fully shown or fully hidden except Settings.
 ## Attack targeting still fades the HUD. While targeting, that fade is shown;
 ## when targeting ends, the current Q state is restored.
 
-enum QState { NORMAL, FADED, HIDDEN }
-
-const FADE_MODULATE := Color(0.82, 0.82, 0.82, 0.4)
+enum QState { NORMAL, HIDDEN }
 
 @export var battle_ui_path: NodePath = NodePath("../BattleUI")
 
@@ -47,13 +45,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _advance_q_state() -> void:
-	match q_state:
-		QState.NORMAL:
-			q_state = QState.FADED
-		QState.FADED:
-			q_state = QState.HIDDEN
-		_:
-			q_state = QState.NORMAL
+	if q_state == QState.HIDDEN:
+		q_state = QState.NORMAL
+	else:
+		q_state = QState.HIDDEN
 	_apply()
 
 
@@ -62,15 +57,11 @@ func _apply() -> void:
 		return
 	if targeting_active:
 		_battle_ui.set_combat_chrome_visible(true, true)
-		_battle_ui.set_hud_modulate(FADE_MODULATE)
+		_battle_ui.set_hud_modulate(BattleTargetingFade.TARGETING_MODULATE)
 		return
-	match q_state:
-		QState.FADED:
-			_battle_ui.set_combat_chrome_visible(true, true)
-			_battle_ui.set_hud_modulate(FADE_MODULATE)
-		QState.HIDDEN:
-			_battle_ui.set_combat_chrome_visible(false, true)
-			_battle_ui.set_hud_modulate(Color.WHITE)
-		_:
-			_battle_ui.set_combat_chrome_visible(true, true)
-			_battle_ui.set_hud_modulate(Color.WHITE)
+	if q_state == QState.HIDDEN:
+		_battle_ui.set_combat_chrome_visible(false, true)
+		_battle_ui.set_hud_modulate(Color.WHITE)
+		return
+	_battle_ui.set_combat_chrome_visible(true, true)
+	_battle_ui.set_hud_modulate(Color.WHITE)
