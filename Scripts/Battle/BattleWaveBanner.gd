@@ -5,7 +5,7 @@ class_name BattleWaveBanner
 
 const VIEWPORT_WIDTH := 960.0
 const BANNER_SIZE := Vector2(280, 48)
-const DURATION_SECONDS := 2.8
+const DURATION_SECONDS := 5.2
 const MIN_SPEED := 180.0
 const EXTRA_SPEED := 520.0
 

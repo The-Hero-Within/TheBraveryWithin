@@ -83,7 +83,7 @@ func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
 		errors.append("After wave 5, the between-wave banner must say Shop")
 
 	var started: int = Time.get_ticks_msec()
-	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 6.0:
+	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 9.0:
 		await process_frame
 	if not shop.is_open():
 		errors.append("After the Shop banner, the shop encounter must open")
@@ -168,7 +168,7 @@ func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
 	if shop.is_open():
 		errors.append("Done must close the shop")
 	var leave_started: int = Time.get_ticks_msec()
-	while float(Time.get_ticks_msec() - leave_started) / 1000.0 < 8.0:
+	while float(Time.get_ticks_msec() - leave_started) / 1000.0 < 14.0:
 		if battle.wave_manager.current_wave_number >= 6 and battle.battle_active:
 			break
 		await process_frame
@@ -212,7 +212,7 @@ func _check_done_without_buying(errors: PackedStringArray) -> void:
 	await process_frame
 	await process_frame
 	var started: int = Time.get_ticks_msec()
-	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 6.0:
+	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 9.0:
 		await process_frame
 	if not shop.is_open():
 		errors.append("The shop must open before Done can be used")
@@ -225,7 +225,7 @@ func _check_done_without_buying(errors: PackedStringArray) -> void:
 	battle.battle_ui.click_shop_done()
 	await process_frame
 	var leave_started: int = Time.get_ticks_msec()
-	while float(Time.get_ticks_msec() - leave_started) / 1000.0 < 8.0:
+	while float(Time.get_ticks_msec() - leave_started) / 1000.0 < 14.0:
 		if battle.wave_manager.current_wave_number >= 6 and battle.battle_active:
 			break
 		await process_frame
@@ -270,7 +270,7 @@ func _check_shift_four_skip(errors: PackedStringArray) -> void:
 	if banner == null or banner.banner_text() != "Shop":
 		errors.append("Shift+4 from wave 1 must jump to the shop after wave 5")
 	var started: int = Time.get_ticks_msec()
-	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 6.0:
+	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 9.0:
 		await process_frame
 	if not shop.is_open():
 		errors.append("Shift+4 from wave 1 must open the shop after wave 5")
@@ -301,7 +301,7 @@ func _check_shift_four_skip(errors: PackedStringArray) -> void:
 	if banner == null or banner.banner_text() != "Shop":
 		errors.append("Shift+4 from wave 6 must jump to the shop after wave 10")
 	started = Time.get_ticks_msec()
-	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 6.0:
+	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 9.0:
 		await process_frame
 	if not shop.is_open():
 		errors.append("Shift+4 from wave 6 must open the shop after wave 10")

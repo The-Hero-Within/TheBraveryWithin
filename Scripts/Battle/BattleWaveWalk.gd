@@ -3,7 +3,7 @@ class_name BattleWaveWalk
 
 ## Between waves, living characters walk to the right. Dead characters stay put.
 
-const WALK_SPEED := 55.0
+const WALK_SPEED := 42.0
 
 var _walking: bool = false
 var _actors: Array[BattleActor] = []

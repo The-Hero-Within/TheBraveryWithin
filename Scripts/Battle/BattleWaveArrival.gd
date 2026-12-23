@@ -3,7 +3,7 @@ class_name BattleWaveArrival
 
 ## Walks or slides actors onto combat markers during the between-wave transition.
 
-const ARRIVAL_SPEED := 120.0
+const ARRIVAL_SPEED := 48.0
 const ARRIVE_DISTANCE := 0.75
 
 var _arriving: bool = false
