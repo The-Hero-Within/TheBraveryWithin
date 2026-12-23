@@ -13,6 +13,7 @@ func _run() -> void:
 	_check_schedule_and_prices(errors)
 	await _check_shop_after_wave_five(errors)
 	await _check_done_without_buying(errors)
+	await _check_shift_four_skip(errors)
 	_finish(errors)
 
 
@@ -104,16 +105,35 @@ func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
 	elif goblin.sprite_scale() != Vector2(4, 4):
 		errors.append("Shop goblin must scale 4x like the other 16x16 placeholders")
 
+	await process_frame
+	if _visible_combat_enemies(game) > 0:
+		errors.append("The shop must clear combat enemies")
+	if not _party_on_spawn_points(game, battle):
+		errors.append("The shop must place the party on the combat zone markers")
+	if goblin != null and _goblin_overlaps_party(goblin, battle):
+		errors.append("The shop goblin must not overlap party sprites")
+
 	var turn_strip: CanvasItem = battle.battle_ui.get_node_or_null("%TurnOrderStrip") as CanvasItem
 	if turn_strip != null and turn_strip.visible:
 		errors.append("The shop must hide turn order")
 
+	if battle.battle_ui.shop_gold_text() != BattleShopList.gold_text_for(battle.party_gold.amount):
+		errors.append("When the shop opens, the description box must show gold earned so far")
+	if battle.battle_ui.listed_shop_texts().size() != 0:
+		errors.append("The shop listings must stay closed until the shopkeeper is clicked")
+
+	_click_goblin(game, goblin)
 	await process_frame
+	await process_frame
+	if not shop.is_shop_panel_open():
+		errors.append("Clicking the shopkeeper must open the shop in the description box")
 	var listed: PackedStringArray = battle.battle_ui.listed_shop_texts()
 	if listed.size() < 3 or listed.size() > 5:
 		errors.append("The open shop must show 3 to 5 shop listings")
 	elif listed[0].split(" ").size() < 2:
 		errors.append("Each shop listing must show its price")
+	if battle.battle_ui.shop_gold_text() != BattleShopList.gold_text_for(battle.party_gold.amount):
+		errors.append("The open shop must keep showing gold earned so far")
 	var done_label: Label = battle.battle_ui.shop_done_label()
 	if done_label == null or done_label.text != "Done":
 		errors.append("The shop description box must show a Done button")
@@ -198,6 +218,9 @@ func _check_done_without_buying(errors: PackedStringArray) -> void:
 		errors.append("The shop must open before Done can be used")
 		game.queue_free()
 		return
+	_click_goblin(game, shop.goblin())
+	await process_frame
+	await process_frame
 	var owned_before: int = battle.party_inventory.owned_items().size()
 	battle.battle_ui.click_shop_done()
 	await process_frame
@@ -211,6 +234,154 @@ func _check_done_without_buying(errors: PackedStringArray) -> void:
 	if battle.party_inventory.owned_items().size() != owned_before:
 		errors.append("Leaving with Done must not require a purchase")
 	game.queue_free()
+
+
+func _check_shift_four_skip(errors: PackedStringArray) -> void:
+	var game_scene: PackedScene = load("res://Scenes/game.tscn")
+	if game_scene == null:
+		errors.append("Failed to load game.tscn for the Shift+4 shop skip")
+		return
+	var game: Node = game_scene.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+
+	var battle: BattleController = game as BattleController
+	var transition: BattleWaveTransition = game.get_node_or_null("BattleWaveTransition") as BattleWaveTransition
+	var shop: BattleShopEncounter = game.get_node_or_null("BattleShopEncounter") as BattleShopEncounter
+	var skip: BattleShopSkipHotkey = game.get_node_or_null("BattleShopSkipHotkey") as BattleShopSkipHotkey
+	if battle == null or transition == null or shop == null or skip == null:
+		errors.append("Shift+4 shop skip needs the isolated skip hotkey")
+		game.queue_free()
+		return
+
+	battle.start_battle()
+	await process_frame
+	await process_frame
+	if battle.wave_manager.current_wave_number != 1:
+		errors.append("Shift+4 skip test must start on wave 1")
+		game.queue_free()
+		return
+
+	_press_shift_four()
+	await process_frame
+	await process_frame
+	var banner: BattleWaveBanner = transition.banner()
+	if banner == null or banner.banner_text() != "Shop":
+		errors.append("Shift+4 from wave 1 must jump to the shop after wave 5")
+	var started: int = Time.get_ticks_msec()
+	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 6.0:
+		await process_frame
+	if not shop.is_open():
+		errors.append("Shift+4 from wave 1 must open the shop after wave 5")
+	if battle.wave_manager.current_wave_number != 5:
+		errors.append("Shift+4 from wave 1 must treat the cleared wave as wave 5")
+	game.queue_free()
+	await process_frame
+
+	game = game_scene.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+	battle = game as BattleController
+	transition = game.get_node_or_null("BattleWaveTransition") as BattleWaveTransition
+	shop = game.get_node_or_null("BattleShopEncounter") as BattleShopEncounter
+	if battle == null or transition == null or shop == null:
+		errors.append("Shift+4 wave 6 skip needs the shop encounter")
+		game.queue_free()
+		return
+	battle.start_battle()
+	await process_frame
+	await process_frame
+	battle.wave_manager.current_wave_number = 6
+	_press_shift_four()
+	await process_frame
+	await process_frame
+	banner = transition.banner()
+	if banner == null or banner.banner_text() != "Shop":
+		errors.append("Shift+4 from wave 6 must jump to the shop after wave 10")
+	started = Time.get_ticks_msec()
+	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 6.0:
+		await process_frame
+	if not shop.is_open():
+		errors.append("Shift+4 from wave 6 must open the shop after wave 10")
+	if battle.wave_manager.current_wave_number != 10:
+		errors.append("Shift+4 from wave 6 must treat the cleared wave as wave 10")
+	game.queue_free()
+
+
+func _visible_combat_enemies(game: Node) -> int:
+	var count: int = 0
+	for node in game.get_tree().get_nodes_in_group("battle_enemies"):
+		if node == null or node.is_queued_for_deletion():
+			continue
+		if game.is_ancestor_of(node) and node is CanvasItem and (node as CanvasItem).visible:
+			count += 1
+	return count
+
+
+func _party_on_spawn_points(game: Node, battle: BattleController) -> bool:
+	var sheriff: Node2D = game.get_node_or_null("Sheriff") as Node2D
+	var deputy: Node2D = game.get_node_or_null("Deputy") as Node2D
+	var point1: Node2D = game.get_node_or_null("BattleSpawnPoints/PlayerPoint1") as Node2D
+	var point2: Node2D = game.get_node_or_null("BattleSpawnPoints/PlayerPoint2") as Node2D
+	if sheriff == null or deputy == null or point1 == null or point2 == null:
+		return false
+	return sheriff.global_position.distance_to(point1.global_position) <= 0.5 and deputy.global_position.distance_to(point2.global_position) <= 0.5
+
+
+func _goblin_overlaps_party(goblin: BattleShopGoblin, battle: BattleController) -> bool:
+	for actor in battle.player_actors:
+		if actor == null or not actor.visible:
+			continue
+		if goblin.global_position.distance_to(actor.global_position) < 48.0:
+			return true
+	return false
+
+
+func _click_goblin(game: Node, goblin: BattleShopGoblin) -> void:
+	if goblin == null:
+		return
+	var camera: Camera2D = game.get_node_or_null("Camera2D") as Camera2D
+	if camera == null:
+		return
+	var viewport_size: Vector2 = root.get_visible_rect().size
+	var screen: Vector2 = (goblin.global_position - camera.get_screen_center_position()) * camera.zoom + viewport_size * 0.5
+	var position: Vector2 = screen
+	var window_size: Vector2 = Vector2(DisplayServer.window_get_size())
+	if window_size.x > 0.0 and window_size.y > 0.0 and viewport_size.x > 0.0 and viewport_size.y > 0.0:
+		position = Vector2(screen.x * window_size.x / viewport_size.x, screen.y * window_size.y / viewport_size.y)
+	var motion := InputEventMouseMotion.new()
+	motion.position = position
+	motion.global_position = position
+	Input.parse_input_event(motion)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = position
+	press.global_position = position
+	Input.parse_input_event(press)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = position
+	release.global_position = position
+	Input.parse_input_event(release)
+
+
+func _press_shift_four() -> void:
+	var press := InputEventKey.new()
+	press.keycode = KEY_4
+	press.physical_keycode = KEY_4
+	press.pressed = true
+	press.shift_pressed = true
+	Input.parse_input_event(press)
+	var release := InputEventKey.new()
+	release.keycode = KEY_4
+	release.physical_keycode = KEY_4
+	release.pressed = false
+	release.shift_pressed = true
+	Input.parse_input_event(release)
 
 
 func _finish(errors: PackedStringArray) -> void:

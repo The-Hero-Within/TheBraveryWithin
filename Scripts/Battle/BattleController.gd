@@ -90,6 +90,9 @@ func _ready() -> void:
 	shop.name = "BattleShopEncounter"
 	add_child(shop)
 	shop.setup(self)
+	var shop_skip := BattleShopSkipHotkey.new()
+	shop_skip.name = "BattleShopSkipHotkey"
+	add_child(shop_skip)
 
 	turn_ring.visible = false
 	wave_manager.actor_will_be_cleared.connect(_on_actor_will_be_cleared)
@@ -513,7 +516,21 @@ func use_move(
 
 	if target.is_defeated():
 		if enemy_actors.has(target):
-			BattleDefeatRewards.award_enemy_death(target, party_gold, party_inventory, battle_ui)
+			var rewards: Dictionary = BattleDefeatRewards.award_enemy_death(
+				target,
+				party_gold,
+				party_inventory,
+				battle_ui,
+				-1,
+				false,
+				null,
+				false
+			)
+			await BattleCombatPopupQueue.show_gold_after_hit(
+				battle_ui,
+				target,
+				int(rewards.get("gold", 0))
+			)
 		await get_tree().create_timer(0.45).timeout
 		player_actors.erase(target)
 		enemy_actors.erase(target)

@@ -11,6 +11,7 @@ const LINE_SEPARATION: int = 2
 
 var _listings: Array[Dictionary] = []
 var _lines: VBoxContainer
+var _gold_label: Label
 var _done_button: Button
 var _done_label: Label
 
@@ -20,14 +21,17 @@ func setup() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	_ensure_lines()
+	_ensure_gold_label()
 	_ensure_done_button()
 	visible = false
 
 
-func show_listings(listings: Array[Dictionary]) -> void:
+func show_listings(listings: Array[Dictionary], gold_amount: int = 0) -> void:
 	_ensure_lines()
+	_ensure_gold_label()
 	_clear_lines()
 	_listings.clear()
+	set_gold_amount(gold_amount)
 	for listing in listings:
 		_listings.append(listing)
 		_lines.add_child(_make_line(_listings.size() - 1, listing))
@@ -42,7 +46,26 @@ func hide_listings() -> void:
 	_listings.clear()
 	if _done_button != null:
 		_done_button.visible = false
+	if _gold_label != null:
+		_gold_label.visible = false
 	visible = false
+
+
+func set_gold_amount(gold_amount: int) -> void:
+	_ensure_gold_label()
+	if _gold_label != null:
+		_gold_label.text = gold_text_for(gold_amount)
+		_gold_label.visible = true
+
+
+func gold_text() -> String:
+	if _gold_label == null:
+		return ""
+	return _gold_label.text
+
+
+static func gold_text_for(gold_amount: int) -> String:
+	return "Gold: %d" % gold_amount
 
 
 func listed_texts() -> PackedStringArray:
@@ -83,9 +106,23 @@ func _ensure_lines() -> void:
 	_lines.name = "ShopLines"
 	_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lines.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lines.offset_top = 18.0
 	_lines.offset_bottom = -20.0
 	_lines.add_theme_constant_override("separation", LINE_SEPARATION)
 	add_child(_lines)
+
+
+func _ensure_gold_label() -> void:
+	if _gold_label != null:
+		return
+	_gold_label = Label.new()
+	_gold_label.name = "ShopGold"
+	_gold_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gold_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_gold_label.offset_right = 200.0
+	_gold_label.offset_bottom = 16.0
+	BraveryUITypography.apply_description_label(_gold_label)
+	add_child(_gold_label)
 
 
 func _ensure_done_button() -> void:

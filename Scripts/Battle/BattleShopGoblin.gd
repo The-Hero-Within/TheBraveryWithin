@@ -32,7 +32,13 @@ func hide_goblin() -> void:
 func contains_point(world_position: Vector2) -> bool:
 	if not visible:
 		return false
-	return global_position.distance_to(world_position) <= CLICK_RADIUS
+	if global_position.distance_to(world_position) <= CLICK_RADIUS:
+		return true
+	if _label != null:
+		var label_rect := Rect2(global_position + _label.position, _label.size)
+		if label_rect.has_point(world_position):
+			return true
+	return false
 
 
 func click_text() -> String:

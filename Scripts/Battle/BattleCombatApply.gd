@@ -45,8 +45,10 @@ func apply_move(
 		landed_hit = true
 		if result.get("was_crit", false):
 			any_crit = true
+		var applied_status: bool = false
 		if move.on_hit_apply_status != "" and not result.get("status_resisted", false):
 			target.apply_status(move.on_hit_apply_status)
+			applied_status = true
 
 		var damage: int = int(result.get("damage", 0))
 		target.current_hp = max(target.current_hp - damage, 0)
@@ -59,6 +61,12 @@ func apply_move(
 			if inspecting and battle_ui.get_status_actor() == target:
 				battle_ui.show_inspect(target)
 			battle_ui.show_damage(target, result)
+		if applied_status:
+			await BattleCombatPopupQueue.show_status_words(
+				battle_ui,
+				target,
+				BattleCombatPopupQueue.applied_status_words(move, result)
+			)
 
 	return {"landed_hit": landed_hit, "any_crit": any_crit}
 

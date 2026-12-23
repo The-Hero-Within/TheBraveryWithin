@@ -322,7 +322,19 @@ func hide_turn_order() -> void:
 	_set_turn_slot_markers_visible(false)
 
 
-func show_shop_list(listings: Array[Dictionary]) -> void:
+func show_shop_gold(gold_amount: int) -> void:
+	if not _hud_visible:
+		return
+	_display_mode = "shop_gold"
+	_hide_move_list()
+	_hide_item_list()
+	_hide_shop_list()
+	_set_action_buttons_visible(false)
+	_set_info_text(BattleShopList.gold_text_for(gold_amount))
+	_set_info_panel_visible(true)
+
+
+func show_shop_list(listings: Array[Dictionary], gold_amount: int = 0) -> void:
 	if not _hud_visible:
 		return
 	_display_mode = "shop"
@@ -331,9 +343,24 @@ func show_shop_list(listings: Array[Dictionary]) -> void:
 	_set_action_buttons_visible(false)
 	_set_info_text("")
 	if _shop_list != null:
-		_shop_list.show_listings(listings)
+		_shop_list.show_listings(listings, gold_amount)
 		_set_chrome_visible(_shop_list, true)
 	_set_info_panel_visible(true)
+
+
+func refresh_shop_gold(gold_amount: int) -> void:
+	if _shop_list != null and _display_mode == "shop":
+		_shop_list.set_gold_amount(gold_amount)
+	elif _display_mode == "shop_gold":
+		_set_info_text(BattleShopList.gold_text_for(gold_amount))
+
+
+func shop_gold_text() -> String:
+	if _shop_list != null and _shop_list.visible:
+		return _shop_list.gold_text()
+	if _description_label != null:
+		return _description_label.text
+	return ""
 
 
 func listed_shop_texts() -> PackedStringArray:
@@ -684,6 +711,12 @@ func show_gold(target: BattleActor, amount: int) -> void:
 	if target == null or amount <= 0:
 		return
 	_show_floater(target, BattleGoldAward.popup_text(amount), Color(1.0, 0.85, 0.2, 1.0))
+
+
+func show_status_word(target: BattleActor, word: String) -> void:
+	if target == null or word == "":
+		return
+	_show_floater(target, word, Color(0.75, 0.9, 1.0, 1.0))
 
 
 func _show_floater(target: BattleActor, text: String, color: Color) -> void:

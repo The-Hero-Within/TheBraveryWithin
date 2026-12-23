@@ -4,7 +4,7 @@ class_name BattleShopEncounter
 ## Peaceful shop after every fifth cleared wave.
 ## Done leaves the shop and continues the existing between-wave flow.
 
-const SPAWN_POINT_NAME := "EnemyPoint1"
+const SPAWN_INDEX := 0
 
 var _battle: BattleController
 var _goblin: BattleShopGoblin
@@ -19,11 +19,15 @@ func setup(battle: BattleController) -> void:
 	_goblin.setup()
 	if _battle != null:
 		_battle.add_child(_goblin)
-	set_process_unhandled_input(true)
+	set_process_input(true)
 
 
 func is_open() -> bool:
 	return _open
+
+
+func is_shop_panel_open() -> bool:
+	return _shop_visible
 
 
 func goblin() -> BattleShopGoblin:
@@ -40,16 +44,16 @@ func open_shop() -> void:
 	_open = true
 	_shop_visible = false
 	_listings = BattleShopStock.roll_listings()
-	_place_goblin()
+	_setup_shop_zone()
 	_show_peaceful_hud()
-	open_shop_panel()
+	_show_shop_gold()
 
 
 func open_shop_panel() -> void:
 	if not _open or _battle == null or _battle.battle_ui == null:
 		return
 	_shop_visible = true
-	_battle.battle_ui.show_shop_list(_listings)
+	_battle.battle_ui.show_shop_list(_listings, _gold_amount())
 
 
 func buy_listing(index: int) -> bool:
@@ -63,6 +67,8 @@ func buy_listing(index: int) -> bool:
 	if not _battle.party_gold.spend(price):
 		return false
 	_battle.party_inventory.add_item(item)
+	if _shop_visible and _battle.battle_ui != null:
+		_battle.battle_ui.refresh_shop_gold(_gold_amount())
 	return true
 
 
@@ -87,17 +93,26 @@ func leave_shop() -> void:
 		_battle.start_next_wave()
 
 
-func _place_goblin() -> void:
-	if _goblin == null or _battle == null:
+func _setup_shop_zone() -> void:
+	if _battle == null:
 		return
 	var spawn_points: BattleSpawnPoints = _battle.get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
-	var point: Node2D = null
 	if spawn_points != null:
-		point = spawn_points.get_node_or_null(SPAWN_POINT_NAME) as Node2D
-	if point != null:
-		_goblin.appear_at(point.global_position)
-	else:
-		_goblin.appear_at(_battle.global_position)
+		spawn_points.place_players(_battle)
+	if _battle.wave_manager != null:
+		_battle.wave_manager.clear_all_enemies()
+	_battle.enemy_actors.clear()
+	_place_goblin(spawn_points)
+
+
+func _place_goblin(spawn_points: BattleSpawnPoints) -> void:
+	if _goblin == null or _battle == null:
+		return
+	if spawn_points != null:
+		spawn_points.place_enemy(_goblin, SPAWN_INDEX)
+		_goblin.visible = true
+		return
+	_goblin.appear_at(_battle.global_position)
 
 
 func _show_peaceful_hud() -> void:
@@ -110,7 +125,19 @@ func _show_peaceful_hud() -> void:
 	_battle.battle_ui.hide_turn_order()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _show_shop_gold() -> void:
+	if _battle == null or _battle.battle_ui == null:
+		return
+	_battle.battle_ui.show_shop_gold(_gold_amount())
+
+
+func _gold_amount() -> int:
+	if _battle == null or _battle.party_gold == null:
+		return 0
+	return _battle.party_gold.amount
+
+
+func _input(event: InputEvent) -> void:
 	if not _open or _goblin == null or _battle == null:
 		return
 	if not (event is InputEventMouseButton):
