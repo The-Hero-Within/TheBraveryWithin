@@ -28,9 +28,38 @@ func _apply_battle_sprite_scale() -> void:
 	var s: float = UILayoutConstants.BATTLE_SPRITE_SCALE
 	if s <= 0.0:
 		return
-	for child in get_children():
-		if child is AnimatedSprite2D:
-			(child as AnimatedSprite2D).scale = Vector2(s, s)
+	var sprite: AnimatedSprite2D = get_sprite()
+	if sprite == null:
+		return
+	if is_in_group("battle_enemies"):
+		var frame_size: float = _idle_frame_size(sprite)
+		if frame_size > 0.0 and frame_size < UILayoutConstants.SHERIFF_FRAME_SIZE:
+			s = UILayoutConstants.SHERIFF_FRAME_SIZE / frame_size
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_place_health_bar_under_sprite(sprite, frame_size * s)
+	sprite.scale = Vector2(s, s)
+
+
+func _idle_frame_size(sprite: AnimatedSprite2D) -> float:
+	if sprite == null or sprite.sprite_frames == null:
+		return 0.0
+	var idle: StringName = sprite.animation
+	if idle == StringName("") or not sprite.sprite_frames.has_animation(idle):
+		if sprite.sprite_frames.get_animation_names().is_empty():
+			return 0.0
+		idle = sprite.sprite_frames.get_animation_names()[0]
+	if sprite.sprite_frames.get_frame_count(idle) <= 0:
+		return 0.0
+	var frame: Texture2D = sprite.sprite_frames.get_frame_texture(idle, 0)
+	if frame == null:
+		return 0.0
+	return float(max(frame.get_width(), frame.get_height()))
+
+
+func _place_health_bar_under_sprite(sprite: AnimatedSprite2D, drawn_size: float) -> void:
+	if health_bar == null or sprite == null or drawn_size <= 0.0:
+		return
+	health_bar.position.y = sprite.position.y + drawn_size * 0.5 + 2.0
 
 
 func refresh_health_bar() -> void:

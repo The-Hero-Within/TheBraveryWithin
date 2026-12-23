@@ -32,7 +32,7 @@ func _ready() -> void:
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_ambiance_slider.value_changed.connect(_on_ambiance_changed)
 	_close_button.pressed.connect(hide_menu)
-	_main_menu_button.pressed.connect(_on_main_menu_pressed)
+	_configure_exit_button()
 	_sync_from_settings()
 
 
@@ -82,6 +82,37 @@ func _on_ambiance_changed(value: float) -> void:
 	if _syncing:
 		return
 	GameAudioSettings.set_ambiance_volume(value)
+
+
+func uses_quit_button() -> bool:
+	return _is_home_screen()
+
+
+func exit_button_text() -> String:
+	if _main_menu_button == null:
+		return ""
+	return _main_menu_button.text
+
+
+func _configure_exit_button() -> void:
+	if _main_menu_button == null:
+		return
+	if _is_home_screen():
+		_main_menu_button.text = "Quit"
+		_main_menu_button.pressed.connect(_on_quit_pressed)
+		return
+	_main_menu_button.text = "Main Menu"
+	_main_menu_button.pressed.connect(_on_main_menu_pressed)
+
+
+func _is_home_screen() -> bool:
+	var host: Node = get_parent()
+	return host != null and host.scene_file_path == MAIN_MENU_SCENE
+
+
+func _on_quit_pressed() -> void:
+	hide_menu()
+	get_tree().quit()
 
 
 func _on_main_menu_pressed() -> void:

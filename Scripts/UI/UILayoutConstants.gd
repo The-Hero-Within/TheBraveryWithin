@@ -27,5 +27,7 @@ const BATTLE_CAMERA_TURN_BLEND: float = 0.15
 const BATTLE_CAMERA_EASE_SECONDS: float = 0.35
 ## World sprites stay at native size; camera zoom applies the shared 2× art scale.
 const BATTLE_SPRITE_SCALE: float = 1.0
+## Finished Sheriff frames are 64×64. Smaller monster placeholders scale up to that world size.
+const SHERIFF_FRAME_SIZE: float = 64.0
 
 ## Battle HUD geometry lives in `BattleHudLayout.gd` (locked to `Scenes/BattleUI.tscn`).

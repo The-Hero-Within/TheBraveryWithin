@@ -35,7 +35,7 @@ func _check_home_settings(errors: PackedStringArray) -> void:
 	await process_frame
 	if not settings_menu.is_menu_visible():
 		errors.append("Home Settings must open the settings menu")
-	_check_settings_text(settings_menu, errors, "Home settings")
+	_check_settings_text(settings_menu, errors, "Home settings", true)
 	menu.queue_free()
 	await process_frame
 
@@ -80,7 +80,7 @@ func _check_battle_settings_and_game_over(errors: PackedStringArray) -> void:
 	await process_frame
 	if not settings_menu.is_menu_visible():
 		errors.append("Battle Settings must open the settings menu")
-	_check_settings_text(settings_menu, errors, "Battle settings")
+	_check_settings_text(settings_menu, errors, "Battle settings", false)
 
 	if attack_btn != null and attack_btn.get_theme_color(&"font_color").is_equal_approx(Color("#ffffff")) and not attack_color.is_equal_approx(Color("#ffffff")):
 		errors.append("Battle Attack text must stay unchanged")
@@ -100,14 +100,15 @@ func _check_battle_settings_and_game_over(errors: PackedStringArray) -> void:
 	await process_frame
 
 
-func _check_settings_text(settings_menu: SettingsMenu, errors: PackedStringArray, prefix: String) -> void:
+func _check_settings_text(settings_menu: SettingsMenu, errors: PackedStringArray, prefix: String, home_screen: bool) -> void:
 	_check_white_label(settings_menu.get_node_or_null("%TitleLabel") as Label, errors, prefix + " title")
 	_check_white_label(settings_menu.get_node_or_null("%MusicLabel") as Label, errors, prefix + " Music")
 	_check_white_label(settings_menu.get_node_or_null("%SfxLabel") as Label, errors, prefix + " Sound Effects")
 	_check_white_label(settings_menu.get_node_or_null("%AmbianceLabel") as Label, errors, prefix + " Ambiance")
 	_check_white_button(settings_menu.get_node_or_null("%MuteCheck") as BaseButton, errors, prefix + " Mute")
 	_check_white_button(settings_menu.get_node_or_null("%CloseButton") as BaseButton, errors, prefix + " Close")
-	_check_white_button(settings_menu.get_node_or_null("%MainMenuButton") as BaseButton, errors, prefix + " Main Menu")
+	var exit_label: String = "Quit" if home_screen else "Main Menu"
+	_check_white_button(settings_menu.get_node_or_null("%MainMenuButton") as BaseButton, errors, prefix + " " + exit_label)
 
 
 func _check_white_label(label: Label, errors: PackedStringArray, name: String) -> void:

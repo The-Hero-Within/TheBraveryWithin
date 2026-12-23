@@ -44,7 +44,7 @@ func _check_home_settings(errors: PackedStringArray) -> void:
 		menu.queue_free()
 		return
 
-	_check_menu_controls(settings_menu, errors)
+	_check_menu_controls(settings_menu, errors, true)
 	await _check_mute_and_sliders(settings_menu, errors)
 
 	var close_btn: BaseButton = settings_menu.get_node_or_null("%CloseButton") as BaseButton
@@ -59,17 +59,15 @@ func _check_home_settings(errors: PackedStringArray) -> void:
 
 	settings_menu.show_menu()
 	await process_frame
-	var main_menu_btn: BaseButton = settings_menu.get_node_or_null("%MainMenuButton") as BaseButton
-	if main_menu_btn == null:
-		errors.append("Settings menu must keep Main Menu")
-	else:
-		_click_control(main_menu_btn)
-		await process_frame
-		await process_frame
-		if current_scene == null or current_scene.scene_file_path != "res://Scenes/MainMenu.tscn":
-			errors.append("Main Menu from home settings must stay on the home screen")
-		elif settings_menu.is_menu_visible():
-			errors.append("Main Menu must close the settings menu")
+	var quit_btn: BaseButton = settings_menu.get_node_or_null("%MainMenuButton") as BaseButton
+	if quit_btn == null:
+		errors.append("Home settings menu must keep the exit button")
+	elif quit_btn.text != "Quit":
+		errors.append("Home settings must replace Main Menu with Quit")
+	elif not settings_menu.uses_quit_button():
+		errors.append("Home settings Quit must close the game")
+	if quit_btn != null and quit_btn.text == "Main Menu":
+		errors.append("Home settings must not keep the Main Menu button")
 
 	if is_instance_valid(menu):
 		menu.queue_free()
@@ -120,7 +118,7 @@ func _check_battle_settings(errors: PackedStringArray) -> void:
 		game.queue_free()
 		return
 
-	_check_menu_controls(settings_menu, errors)
+	_check_menu_controls(settings_menu, errors, false)
 	await _check_mute_and_sliders(settings_menu, errors)
 	if not music.is_playing():
 		errors.append("Mute and sliders must leave battle music playing")
@@ -140,6 +138,10 @@ func _check_battle_settings(errors: PackedStringArray) -> void:
 		errors.append("Battle settings menu must keep Main Menu")
 		game.queue_free()
 		return
+	if main_menu_btn.text != "Main Menu":
+		errors.append("Battle settings must keep the Main Menu button")
+	if settings_menu.uses_quit_button():
+		errors.append("Battle settings must not replace Main Menu with Quit")
 	_click_control(main_menu_btn)
 	await process_frame
 	await process_frame
@@ -150,7 +152,7 @@ func _check_battle_settings(errors: PackedStringArray) -> void:
 		errors.append("Leaving battle through Main Menu must stop battle music")
 
 
-func _check_menu_controls(settings_menu: SettingsMenu, errors: PackedStringArray) -> void:
+func _check_menu_controls(settings_menu: SettingsMenu, errors: PackedStringArray, home_screen: bool) -> void:
 	if settings_menu.get_node_or_null("%MuteCheck") == null:
 		errors.append("Settings menu must keep Mute")
 	if settings_menu.get_node_or_null("%MusicSlider") == null:
@@ -161,8 +163,13 @@ func _check_menu_controls(settings_menu: SettingsMenu, errors: PackedStringArray
 		errors.append("Settings menu must keep the Ambiance slider")
 	if settings_menu.get_node_or_null("%CloseButton") == null:
 		errors.append("Settings menu must keep Close")
-	if settings_menu.get_node_or_null("%MainMenuButton") == null:
-		errors.append("Settings menu must keep Main Menu")
+	var exit_btn: BaseButton = settings_menu.get_node_or_null("%MainMenuButton") as BaseButton
+	if exit_btn == null:
+		errors.append("Settings menu must keep the exit button")
+	elif home_screen and exit_btn.text != "Quit":
+		errors.append("Home settings must show Quit")
+	elif not home_screen and exit_btn.text != "Main Menu":
+		errors.append("Battle settings must show Main Menu")
 	var title: Label = settings_menu.get_node_or_null("%TitleLabel") as Label
 	if title == null or title.label_settings == null or title.label_settings.font == null:
 		errors.append("Settings labels must keep a readable font")
