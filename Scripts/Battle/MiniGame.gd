@@ -166,12 +166,12 @@ func _resolve(timed_out: bool) -> void:
 		_result_label.text = "Miss!"
 		_cursor.color = Color(1.0, 0.2, 0.2)
 
-	await get_tree().create_timer(0.4).timeout
-	visible = false
-	_cursor.color = Color(1.0, 0.9, 0.1)
 	completed.emit({
 		"success": success,
 		"quality": quality,
 		"grade": grade,
 		"timed_out": timed_out,
 	})
+	await get_tree().create_timer(0.4).timeout
+	visible = false
+	_cursor.color = Color(1.0, 0.9, 0.1)

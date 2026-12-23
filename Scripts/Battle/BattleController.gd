@@ -420,10 +420,16 @@ func use_move(
 	battle_ui.hide_ui()
 	menu_mode = "busy"
 	_set_targeting_fade(false)
+
+	var combat_sounds: BattleCombatSounds = get_node_or_null("BattleCombatSounds") as BattleCombatSounds
+	var player_attack_minigame: bool = attacker.is_in_group("battle_players") and _attack_minigame != null and _attack_minigame.has_minigame(move)
+	if not player_attack_minigame and combat_sounds != null:
+		combat_sounds.on_attack(attacker)
+
 	await BattleMinigameTiming.wait_declare_pause(get_tree())
 
 	var hit_modifiers: Dictionary = modifiers.duplicate()
-	if attacker.is_in_group("battle_players") and _attack_minigame != null and _attack_minigame.has_minigame(move):
+	if player_attack_minigame:
 		var performance: Dictionary = await _attack_minigame.run_for_move(move)
 		if performance.get("timed_out", false):
 			battle_ui.show_damage(target, {"missed": true})
@@ -439,10 +445,8 @@ func use_move(
 				next_turn()
 			return
 		hit_modifiers.merge(performance, true)
-
-	var combat_sounds: BattleCombatSounds = get_node_or_null("BattleCombatSounds") as BattleCombatSounds
-	if combat_sounds != null:
-		combat_sounds.on_attack(attacker)
+		if combat_sounds != null:
+			combat_sounds.on_attack(attacker)
 
 	await attacker.play_move_animation(move)
 

@@ -16,6 +16,7 @@ const SHERIFF_SHOOT_PATH := "res://Assets/Audio/Sheriff-Shooting.wav"
 const SNAKE_DAMAGE_PATH := "res://Assets/Audio/Snake-Damage.wav"
 const SNAKE_INTERACT_PATH := "res://Assets/Audio/Snake-Interact.wav"
 const PLAYER_COUNT := 4
+const COMBAT_VOLUME_LINEAR := 1.0
 
 var _battle: BattleController
 var _players: Array[AudioStreamPlayer] = []
@@ -31,12 +32,14 @@ func _ready() -> void:
 	_load_streams()
 	_interact_player = AudioStreamPlayer.new()
 	_interact_player.name = "InteractSoundPlayer"
+	_interact_player.volume_db = linear_to_db(COMBAT_VOLUME_LINEAR)
 	GameAudioSettings.assign_sfx(_interact_player)
 	add_child(_interact_player)
 	GameClickSounds.register(_interact_player)
 	for index in range(PLAYER_COUNT):
 		var player := AudioStreamPlayer.new()
 		player.name = "CombatSoundPlayer%d" % index
+		player.volume_db = linear_to_db(COMBAT_VOLUME_LINEAR)
 		GameAudioSettings.assign_sfx(player)
 		add_child(player)
 		_players.append(player)
@@ -118,6 +121,26 @@ func combat_playing_count() -> int:
 	return count
 
 
+func combat_volume_linear() -> float:
+	if _players.is_empty() or _players[0] == null:
+		return 0.0
+	return db_to_linear(_players[0].volume_db)
+
+
+func interact_volume_linear() -> float:
+	if _interact_player == null:
+		return 0.0
+	return db_to_linear(_interact_player.volume_db)
+
+
+func combat_playback_position() -> float:
+	var stream: AudioStream = _streams.get(_last_played_path) as AudioStream
+	for player in _players:
+		if player != null and player.playing and (stream == null or player.stream == stream):
+			return player.get_playback_position()
+	return 0.0
+
+
 func current_bus() -> String:
 	if _interact_player != null:
 		return _interact_player.bus
@@ -164,6 +187,7 @@ func _play_interact_path(path: String) -> void:
 	if stream == null or _interact_player == null:
 		return
 	_interact_player.stream = stream
+	_interact_player.volume_db = linear_to_db(COMBAT_VOLUME_LINEAR)
 	GameAudioSettings.assign_sfx(_interact_player)
 	GameClickSounds.play_exclusive(_interact_player)
 	_last_played_path = path
@@ -179,6 +203,7 @@ func _play_path(path: String) -> void:
 	if player.playing:
 		player.stop()
 	player.stream = stream
+	player.volume_db = linear_to_db(COMBAT_VOLUME_LINEAR)
 	GameAudioSettings.assign_sfx(player)
 	player.play()
 	_last_played_path = path
