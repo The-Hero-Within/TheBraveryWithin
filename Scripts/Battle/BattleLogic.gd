@@ -72,7 +72,9 @@ func resolve_hit(
 
 	var accuracy_bonus: float = float(modifiers.get("accuracy_bonus", 0.0))
 	if not modifiers.get("guaranteed_hit", false) and hit_roll > true_hit_chance(attacker, target, accuracy_bonus):
-		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "dodged": false, "status_resisted": true}
+		var accuracy_chance: float = clampf(percent_chance(attacker.unit_data.accuracy) + accuracy_bonus, 0.0, 1.0)
+		var dodged: bool = hit_roll <= accuracy_chance and percent_chance(target.unit_data.dodge_chance) > 0.0
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "dodged": dodged, "status_resisted": true}
 
 	var status_resisted: bool = resist_roll < status_resist_chance(attacker, target)
 

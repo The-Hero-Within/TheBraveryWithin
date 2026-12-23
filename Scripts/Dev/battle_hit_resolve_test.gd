@@ -68,8 +68,8 @@ func _run() -> void:
 		errors.append("A miss with Dodge 0 must stay a real miss")
 	target.unit_data.dodge_chance = 25.0
 	var dodge_band_miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.70, 0.0, 0.0, 1.0)
-	if not dodge_band_miss.get("missed", false) or dodge_band_miss.get("dodged", true):
-		errors.append("A hit roll inside Accuracy but outside Accuracy minus Dodge must stay a real miss")
+	if not dodge_band_miss.get("missed", false) or not dodge_band_miss.get("dodged", false):
+		errors.append("A hit roll inside Accuracy but outside Accuracy minus Dodge must count as a dodge")
 	var accuracy_miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.95, 0.0, 0.0, 1.0)
 	if not accuracy_miss.get("missed", false) or accuracy_miss.get("dodged", true):
 		errors.append("A hit roll above Accuracy must stay a real miss")

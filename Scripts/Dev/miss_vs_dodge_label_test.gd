@@ -55,12 +55,12 @@ func _run() -> void:
 
 	sheriff.unit_data.accuracy = 0.9
 	snake.unit_data.dodge_chance = 25.0
-	var band_miss: Dictionary = logic.resolve_hit(sheriff, snake, sheriff.unit_data.moves[0], 0.70, 0.0, 0.0, 1.0)
-	if not band_miss.get("missed", false) or band_miss.get("dodged", true):
-		errors.append("Accuracy minus Dodge miss must stay a real miss")
-	battle_ui.show_damage(snake, band_miss)
-	if _latest_floater(snake) != "MISS":
-		errors.append("An accuracy-check miss must show MISS")
+	var enemy_dodge: Dictionary = logic.resolve_hit(sheriff, snake, sheriff.unit_data.moves[0], 0.70, 0.0, 0.0, 1.0)
+	if not enemy_dodge.get("missed", false) or not enemy_dodge.get("dodged", false):
+		errors.append("An enemy dodge with no minigame must count as a dodge")
+	battle_ui.show_damage(snake, enemy_dodge)
+	if _latest_floater(snake) != "Dodge":
+		errors.append("An enemy dodge with no minigame must show Dodge")
 
 	var accuracy_miss: Dictionary = logic.resolve_hit(sheriff, snake, sheriff.unit_data.moves[0], 0.95, 0.0, 0.0, 1.0)
 	if not accuracy_miss.get("missed", false) or accuracy_miss.get("dodged", true):
@@ -69,14 +69,37 @@ func _run() -> void:
 	if _latest_floater(snake) != "MISS":
 		errors.append("A hit roll above Accuracy must show MISS")
 
-	sheriff.unit_data.accuracy = 1.0
-	snake.unit_data.dodge_chance = 100.0
+	sheriff.unit_data.accuracy = 0.0
+	snake.unit_data.dodge_chance = 0.0
 	snake.current_hp = snake.unit_data.max_hp
-	await apply.apply_move(sheriff, snake, sheriff.unit_data.moves[0], {}, false)
+	await apply.apply_move(sheriff, snake, sheriff.unit_data.moves[0], {"guaranteed_miss": true}, false)
 	if _latest_floater(snake) != "MISS":
 		errors.append("A live accuracy-check miss must show MISS")
 	if snake.current_hp < snake.unit_data.max_hp:
 		errors.append("A live accuracy-check miss must deal no damage")
+
+	sheriff.unit_data.accuracy = 1.0
+	snake.unit_data.dodge_chance = 100.0
+	snake.current_hp = snake.unit_data.max_hp
+	await apply.apply_move(sheriff, snake, sheriff.unit_data.moves[0], {}, false)
+	if defense.visible:
+		errors.append("An enemy dodge with no minigame must not open the WASD prompt")
+	if _latest_floater(snake) != "Dodge":
+		errors.append("A live enemy dodge with no minigame must show Dodge")
+	if snake.current_hp < snake.unit_data.max_hp:
+		errors.append("A live enemy dodge must deal no damage")
+
+	snake.unit_data.accuracy = 1.0
+	sheriff.unit_data.dodge_chance = 100.0
+	sheriff.unit_data.save = 0.0
+	sheriff.current_hp = sheriff.unit_data.max_hp
+	await apply.apply_move(snake, sheriff, snake.unit_data.moves[0], {}, false)
+	if defense.visible:
+		errors.append("A friendly dodge with no minigame must not open the WASD prompt")
+	if _latest_floater(sheriff) != "Dodge":
+		errors.append("A live friendly dodge with no minigame must show Dodge")
+	if sheriff.current_hp < sheriff.unit_data.max_hp:
+		errors.append("A live friendly dodge must deal no damage")
 
 	snake.unit_data.accuracy = 1.0
 	snake.unit_data.dodge_chance = 0.0
