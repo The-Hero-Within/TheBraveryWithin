@@ -1,0 +1,161 @@
+extends Node
+class_name BattleCombatSounds
+
+## Combat sound effects for Sheriff and Snake.
+## Follows the Sound Effects slider and Mute. Click sounds and battle music stay separate.
+
+const SHERIFF_DAMAGE_PATHS: PackedStringArray = [
+	"res://Assets/Audio/Sheriff-Damage1.wav",
+	"res://Assets/Audio/Sheriff-damage2.mp3",
+]
+const SHERIFF_INTERACT_PATHS: PackedStringArray = [
+	"res://Assets/Audio/Sheriff-Interact1.wav",
+	"res://Assets/Audio/Sheriff-Interact2.wav",
+]
+const SHERIFF_SHOOT_PATH := "res://Assets/Audio/Sheriff-Shooting.wav"
+const SNAKE_DAMAGE_PATH := "res://Assets/Audio/Snake-Damage.wav"
+const SNAKE_INTERACT_PATH := "res://Assets/Audio/Snake-Interact.wav"
+const PLAYER_COUNT := 4
+
+var _battle: BattleController
+var _players: Array[AudioStreamPlayer] = []
+var _streams: Dictionary = {}
+var _next_player: int = 0
+var _last_played_path: String = ""
+var _played_paths: PackedStringArray = []
+
+
+func _ready() -> void:
+	_battle = get_parent() as BattleController
+	_load_streams()
+	for index in range(PLAYER_COUNT):
+		var player := AudioStreamPlayer.new()
+		player.name = "CombatSoundPlayer%d" % index
+		GameAudioSettings.assign_sfx(player)
+		add_child(player)
+		_players.append(player)
+
+
+func _input(event: InputEvent) -> void:
+	if _battle == null or not _battle.battle_active:
+		return
+	if not (event is InputEventMouseButton):
+		return
+	var mouse_event := event as InputEventMouseButton
+	if mouse_event.button_index != MOUSE_BUTTON_LEFT or not mouse_event.pressed:
+		return
+	var clicked: BattleActor = _actor_under_mouse()
+	if clicked != null:
+		play_interact(clicked)
+
+
+func play_interact(actor: BattleActor) -> void:
+	if _is_sheriff(actor):
+		_play_random(SHERIFF_INTERACT_PATHS)
+	elif _is_snake(actor):
+		_play_path(SNAKE_INTERACT_PATH)
+
+
+func on_attack(attacker: BattleActor) -> void:
+	if _is_sheriff(attacker):
+		_play_path(SHERIFF_SHOOT_PATH)
+	elif _is_snake(attacker):
+		_play_path(SNAKE_DAMAGE_PATH)
+
+
+func on_damage(target: BattleActor, damage: int) -> void:
+	if damage <= 0:
+		return
+	if _is_sheriff(target):
+		_play_random(SHERIFF_DAMAGE_PATHS)
+	elif _is_snake(target):
+		_play_path(SNAKE_DAMAGE_PATH)
+
+
+func last_played_path() -> String:
+	return _last_played_path
+
+
+func played_paths() -> PackedStringArray:
+	return _played_paths.duplicate()
+
+
+func clear_played_paths() -> void:
+	_played_paths = PackedStringArray()
+	_last_played_path = ""
+
+
+func is_playing() -> bool:
+	for player in _players:
+		if player != null and player.playing:
+			return true
+	return false
+
+
+func current_bus() -> String:
+	if _players.is_empty() or _players[0] == null:
+		return ""
+	return _players[0].bus
+
+
+func loaded_paths() -> PackedStringArray:
+	var paths: PackedStringArray = []
+	for path in _streams.keys():
+		paths.append(String(path))
+	return paths
+
+
+func _actor_under_mouse() -> BattleActor:
+	if _battle == null:
+		return null
+	var living: Array[BattleActor] = []
+	for actor in _battle.player_actors + _battle.enemy_actors:
+		if actor != null and not actor.is_queued_for_deletion() and not actor.is_defeated():
+			living.append(actor)
+	return BattleUnitInspect.actor_under_mouse(
+		living,
+		_battle.get_global_mouse_position(),
+		_battle.target_click_radius
+	)
+
+
+func _play_random(paths: PackedStringArray) -> void:
+	if paths.is_empty():
+		return
+	_play_path(paths[randi() % paths.size()])
+
+
+func _play_path(path: String) -> void:
+	var stream: AudioStream = _streams.get(path) as AudioStream
+	if stream == null or _players.is_empty():
+		return
+	var player: AudioStreamPlayer = _players[_next_player]
+	_next_player = (_next_player + 1) % _players.size()
+	if player.playing:
+		player.stop()
+	player.stream = stream
+	GameAudioSettings.assign_sfx(player)
+	player.play()
+	_last_played_path = path
+	_played_paths.append(path)
+
+
+func _load_streams() -> void:
+	var paths: PackedStringArray = []
+	paths.append_array(SHERIFF_DAMAGE_PATHS)
+	paths.append_array(SHERIFF_INTERACT_PATHS)
+	paths.append(SHERIFF_SHOOT_PATH)
+	paths.append(SNAKE_DAMAGE_PATH)
+	paths.append(SNAKE_INTERACT_PATH)
+	for path in paths:
+		var stream: AudioStream = load(path) as AudioStream
+		if stream != null:
+			_streams[path] = stream
+
+
+func _is_sheriff(actor: BattleActor) -> bool:
+	return actor != null and actor.unit_data != null and actor.unit_data.id == "sheriff"
+
+
+func _is_snake(actor: BattleActor) -> bool:
+	return actor != null and actor.unit_data != null and actor.unit_data.id == "snake"

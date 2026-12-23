@@ -48,8 +48,12 @@ func apply_move(
 		if move.on_hit_apply_status != "" and not result.get("status_resisted", false):
 			target.apply_status(move.on_hit_apply_status)
 
-		target.current_hp = max(target.current_hp - int(result.get("damage", 0)), 0)
+		var damage: int = int(result.get("damage", 0))
+		target.current_hp = max(target.current_hp - damage, 0)
 		target.refresh_health_bar()
+		var combat_sounds: BattleCombatSounds = get_parent().get_node_or_null("BattleCombatSounds") as BattleCombatSounds
+		if combat_sounds != null:
+			combat_sounds.on_damage(target, damage)
 		if battle_ui != null:
 			battle_ui.refresh_actor_status(target)
 			if inspecting and battle_ui.get_status_actor() == target:

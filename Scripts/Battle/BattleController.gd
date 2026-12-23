@@ -440,6 +440,10 @@ func use_move(
 			return
 		hit_modifiers.merge(performance, true)
 
+	var combat_sounds: BattleCombatSounds = get_node_or_null("BattleCombatSounds") as BattleCombatSounds
+	if combat_sounds != null:
+		combat_sounds.on_attack(attacker)
+
 	await attacker.play_move_animation(move)
 
 	var applied: Dictionary = await _combat_apply.apply_move(

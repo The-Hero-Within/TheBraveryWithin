@@ -18,6 +18,7 @@
 [ext_resource type="Script" uid="uid://bps0kwkjina5m" path="res://Scripts/Battle/BattleSpawnPoints.gd" id="23_spawn"]
 [ext_resource type="Script" path="res://Scripts/Audio/BattleBackgroundMusic.gd" id="24_bgm"]
 [ext_resource type="Script" path="res://Scripts/Audio/Click2Sound.gd" id="25_click2"]
+[ext_resource type="Script" path="res://Scripts/Audio/BattleCombatSounds.gd" id="28_combat_sfx"]
 [ext_resource type="PackedScene" path="res://Scenes/SettingsMenu.tscn" id="26_settings_menu"]
 [ext_resource type="Script" path="res://Scripts/Battle/BattleWaveTransition.gd" id="27_wavetr"]
 
@@ -92,6 +93,9 @@ script = ExtResource("24_bgm")
 
 [node name="Click2Sound" type="Node" parent="."]
 script = ExtResource("25_click2")
+
+[node name="BattleCombatSounds" type="Node" parent="."]
+script = ExtResource("28_combat_sfx")
 
 [node name="SettingsMenu" parent="." instance=ExtResource("26_settings_menu")]
 
