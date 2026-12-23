@@ -52,8 +52,8 @@ func _run() -> void:
 			errors.append("BattleUI AttackButton size must match BattleHudLayout lock")
 		if attack_btn.position.distance_to(locked.position) > 0.5:
 			errors.append("BattleUI AttackButton position must match BattleHudLayout lock")
-		if item_btn.disabled != true:
-			errors.append("BattleUI ITEMS must stay disabled stub")
+		if item_btn.disabled:
+			errors.append("BattleUI ITEMS must be available on the main menu")
 		ui.queue_free()
 
 	var game_scene: PackedScene = load("res://Scenes/game.tscn")

@@ -41,6 +41,7 @@ var _type_label: Label
 @onready var _portrait: TextureRect = %Portrait
 @onready var _settings_button: BaseButton = %SettingsButton
 var _move_list: BattleMoveList
+var _item_list: BattleItemList
 
 var _hud_visible: bool = false
 var _combat_chrome_visible: bool = true
@@ -56,6 +57,7 @@ func _ready() -> void:
 	_ensure_type_label()
 	_ensure_bp_value_label()
 	_ensure_move_list()
+	_ensure_item_list()
 	BattleHudLayout.apply(_hud_root)
 	_chrome_slide = BattleUiSlide.new()
 	_chrome_slide.name = "BattleUiSlide"
@@ -66,8 +68,9 @@ func _ready() -> void:
 	_seed_chrome_intended_visibility()
 	_set_chrome_visible(_description_label, false)
 	_set_chrome_visible(_move_list, false)
+	_set_chrome_visible(_item_list, false)
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_item_button.disabled = true
+	_item_button.disabled = false
 	set_battle_hud_visible(false)
 	_set_action_buttons_visible(false)
 	_set_info_panel_visible(false)
@@ -259,6 +262,7 @@ func show_inspect(actor: BattleActor) -> void:
 		return
 	_display_mode = "inspect"
 	_hide_move_list()
+	_hide_item_list()
 	set_active_actor(actor)
 	_set_chrome_visible(_attack_button, false)
 	_set_chrome_visible(_item_button, false)
@@ -271,8 +275,9 @@ func show_main_menu() -> void:
 		return
 	_display_mode = "main"
 	_hide_move_list()
+	_hide_item_list()
 	_reset_highlights()
-	_item_button.disabled = true
+	_item_button.disabled = false
 	_attack_button.disabled = false
 	_set_chrome_visible(_flee_button, _flee_enabled)
 	if _flee_enabled:
@@ -286,8 +291,9 @@ func show_main_menu() -> void:
 
 func show_move_buttons(moves: Array[BattleMoveData], attacker: BattleActor = null) -> void:
 	_display_mode = "moves"
+	_hide_item_list()
 	_reset_highlights()
-	_item_button.disabled = true
+	_item_button.disabled = false
 	_attack_button.disabled = false
 	if _flee_enabled:
 		_flee_button.disabled = false
@@ -301,14 +307,39 @@ func show_move_buttons(moves: Array[BattleMoveData], attacker: BattleActor = nul
 	_set_info_panel_visible(true)
 
 
+func show_item_list(inventory: BattlePartyInventory) -> void:
+	if not _hud_visible:
+		return
+	_display_mode = "items"
+	_hide_move_list()
+	_reset_highlights()
+	_item_button.disabled = false
+	_attack_button.disabled = false
+	if _flee_enabled:
+		_flee_button.disabled = false
+	else:
+		_flee_button.disabled = true
+	_set_action_buttons_visible(true)
+	_set_info_text("")
+	var items: Array[BattleItemData] = []
+	if inventory != null:
+		items = inventory.owned_items()
+	if _item_list != null:
+		_item_list.show_items(items)
+		_set_chrome_visible(_item_list, true)
+	_set_info_panel_visible(true)
+
+
 func enter_targeting_mode(_move: BattleMoveData) -> void:
 	_hide_move_list()
+	_hide_item_list()
 	_set_info_text("Select a target.")
 	_set_info_panel_visible(true)
 
 
 func hide_ui() -> void:
 	_hide_move_list()
+	_hide_item_list()
 	_set_action_buttons_visible(false)
 	_set_info_panel_visible(false)
 
@@ -317,6 +348,7 @@ func show_message(text: String) -> void:
 	if not _hud_visible:
 		return
 	_hide_move_list()
+	_hide_item_list()
 	_set_action_buttons_visible(false)
 	_set_info_panel_visible(true)
 	_set_info_text(text)
@@ -324,6 +356,7 @@ func show_message(text: String) -> void:
 
 func show_info(text: String) -> void:
 	_hide_move_list()
+	_hide_item_list()
 	_set_info_text(text)
 	if _hud_visible:
 		_set_info_panel_visible(true)
@@ -335,6 +368,12 @@ func listed_move_texts() -> PackedStringArray:
 	return _move_list.listed_texts()
 
 
+func listed_item_texts() -> PackedStringArray:
+	if _item_list == null:
+		return PackedStringArray()
+	return _item_list.listed_texts()
+
+
 func click_listed_move(index: int) -> void:
 	if _move_list != null:
 		_move_list.click_listed(index)
@@ -344,6 +383,7 @@ func _set_info_panel_visible(visible: bool) -> void:
 	_set_chrome_visible(_description_label, visible)
 	if not visible:
 		_set_chrome_visible(_move_list, false)
+		_set_chrome_visible(_item_list, false)
 
 
 func _set_info_text(text: String) -> void:
@@ -390,6 +430,24 @@ func _hide_move_list() -> void:
 		return
 	_move_list.hide_moves()
 	_set_chrome_visible(_move_list, false)
+
+
+func _ensure_item_list() -> void:
+	if _hud_root == null:
+		return
+	_item_list = _hud_root.get_node_or_null("ItemList") as BattleItemList
+	if _item_list == null:
+		_item_list = BattleItemList.new()
+		_hud_root.add_child(_item_list)
+	_item_list.setup()
+	_set_chrome_visible(_item_list, false)
+
+
+func _hide_item_list() -> void:
+	if _item_list == null:
+		return
+	_item_list.hide_items()
+	_set_chrome_visible(_item_list, false)
 
 
 func _on_listed_move_clicked(move: BattleMoveData) -> void:
@@ -466,7 +524,7 @@ func _on_settings_pressed() -> void:
 
 
 func _on_button_pressed(index: int) -> void:
-	if _display_mode != "main" and _display_mode != "moves":
+	if _display_mode != "main" and _display_mode != "moves" and _display_mode != "items":
 		return
 	match index:
 		0: attack_pressed.emit()

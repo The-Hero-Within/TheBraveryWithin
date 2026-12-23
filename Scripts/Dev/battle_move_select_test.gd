@@ -67,8 +67,8 @@ func _check_description_list(errors: PackedStringArray) -> void:
 		errors.append("Attack must stay available after opening moves")
 	if not item_btn.visible:
 		errors.append("Items must stay visible after opening moves")
-	if item_btn.disabled != true:
-		errors.append("Items must stay the disabled stub after opening moves")
+	if item_btn.disabled:
+		errors.append("Items must stay available after opening moves")
 	var listed: PackedStringArray = ui.listed_move_texts()
 	if listed.size() != 2 or listed[0] != "1. Shoot" or listed[1] != "2. Quickdraw":
 		errors.append("Attack must list available moves as numbered names only")
@@ -137,12 +137,11 @@ func _check_battle_selection(errors: PackedStringArray) -> void:
 		errors.append("Attack must list the current character's moves as numbered names")
 	if desc_label.position.distance_to(Vector2(287, 418)) > 0.5:
 		errors.append("Description box must stay at saved (287, 418)")
-	item_btn.disabled = false
 	item_btn.pressed.emit()
 	await process_frame
-	item_btn.disabled = true
-	if desc_label == null or not desc_label.text.contains("Items are not available yet."):
-		errors.append("Items must still open the items menu")
+	var listed_items: PackedStringArray = bc.battle_ui.listed_item_texts()
+	if listed_items.size() != 1 or listed_items[0] != "No Items Available":
+		errors.append("Items must open the items list in the description box")
 	attack_btn.pressed.emit()
 	await process_frame
 	if bc.menu_mode != "moves":

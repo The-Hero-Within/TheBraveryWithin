@@ -132,8 +132,8 @@ func _check_battle_and_settings(errors: PackedStringArray) -> void:
 		_click_control(item_btn)
 		await process_frame
 		await process_frame
-		if click2.is_playing():
-			errors.append("Clicking the disabled Items button must not play Click2")
+		if not click2.is_playing():
+			errors.append("Clicking Items must play Click2")
 
 	var attack_btn: BaseButton = battle.battle_ui.get_node_or_null("%AttackButton") as BaseButton
 	if attack_btn == null:

@@ -22,6 +22,7 @@ var _attack_minigame: BattleAttackMinigame
 var _defense_minigame: BattleDefenseMinigame
 var _combat_apply: BattleCombatApply
 var _animation_speed: BattleAnimationSpeed
+var party_inventory: BattlePartyInventory
 
 @export var encounter_data: Resource
 @export var intended_wave_count: int = 1
@@ -79,6 +80,7 @@ func _ready() -> void:
 	_combat_apply.name = "BattleCombatApply"
 	add_child(_combat_apply)
 	_combat_apply.setup(battle_logic, battle_ui)
+	party_inventory = BattlePartyInventory.new()
 
 	turn_ring.visible = false
 	wave_manager.actor_will_be_cleared.connect(_on_actor_will_be_cleared)
@@ -134,7 +136,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("ui_cancel"):
-		if menu_mode == "moves" or menu_mode == "targeting":
+		if menu_mode == "moves" or menu_mode == "items" or menu_mode == "targeting":
 			menu_mode = "main"
 			_set_targeting_fade(false)
 			battle_ui.show_main_menu()
@@ -539,10 +541,11 @@ func _on_attack_pressed() -> void:
 
 
 func _on_item_pressed() -> void:
-	if menu_mode == "moves":
-		menu_mode = "main"
-		battle_ui.show_main_menu()
-	battle_ui.show_info("Items are not available yet.")
+	if current_actor == null:
+		return
+	menu_mode = "items"
+	_set_targeting_fade(false)
+	battle_ui.show_item_list(party_inventory)
 
 
 func _on_flee_pressed() -> void:
