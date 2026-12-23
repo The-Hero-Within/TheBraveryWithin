@@ -93,10 +93,10 @@ func _on_main_menu_pressed() -> void:
 
 
 func _apply_placeholder_look() -> void:
-	BraveryUITypography.apply_name_label(_title_label, BraveryUITypography.DESCRIPTION_FONT_SIZE)
-	BraveryUITypography.apply_description_label(_music_label)
-	BraveryUITypography.apply_description_label(_sfx_label)
-	BraveryUITypography.apply_description_label(_ambiance_label)
+	BraveryUITypography.apply_white_label(_title_label, BraveryUITypography.DESCRIPTION_FONT_SIZE)
+	BraveryUITypography.apply_white_label(_music_label)
+	BraveryUITypography.apply_white_label(_sfx_label)
+	BraveryUITypography.apply_white_label(_ambiance_label)
 	_apply_placeholder_button(_mute_box)
 	_apply_placeholder_button(_close_button)
 	_apply_placeholder_button(_main_menu_button)
@@ -112,15 +112,7 @@ func _apply_placeholder_look() -> void:
 func _apply_placeholder_button(button: BaseButton) -> void:
 	if button == null:
 		return
-	var theme: Theme = load(BraveryUITypography.THEME_PATH) as Theme
-	var font: Font = theme.get_font(&"font", &"Label") if theme != null else null
-	if font != null:
-		button.add_theme_font_override(&"font", font)
-	button.add_theme_font_size_override(&"font_size", BraveryUITypography.DESCRIPTION_FONT_SIZE)
-	button.add_theme_color_override(&"font_color", BraveryUITypography.FILL)
-	button.add_theme_color_override(&"font_hover_color", BraveryUITypography.FILL)
-	button.add_theme_color_override(&"font_pressed_color", BraveryUITypography.FILL)
-	button.add_theme_color_override(&"font_focus_color", BraveryUITypography.FILL)
+	BraveryUITypography.apply_white_button(button)
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = PANEL_FILL
 	normal.border_color = PANEL_BORDER

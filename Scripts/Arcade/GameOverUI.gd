@@ -14,6 +14,7 @@ signal main_menu_pressed
 func _ready() -> void:
 	layer = 200
 	visible = false
+	_apply_white_text()
 	_retry_button.pressed.connect(_on_retry_pressed)
 	_main_menu_button.pressed.connect(_on_main_menu_pressed)
 
@@ -35,3 +36,10 @@ func _on_retry_pressed() -> void:
 
 func _on_main_menu_pressed() -> void:
 	main_menu_pressed.emit()
+
+
+func _apply_white_text() -> void:
+	BraveryUITypography.apply_white_label(_title_label, BraveryUITypography.DESCRIPTION_FONT_SIZE)
+	BraveryUITypography.apply_white_label(_waves_label)
+	BraveryUITypography.apply_white_button(_retry_button)
+	BraveryUITypography.apply_white_button(_main_menu_button)

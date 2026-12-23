@@ -165,9 +165,9 @@ func _check_menu_controls(settings_menu: SettingsMenu, errors: PackedStringArray
 		errors.append("Settings menu must keep Main Menu")
 	var title: Label = settings_menu.get_node_or_null("%TitleLabel") as Label
 	if title == null or title.label_settings == null or title.label_settings.font == null:
-		errors.append("Settings labels must use the placeholder font")
-	elif not title.label_settings.font_color.is_equal_approx(BraveryUITypography.FILL):
-		errors.append("Settings labels must use the placeholder fill color")
+		errors.append("Settings labels must keep a readable font")
+	elif not title.label_settings.font_color.is_equal_approx(Color("#ffffff")):
+		errors.append("Settings labels must be white")
 
 
 func _check_mute_and_sliders(settings_menu: SettingsMenu, errors: PackedStringArray) -> void:

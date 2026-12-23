@@ -47,6 +47,37 @@ static func apply_description_label(label: Label) -> void:
 	_apply_label_settings(label, DESCRIPTION_FONT_SIZE, FILL, OUTLINE, OUTLINE_SIZE, SHADOW)
 
 
+static func apply_white_label(label: Label, font_size: int = DESCRIPTION_FONT_SIZE) -> void:
+	## Project theme paints Labels #b4947d. Isolate so this text draws pure white.
+	if label == null:
+		return
+	label.theme = Theme.new()
+	label.label_settings = null
+	var settings := LabelSettings.new()
+	settings.font = ThemeDB.fallback_font
+	settings.font_size = font_size
+	settings.font_color = HP_VALUE_FILL
+	settings.outline_size = 0
+	label.label_settings = settings
+	label.add_theme_font_override(&"font", ThemeDB.fallback_font)
+	label.add_theme_font_size_override(&"font_size", font_size)
+	label.add_theme_color_override(&"font_color", HP_VALUE_FILL)
+	label.self_modulate = Color.WHITE
+
+
+static func apply_white_button(button: BaseButton, font_size: int = DESCRIPTION_FONT_SIZE) -> void:
+	if button == null:
+		return
+	button.add_theme_font_override(&"font", ThemeDB.fallback_font)
+	button.add_theme_font_size_override(&"font_size", font_size)
+	button.add_theme_color_override(&"font_color", HP_VALUE_FILL)
+	button.add_theme_color_override(&"font_hover_color", HP_VALUE_FILL)
+	button.add_theme_color_override(&"font_pressed_color", HP_VALUE_FILL)
+	button.add_theme_color_override(&"font_focus_color", HP_VALUE_FILL)
+	button.add_theme_color_override(&"font_hover_pressed_color", HP_VALUE_FILL)
+	button.add_theme_color_override(&"font_disabled_color", HP_VALUE_FILL)
+
+
 static func _apply_label_settings(
 	label: Label,
 	font_size: int,
