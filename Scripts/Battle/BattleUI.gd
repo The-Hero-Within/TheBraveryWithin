@@ -347,6 +347,17 @@ func click_listed_shop(index: int) -> void:
 		_shop_list.click_listed(index)
 
 
+func click_shop_done() -> void:
+	if _shop_list != null:
+		_shop_list.click_done()
+
+
+func shop_done_label() -> Label:
+	if _shop_list == null:
+		return null
+	return _shop_list.done_label()
+
+
 func show_item_list(inventory: BattlePartyInventory) -> void:
 	if not _hud_visible:
 		return
@@ -380,6 +391,7 @@ func enter_targeting_mode(_move: BattleMoveData = null) -> void:
 func hide_ui() -> void:
 	_hide_move_list()
 	_hide_item_list()
+	_hide_shop_list()
 	_set_action_buttons_visible(false)
 	_set_info_panel_visible(false)
 
@@ -508,6 +520,8 @@ func _ensure_shop_list() -> void:
 	_shop_list.setup()
 	if not _shop_list.listing_clicked.is_connected(_on_listed_shop_clicked):
 		_shop_list.listing_clicked.connect(_on_listed_shop_clicked)
+	if not _shop_list.done_pressed.is_connected(_on_shop_done_pressed):
+		_shop_list.done_pressed.connect(_on_shop_done_pressed)
 	_set_chrome_visible(_shop_list, false)
 
 
@@ -527,6 +541,17 @@ func _on_listed_shop_clicked(index: int) -> void:
 	var shop: BattleShopEncounter = battle.get_node_or_null("BattleShopEncounter") as BattleShopEncounter
 	if shop != null:
 		shop.buy_listing(index)
+
+
+func _on_shop_done_pressed() -> void:
+	if _display_mode != "shop":
+		return
+	var battle: BattleController = get_parent() as BattleController
+	if battle == null:
+		return
+	var shop: BattleShopEncounter = battle.get_node_or_null("BattleShopEncounter") as BattleShopEncounter
+	if shop != null:
+		shop.leave_shop()
 
 
 func _on_listed_move_clicked(move: BattleMoveData) -> void:

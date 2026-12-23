@@ -2,7 +2,7 @@ extends Node
 class_name BattleShopEncounter
 
 ## Peaceful shop after every fifth cleared wave.
-## Leaving the shop is unspecified, so this encounter stays open after it appears.
+## Done leaves the shop and continues the existing between-wave flow.
 
 const SPAWN_POINT_NAME := "EnemyPoint1"
 
@@ -42,6 +42,7 @@ func open_shop() -> void:
 	_listings = BattleShopStock.roll_listings()
 	_place_goblin()
 	_show_peaceful_hud()
+	open_shop_panel()
 
 
 func open_shop_panel() -> void:
@@ -63,6 +64,27 @@ func buy_listing(index: int) -> bool:
 		return false
 	_battle.party_inventory.add_item(item)
 	return true
+
+
+func leave_shop() -> void:
+	if not _open or _battle == null:
+		return
+	_open = false
+	_shop_visible = false
+	if _goblin != null:
+		_goblin.hide_goblin()
+	if _battle.battle_ui != null:
+		_battle.battle_ui.hide_ui()
+		_battle.battle_ui.set_battle_hud_visible(false)
+	var next_wave: int = 1
+	if _battle.wave_manager != null:
+		next_wave = _battle.wave_manager.current_wave_number + 1
+	var transition: BattleWaveTransition = _battle.get_node_or_null("BattleWaveTransition") as BattleWaveTransition
+	if transition != null:
+		await transition.play(next_wave, false)
+		return
+	if _battle.wave_manager != null and _battle.wave_manager.waiting_for_wave_start:
+		_battle.start_next_wave()
 
 
 func _place_goblin() -> void:

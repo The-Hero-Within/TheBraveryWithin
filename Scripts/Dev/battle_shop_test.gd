@@ -12,6 +12,7 @@ func _run() -> void:
 	var errors: PackedStringArray = []
 	_check_schedule_and_prices(errors)
 	await _check_shop_after_wave_five(errors)
+	await _check_done_without_buying(errors)
 	_finish(errors)
 
 
@@ -107,13 +108,23 @@ func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
 	if turn_strip != null and turn_strip.visible:
 		errors.append("The shop must hide turn order")
 
-	shop.open_shop_panel()
 	await process_frame
 	var listed: PackedStringArray = battle.battle_ui.listed_shop_texts()
 	if listed.size() < 3 or listed.size() > 5:
-		errors.append("Clicking the goblin must show 3 to 5 shop listings")
+		errors.append("The open shop must show 3 to 5 shop listings")
 	elif listed[0].split(" ").size() < 2:
 		errors.append("Each shop listing must show its price")
+	var done_label: Label = battle.battle_ui.shop_done_label()
+	if done_label == null or done_label.text != "Done":
+		errors.append("The shop description box must show a Done button")
+	elif done_label.label_settings == null or done_label.label_settings.font == null:
+		errors.append("Done must use the Aseprite description font")
+	elif not done_label.label_settings.font_color.is_equal_approx(Color("#b4947d")):
+		errors.append("Done must use fill #b4947d")
+	elif not done_label.label_settings.outline_color.is_equal_approx(Color("#4a2e22")):
+		errors.append("Done must use outline #4a2e22")
+	elif not done_label.label_settings.shadow_color.is_equal_approx(Color("#594235")):
+		errors.append("Done must use shadow #594235")
 
 	var listing: Dictionary = shop.listings()[0]
 	var price: int = int(listing.get("price", 0))
@@ -132,6 +143,73 @@ func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
 	if item == null or battle.party_inventory.owned_items().size() != owned_before + 1:
 		errors.append("Buying must add the item to inventory")
 
+	battle.battle_ui.click_shop_done()
+	await process_frame
+	if shop.is_open():
+		errors.append("Done must close the shop")
+	var leave_started: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - leave_started) / 1000.0 < 8.0:
+		if battle.wave_manager.current_wave_number >= 6 and battle.battle_active:
+			break
+		await process_frame
+	if battle.wave_manager.current_wave_number != 6:
+		errors.append("Done must advance to the next wave")
+	if not battle.battle_active:
+		errors.append("Done must start the next combat wave")
+	if goblin != null and goblin.visible:
+		errors.append("Done must hide the shop goblin")
+
+	game.queue_free()
+
+
+func _check_done_without_buying(errors: PackedStringArray) -> void:
+	var game_scene: PackedScene = load("res://Scenes/game.tscn")
+	if game_scene == null:
+		errors.append("Failed to load game.tscn for the Done skip-buy check")
+		return
+	var game: Node = game_scene.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+
+	var battle: BattleController = game as BattleController
+	var transition: BattleWaveTransition = game.get_node_or_null("BattleWaveTransition") as BattleWaveTransition
+	var shop: BattleShopEncounter = game.get_node_or_null("BattleShopEncounter") as BattleShopEncounter
+	if battle == null or transition == null or shop == null:
+		errors.append("Done skip-buy check needs the shop encounter")
+		game.queue_free()
+		return
+
+	battle.start_battle()
+	await process_frame
+	await process_frame
+	battle.wave_manager.current_wave_number = 5
+	for enemy in battle.enemy_actors:
+		if enemy != null:
+			enemy.current_hp = 0
+			enemy.visible = false
+	battle.handle_wave_won()
+	await process_frame
+	await process_frame
+	var started: int = Time.get_ticks_msec()
+	while transition.is_playing() and float(Time.get_ticks_msec() - started) / 1000.0 < 6.0:
+		await process_frame
+	if not shop.is_open():
+		errors.append("The shop must open before Done can be used")
+		game.queue_free()
+		return
+	var owned_before: int = battle.party_inventory.owned_items().size()
+	battle.battle_ui.click_shop_done()
+	await process_frame
+	var leave_started: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - leave_started) / 1000.0 < 8.0:
+		if battle.wave_manager.current_wave_number >= 6 and battle.battle_active:
+			break
+		await process_frame
+	if battle.wave_manager.current_wave_number != 6:
+		errors.append("Done must start wave 6 even when nothing is bought")
+	if battle.party_inventory.owned_items().size() != owned_before:
+		errors.append("Leaving with Done must not require a purchase")
 	game.queue_free()
 
 

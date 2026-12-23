@@ -19,7 +19,7 @@ func _ready() -> void:
 	add_child(_banner)
 
 
-func play(next_wave_number: int) -> void:
+func play(next_wave_number: int, allow_shop: bool = true) -> void:
 	if _playing or _battle == null:
 		return
 	_playing = true
@@ -27,13 +27,13 @@ func play(next_wave_number: int) -> void:
 	var cleared_wave: int = 0
 	if _battle.wave_manager != null:
 		cleared_wave = _battle.wave_manager.current_wave_number
-	if BattleShopSchedule.is_shop_after_wave(cleared_wave):
+	if allow_shop and BattleShopSchedule.is_shop_after_wave(cleared_wave):
 		await _banner.play_text("Shop")
 	else:
 		await _banner.play(next_wave_number)
 	_walk.stop_walk()
 	_playing = false
-	if BattleShopSchedule.is_shop_after_wave(cleared_wave):
+	if allow_shop and BattleShopSchedule.is_shop_after_wave(cleared_wave):
 		var shop: BattleShopEncounter = _battle.get_node_or_null("BattleShopEncounter") as BattleShopEncounter
 		if shop != null:
 			shop.open_shop()
