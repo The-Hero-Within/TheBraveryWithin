@@ -9,6 +9,7 @@ script = ExtResource("2_bzu")
 id = "buzzard"
 display_name = "Buzzard"
 unit_type = "Avian"
+tier = 2
 max_hp = 42
 speed = 4
 base_damage = 6

@@ -3,6 +3,8 @@ class_name BattleItemList
 
 ## Item names shown inside the battle description box, matching the moves list.
 
+signal item_clicked(item: BattleItemData)
+
 const EMPTY_TEXT := "No Items Available"
 const LINE_HEIGHT: float = 16.0
 const LINE_SEPARATION: int = 2
@@ -54,6 +56,12 @@ func listed_items() -> Array[BattleItemData]:
 	return _listed_items.duplicate()
 
 
+func click_listed(index: int) -> void:
+	if index < 0 or index >= _listed_items.size():
+		return
+	item_clicked.emit(_listed_items[index])
+
+
 func _ensure_lines() -> void:
 	if _lines != null:
 		return
@@ -68,11 +76,23 @@ func _ensure_lines() -> void:
 func _make_item_line(number: int, item: BattleItemData) -> Label:
 	var label := Label.new()
 	label.name = "ItemLine%d" % number
-	label.text = "%d. %s" % [number, item.display_name]
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = item.display_name
+	label.mouse_filter = Control.MOUSE_FILTER_STOP
+	label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	label.custom_minimum_size = Vector2(0.0, LINE_HEIGHT)
 	BraveryUITypography.apply_description_label(label)
+	label.gui_input.connect(_on_line_gui_input.bind(item))
 	return label
+
+
+func _on_line_gui_input(event: InputEvent, item: BattleItemData) -> void:
+	if not (event is InputEventMouseButton):
+		return
+	var mouse_event := event as InputEventMouseButton
+	if mouse_event.button_index != MOUSE_BUTTON_LEFT or not mouse_event.pressed:
+		return
+	item_clicked.emit(item)
+	accept_event()
 
 
 func _make_empty_line() -> Label:

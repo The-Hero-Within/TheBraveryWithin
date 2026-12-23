@@ -2,7 +2,7 @@ class_name BattlePartyInventory
 extends RefCounted
 
 ## Items currently in the party's possession.
-## This pass starts empty. The three items and currency come later.
+## A run starts empty. Drops add items during combat.
 
 var _items: Array[BattleItemData] = []
 
@@ -19,3 +19,7 @@ func add_item(item: BattleItemData) -> void:
 	if item == null:
 		return
 	_items.append(item)
+
+
+func clear() -> void:
+	_items.clear()

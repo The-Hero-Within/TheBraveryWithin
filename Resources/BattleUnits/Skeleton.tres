@@ -9,6 +9,7 @@ script = ExtResource("2_sku")
 id = "skeleton"
 display_name = "Skeleton"
 unit_type = "Undead"
+tier = 2
 max_hp = 55
 speed = 4
 base_damage = 9

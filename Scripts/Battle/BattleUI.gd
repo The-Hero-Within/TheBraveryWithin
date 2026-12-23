@@ -379,6 +379,11 @@ func click_listed_move(index: int) -> void:
 		_move_list.click_listed(index)
 
 
+func click_listed_item(index: int) -> void:
+	if _item_list != null:
+		_item_list.click_listed(index)
+
+
 func _set_info_panel_visible(visible: bool) -> void:
 	_set_chrome_visible(_description_label, visible)
 	if not visible:
@@ -440,6 +445,8 @@ func _ensure_item_list() -> void:
 		_item_list = BattleItemList.new()
 		_hud_root.add_child(_item_list)
 	_item_list.setup()
+	if not _item_list.item_clicked.is_connected(_on_listed_item_clicked):
+		_item_list.item_clicked.connect(_on_listed_item_clicked)
 	_set_chrome_visible(_item_list, false)
 
 
@@ -454,6 +461,11 @@ func _on_listed_move_clicked(move: BattleMoveData) -> void:
 	if _display_mode != "moves" or move == null:
 		return
 	move_chosen.emit(move)
+
+
+func _on_listed_item_clicked(_item: BattleItemData) -> void:
+	## Selecting an item does not consume it or change stats yet.
+	return
 
 
 func _ensure_type_label() -> void:
@@ -567,6 +579,18 @@ func show_damage(target: BattleActor, result: Dictionary) -> void:
 		text = str(result.get("damage", 0))
 		color = normal_color
 
+	_show_floater(target, text, color)
+
+
+func show_gold(target: BattleActor, amount: int) -> void:
+	if target == null or amount <= 0:
+		return
+	_show_floater(target, BattleGoldAward.popup_text(amount), Color(1.0, 0.85, 0.2, 1.0))
+
+
+func _show_floater(target: BattleActor, text: String, color: Color) -> void:
+	if target == null:
+		return
 	var label := Label.new()
 	label.text = text
 	label.modulate = color

@@ -23,6 +23,7 @@ var _defense_minigame: BattleDefenseMinigame
 var _combat_apply: BattleCombatApply
 var _animation_speed: BattleAnimationSpeed
 var party_inventory: BattlePartyInventory
+var party_gold: BattlePartyGold
 
 @export var encounter_data: Resource
 @export var intended_wave_count: int = 1
@@ -81,6 +82,7 @@ func _ready() -> void:
 	add_child(_combat_apply)
 	_combat_apply.setup(battle_logic, battle_ui)
 	party_inventory = BattlePartyInventory.new()
+	party_gold = BattlePartyGold.new()
 
 	turn_ring.visible = false
 	wave_manager.actor_will_be_cleared.connect(_on_actor_will_be_cleared)
@@ -165,6 +167,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_battle(wave_count_override: int = -1, encounter_override: Resource = null) -> void:
 	if encounter_override != null:
 		encounter_data = encounter_override
+
+	if party_gold != null:
+		party_gold.reset()
+	if party_inventory != null:
+		party_inventory.clear()
 
 	_capture_camera_home()
 	wave_manager.initialize(encounter_data, wave_count_override if wave_count_override > 0 else intended_wave_count)
@@ -471,6 +478,8 @@ func use_move(
 		return
 
 	if target.is_defeated():
+		if enemy_actors.has(target):
+			BattleDefeatRewards.award_enemy_death(target, party_gold, party_inventory, battle_ui)
 		await get_tree().create_timer(0.45).timeout
 		player_actors.erase(target)
 		enemy_actors.erase(target)

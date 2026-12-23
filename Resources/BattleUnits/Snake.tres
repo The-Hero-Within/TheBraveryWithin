@@ -10,6 +10,7 @@ id = "snake"
 display_name = "Snake"
 unit_type = "Reptile"
 hidden_role = "Burst"
+tier = 1
 max_hp = 40
 speed = 4
 base_damage = 9
