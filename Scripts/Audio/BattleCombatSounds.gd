@@ -1,7 +1,8 @@
 extends Node
 class_name BattleCombatSounds
 
-## Combat sound effects for Sheriff and Snake.
+## Combat sound effects for Sheriff, Deputy, and Snake.
+## Deputy uses the Sheriff files as placeholders.
 ## Follows the Sound Effects slider and Mute. Click sounds and battle music stay separate.
 
 const SHERIFF_DAMAGE_PATHS: PackedStringArray = [
@@ -18,6 +19,7 @@ const SNAKE_INTERACT_PATH := "res://Assets/Audio/Snake-Interact.wav"
 const PLAYER_COUNT := 4
 const COMBAT_VOLUME_LINEAR := 1.0
 const SNAKE_VOLUME_LINEAR := 0.9
+const SHOOT_DELAY_SECONDS := 0.5
 
 var _battle: BattleController
 var _players: Array[AudioStreamPlayer] = []
@@ -60,15 +62,15 @@ func _input(event: InputEvent) -> void:
 
 
 func play_interact(actor: BattleActor) -> void:
-	if _is_sheriff(actor):
+	if _uses_sheriff_sounds(actor):
 		_play_interact_random(SHERIFF_INTERACT_PATHS)
 	elif _is_snake(actor):
 		_play_interact_path(SNAKE_INTERACT_PATH)
 
 
 func on_attack(attacker: BattleActor) -> void:
-	if _is_sheriff(attacker):
-		_play_path(SHERIFF_SHOOT_PATH)
+	if _uses_sheriff_sounds(attacker):
+		_play_shoot_after_delay()
 	elif _is_snake(attacker):
 		_play_path(SNAKE_DAMAGE_PATH)
 
@@ -76,10 +78,14 @@ func on_attack(attacker: BattleActor) -> void:
 func on_damage(target: BattleActor, damage: int) -> void:
 	if damage <= 0:
 		return
-	if _is_sheriff(target):
+	if _uses_sheriff_sounds(target):
 		_play_random(SHERIFF_DAMAGE_PATHS)
 	elif _is_snake(target):
 		_play_path(SNAKE_DAMAGE_PATH)
+
+
+func shoot_delay_seconds() -> float:
+	return SHOOT_DELAY_SECONDS
 
 
 func last_played_path() -> String:
@@ -215,6 +221,18 @@ func _play_interact_path(path: String) -> void:
 	_played_paths.append(path)
 
 
+func _play_shoot_after_delay() -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		_play_path(SHERIFF_SHOOT_PATH)
+		return
+	var started_msec: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - started_msec) < SHOOT_DELAY_SECONDS * 1000.0:
+		await tree.process_frame
+	if is_inside_tree():
+		_play_path(SHERIFF_SHOOT_PATH)
+
+
 func _play_path(path: String) -> void:
 	var stream: AudioStream = _streams.get(path) as AudioStream
 	if stream == null or _players.is_empty():
@@ -244,8 +262,10 @@ func _load_streams() -> void:
 			_streams[path] = stream
 
 
-func _is_sheriff(actor: BattleActor) -> bool:
-	return actor != null and actor.unit_data != null and actor.unit_data.id == "sheriff"
+func _uses_sheriff_sounds(actor: BattleActor) -> bool:
+	if actor == null or actor.unit_data == null:
+		return false
+	return actor.unit_data.id == "sheriff" or actor.unit_data.id == "deputy"
 
 
 func _is_snake(actor: BattleActor) -> bool:

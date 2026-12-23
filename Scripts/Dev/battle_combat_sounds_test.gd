@@ -79,8 +79,8 @@ func _run() -> void:
 	_click_actor(game, deputy)
 	await process_frame
 	await process_frame
-	if sounds.last_played_path() != "":
-		errors.append("Clicking Deputy must not play a Sheriff or Snake interact sound")
+	if sounds.last_played_path() != "res://Assets/Audio/Sheriff-Interact1.wav" and sounds.last_played_path() != "res://Assets/Audio/Sheriff-Interact2.wav":
+		errors.append("Clicking Deputy must play a Sheriff interact placeholder sound")
 
 	var sheriff_interacts: Dictionary = {}
 	for _i in range(16):

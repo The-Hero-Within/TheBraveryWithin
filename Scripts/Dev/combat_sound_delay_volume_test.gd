@@ -120,8 +120,6 @@ func _run() -> void:
 	var bite: BattleMoveData = snake.unit_data.moves[0]
 	var snake_attack_started: int = Time.get_ticks_msec()
 	battle.use_move(snake, sheriff, bite, false)
-	await process_frame
-	await process_frame
 	var snake_attack_delay: float = float(Time.get_ticks_msec() - snake_attack_started) / 1000.0
 	if not sounds.played_paths().has("res://Assets/Audio/Snake-Damage.wav"):
 		errors.append("Snake attack must play Snake-Damage.wav immediately when the attack starts")
@@ -133,6 +131,8 @@ func _run() -> void:
 		errors.append("Snake attack playback must start at the beginning of the sound")
 	if absf(sounds.last_combat_volume_linear() - 0.9) > 0.02:
 		errors.append("Snake attack must play at 90% volume")
+	await process_frame
+	await process_frame
 	if not await _wait_until_attack_settled(battle, sheriff):
 		errors.append("Snake attack must finish before the Sheriff attack check")
 		_finish(errors)
@@ -159,9 +159,12 @@ func _run() -> void:
 	if sheriff_shot_started <= 0:
 		errors.append("Sheriff attack must complete the attack minigame")
 		sheriff_shot_started = Time.get_ticks_msec()
+	await _wait_seconds(0.20)
+	if sounds.played_paths().has("res://Assets/Audio/Sheriff-Shooting.wav"):
+		errors.append("Sheriff attack sound must wait 0.5 seconds after the attack goes through")
 	var heard_shot: bool = false
 	var sheriff_shot_position: float = 999.0
-	while float(Time.get_ticks_msec() - sheriff_shot_started) / 1000.0 < 0.20:
+	while float(Time.get_ticks_msec() - sheriff_shot_started) / 1000.0 < 0.80:
 		if sounds.last_played_path() == "res://Assets/Audio/Sheriff-Shooting.wav" and sounds.combat_playing_count() >= 1:
 			heard_shot = true
 			sheriff_shot_position = sounds.combat_playback_position()
@@ -169,9 +172,9 @@ func _run() -> void:
 		await process_frame
 	var sheriff_shot_delay: float = float(Time.get_ticks_msec() - sheriff_shot_started) / 1000.0
 	if not heard_shot:
-		errors.append("Sheriff attack must play Sheriff-Shooting.wav immediately after the minigame")
-	if sheriff_shot_delay > 0.08:
-		errors.append("Sheriff attack sound must start within 0.08 seconds of the shot")
+		errors.append("Sheriff attack must play Sheriff-Shooting.wav 0.5 seconds after the attack goes through")
+	if sheriff_shot_delay < 0.45 or sheriff_shot_delay > 0.70:
+		errors.append("Sheriff attack sound must start about 0.5 seconds after the attack goes through")
 	if sheriff_shot_position > 0.12:
 		errors.append("Sheriff attack playback must start at the beginning of the trimmed sound")
 	if not await _wait_until_attack_settled(battle, snake):

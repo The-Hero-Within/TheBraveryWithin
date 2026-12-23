@@ -191,6 +191,7 @@ func _check_battle_clicks(errors: PackedStringArray) -> void:
 
 	sounds.on_attack(sheriff)
 	sounds.on_damage(snake, 1)
+	await _wait_seconds(0.60)
 	if sounds.combat_playing_count() < 2:
 		errors.append("Damage and attack sounds must still be able to overlap")
 	if not music.is_playing():
