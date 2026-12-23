@@ -152,9 +152,11 @@ func _check_live_gold_and_drop(errors: PackedStringArray) -> void:
 	battle.battle_ui.click_listed_item(0)
 	await process_frame
 	if battle.party_inventory.owned_items().size() != owned_before_select:
-		errors.append("Selecting an item must not consume it")
+		errors.append("Choosing an item must not consume it before a target is chosen")
 	if battle.current_actor != null and battle.current_actor.current_hp != before_hp:
-		errors.append("Selecting an item must not change stats")
+		errors.append("Choosing an item must not change stats before a target is chosen")
+	if battle.menu_mode != "targeting":
+		errors.append("Choosing an owned item must enter friendly targeting")
 
 	game.queue_free()
 

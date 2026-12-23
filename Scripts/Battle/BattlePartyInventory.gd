@@ -21,5 +21,16 @@ func add_item(item: BattleItemData) -> void:
 	_items.append(item)
 
 
+func consume_item(item: BattleItemData) -> bool:
+	if item == null:
+		return false
+	for i in range(_items.size()):
+		var owned: BattleItemData = _items[i]
+		if owned == item or (owned != null and owned.id == item.id):
+			_items.remove_at(i)
+			return true
+	return false
+
+
 func clear() -> void:
 	_items.clear()

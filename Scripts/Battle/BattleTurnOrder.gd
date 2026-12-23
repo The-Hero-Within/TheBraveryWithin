@@ -93,9 +93,9 @@ static func acts_before(a: BattleActor, b: BattleActor, random_ranks: Dictionary
 
 
 static func unit_speed(actor: BattleActor) -> int:
-	if actor == null or actor.unit_data == null:
+	if actor == null:
 		return 1
-	return max(actor.unit_data.speed, 1)
+	return actor.effective_speed()
 
 
 static func unit_attack(actor: BattleActor) -> int:

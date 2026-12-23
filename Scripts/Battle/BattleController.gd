@@ -44,6 +44,7 @@ var current_actor: BattleActor = null
 var menu_mode: String = "main"
 var pending_attacker: BattleActor = null
 var selected_move: BattleMoveData = null
+var selected_item: BattleItemData = null
 var target_candidates: Array[BattleActor] = []
 
 # Combo state — reset each turn
@@ -90,6 +91,7 @@ func _ready() -> void:
 	battle_ui.item_pressed.connect(_on_item_pressed)
 	battle_ui.flee_pressed.connect(_on_flee_pressed)
 	battle_ui.move_chosen.connect(_on_move_chosen)
+	battle_ui.item_chosen.connect(_on_item_chosen)
 	battle_ui.set_battle_hud_visible(false)
 	_set_flow_battle_active(false)
 	_place_party_on_spawn_points()
@@ -140,6 +142,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if menu_mode == "moves" or menu_mode == "items" or menu_mode == "targeting":
 			menu_mode = "main"
+			selected_item = null
+			selected_move = null
 			_set_targeting_fade(false)
 			battle_ui.show_main_menu()
 			_ease_camera_toward_actor(current_actor)
@@ -150,7 +154,10 @@ func _input(event: InputEvent) -> void:
 			if menu_mode == "targeting":
 				var clicked: BattleActor = _get_target_under_mouse()
 				if clicked != null:
-					await use_move(pending_attacker, clicked, selected_move, false)
+					if selected_item != null:
+						use_item(pending_attacker, clicked, selected_item)
+					else:
+						await use_move(pending_attacker, clicked, selected_move, false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -323,6 +330,23 @@ func recalculate_turn_order() -> void:
 	## Rebuild only at match/wave start or when a unit's speed changes.
 	turn_order = BattleTurnOrder.build_cycle(player_actors + enemy_actors, _turn_random_ranks)
 	turn_index = 0
+	_refresh_turn_times()
+
+
+func _recalculate_turn_order_keeping_current() -> void:
+	var acting: BattleActor = current_actor
+	turn_order = BattleTurnOrder.build_cycle(player_actors + enemy_actors, _turn_random_ranks)
+	turn_index = 0
+	if acting != null:
+		var found: int = turn_order.find(acting)
+		if found >= 0:
+			turn_index = found
+	_refresh_turn_times()
+	if battle_ui != null:
+		battle_ui.refresh_turn_order(BattleTurnOrder.forecast(turn_order, turn_index, battle_ui.turn_order_visible_slots), player_actors)
+
+
+func _refresh_turn_times() -> void:
 	for actor in player_actors + enemy_actors:
 		if actor != null and not actor.is_defeated():
 			turn_times[actor] = float(turn_index)
@@ -335,6 +359,8 @@ func begin_turn() -> void:
 		return
 
 	actor.tick_cooldowns()
+	if actor.tick_speed_bonus():
+		_recalculate_turn_order_keeping_current()
 
 	turn_ring.global_position = actor.global_position
 	turn_ring.visible = true
@@ -566,6 +592,7 @@ func _on_flee_pressed() -> void:
 
 func _on_move_chosen(move: BattleMoveData) -> void:
 	selected_move = move
+	selected_item = null
 	pending_attacker = current_actor
 	menu_mode = "targeting"
 	target_candidates.clear()
@@ -575,6 +602,43 @@ func _on_move_chosen(move: BattleMoveData) -> void:
 			target_candidates.append(actor)
 	battle_ui.enter_targeting_mode(move)
 	_set_targeting_fade(true)
+
+
+func _on_item_chosen(item: BattleItemData) -> void:
+	if item == null or current_actor == null:
+		return
+	selected_item = item
+	selected_move = null
+	pending_attacker = current_actor
+	menu_mode = "targeting"
+	target_candidates.clear()
+	for actor in player_actors:
+		if actor != null and not actor.is_defeated():
+			target_candidates.append(actor)
+	battle_ui.enter_targeting_mode()
+	_set_targeting_fade(true)
+
+
+func use_item(user: BattleActor, target: BattleActor, item: BattleItemData) -> void:
+	if user == null or target == null or item == null or party_inventory == null:
+		return
+	var result: Dictionary = BattleItemUse.apply(item, target)
+	if not result.get("used", false):
+		menu_mode = "items"
+		selected_item = null
+		_set_targeting_fade(false)
+		battle_ui.show_item_refuse(party_inventory, str(result.get("reason", "That item cannot be used.")))
+		return
+	party_inventory.consume_item(item)
+	selected_item = null
+	_set_targeting_fade(false)
+	if result.get("speed_changed", false):
+		_recalculate_turn_order_keeping_current()
+	if battle_ui != null:
+		battle_ui.refresh_actor_status(target)
+		if battle_ui.get_status_actor() == user:
+			battle_ui.refresh_actor_status(user)
+	next_turn()
 
 
 func _handle_inspect_click() -> void:

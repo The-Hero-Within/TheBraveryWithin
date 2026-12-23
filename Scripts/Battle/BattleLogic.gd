@@ -111,7 +111,7 @@ func resolve_hit(
 
 
 func turn_delay(actor: BattleActor) -> float:
-	var speed: int = actor.unit_data.speed if actor.unit_data != null else 1
+	var speed: int = actor.effective_speed() if actor != null else 1
 	return TURN_TIME_BASE / float(max(speed, 1))
 
 
@@ -122,8 +122,8 @@ func _acts_before(a: BattleActor, b: BattleActor, times: Dictionary) -> bool:
 	var time_b: float = times[b]
 	if not is_equal_approx(time_a, time_b):
 		return time_a < time_b
-	var speed_a: int = a.unit_data.speed if a.unit_data != null else 1
-	var speed_b: int = b.unit_data.speed if b.unit_data != null else 1
+	var speed_a: int = a.effective_speed() if a != null else 1
+	var speed_b: int = b.effective_speed() if b != null else 1
 	if speed_a != speed_b:
 		return speed_a > speed_b
 	return a.is_in_group("battle_players") and not b.is_in_group("battle_players")

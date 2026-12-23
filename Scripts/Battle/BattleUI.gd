@@ -5,6 +5,7 @@ signal attack_pressed
 signal item_pressed
 signal flee_pressed
 signal move_chosen(move: BattleMoveData)
+signal item_chosen(item: BattleItemData)
 
 @export_group("Damage Indicators")
 @export var damage_float_distance: float = 12.0
@@ -307,6 +308,11 @@ func show_move_buttons(moves: Array[BattleMoveData], attacker: BattleActor = nul
 	_set_info_panel_visible(true)
 
 
+func show_item_refuse(inventory: BattlePartyInventory, reason: String) -> void:
+	show_item_list(inventory)
+	_set_info_text(reason)
+
+
 func show_item_list(inventory: BattlePartyInventory) -> void:
 	if not _hud_visible:
 		return
@@ -330,7 +336,7 @@ func show_item_list(inventory: BattlePartyInventory) -> void:
 	_set_info_panel_visible(true)
 
 
-func enter_targeting_mode(_move: BattleMoveData) -> void:
+func enter_targeting_mode(_move: BattleMoveData = null) -> void:
 	_hide_move_list()
 	_hide_item_list()
 	_set_info_text("Select a target.")
@@ -463,9 +469,10 @@ func _on_listed_move_clicked(move: BattleMoveData) -> void:
 	move_chosen.emit(move)
 
 
-func _on_listed_item_clicked(_item: BattleItemData) -> void:
-	## Selecting an item does not consume it or change stats yet.
-	return
+func _on_listed_item_clicked(item: BattleItemData) -> void:
+	if _display_mode != "items" or item == null:
+		return
+	item_chosen.emit(item)
 
 
 func _ensure_type_label() -> void:

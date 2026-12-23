@@ -10,6 +10,9 @@ var current_bp: int = 0
 var display_label: String = ""
 
 var active_statuses: Array[String] = []
+var speed_bonus: int = 0
+var speed_bonus_turns: int = 0
+var speed_bonus_fresh: bool = false
 var _move_cooldowns: Dictionary = {}
 var _combo_blocked_moves: Array = []
 
@@ -73,6 +76,31 @@ func refresh_health_bar() -> void:
 
 func is_defeated() -> bool:
 	return current_hp <= 0
+
+
+func effective_speed() -> int:
+	var base_speed: int = unit_data.speed if unit_data != null else 1
+	return max(base_speed + speed_bonus, 1)
+
+
+func apply_speed_bonus(bonus: int, turns: int) -> void:
+	speed_bonus = bonus
+	speed_bonus_turns = turns
+	speed_bonus_fresh = true
+
+
+func tick_speed_bonus() -> bool:
+	if speed_bonus_turns <= 0:
+		return false
+	if speed_bonus_fresh:
+		speed_bonus_fresh = false
+		return false
+	speed_bonus_turns -= 1
+	if speed_bonus_turns > 0:
+		return false
+	speed_bonus = 0
+	speed_bonus_fresh = false
+	return true
 
 
 func get_display_name() -> String:
