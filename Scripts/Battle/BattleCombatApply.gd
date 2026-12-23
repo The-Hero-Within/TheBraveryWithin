@@ -38,7 +38,7 @@ func apply_move(
 		if _save_dodges_killing_hit(target, int(result.get("damage", 0))):
 			if battle_ui != null:
 				battle_ui.show_message(target.get_display_name() + " dodged!")
-				battle_ui.show_damage(target, {"missed": true})
+				battle_ui.show_damage(target, {"missed": true, "dodged": true})
 			await get_tree().create_timer(0.25).timeout
 			continue
 

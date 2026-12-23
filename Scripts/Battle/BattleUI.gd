@@ -493,7 +493,10 @@ func show_damage(target: BattleActor, result: Dictionary) -> void:
 	var text: String
 	var color: Color
 
-	if result.get("missed", false):
+	if result.get("dodged", false):
+		text = "Dodge"
+		color = miss_color
+	elif result.get("missed", false):
 		text = "MISS"
 		color = miss_color
 	elif result.get("was_crit", false):

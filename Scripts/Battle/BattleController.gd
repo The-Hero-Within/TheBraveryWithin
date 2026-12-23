@@ -390,6 +390,7 @@ func run_enemy_turn(actor: BattleActor) -> void:
 		var dodged: bool = await _defense_minigame.run()
 		if dodged:
 			battle_ui.show_message(target.get_display_name() + " dodged!")
+			battle_ui.show_damage(target, {"missed": true, "dodged": true})
 			await get_tree().create_timer(0.4).timeout
 			if battle_active:
 				next_turn()

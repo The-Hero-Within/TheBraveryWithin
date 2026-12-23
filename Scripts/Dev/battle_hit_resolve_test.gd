@@ -64,6 +64,16 @@ func _run() -> void:
 		errors.append("A miss must deal no damage and apply no crit or weak hit")
 	if not miss.get("status_resisted", false):
 		errors.append("A miss must apply no status")
+	if miss.get("dodged", true):
+		errors.append("A miss with Dodge 0 must stay a real miss")
+	target.unit_data.dodge_chance = 25.0
+	var dodge_miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.70, 0.0, 0.0, 1.0)
+	if not dodge_miss.get("missed", false) or not dodge_miss.get("dodged", false):
+		errors.append("A hit roll inside Accuracy but outside Accuracy minus Dodge must count as a dodge")
+	var accuracy_miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.95, 0.0, 0.0, 1.0)
+	if not accuracy_miss.get("missed", false) or accuracy_miss.get("dodged", true):
+		errors.append("A hit roll above Accuracy must stay a real miss")
+	target.unit_data.dodge_chance = 0.0
 
 	var standard: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 1.0)
 	if standard.get("missed", true) or standard.get("was_crit", true) or standard.get("was_weak", true):

@@ -17,6 +17,7 @@ const SNAKE_DAMAGE_PATH := "res://Assets/Audio/Snake-Damage.wav"
 const SNAKE_INTERACT_PATH := "res://Assets/Audio/Snake-Interact.wav"
 const PLAYER_COUNT := 4
 const COMBAT_VOLUME_LINEAR := 1.0
+const SNAKE_VOLUME_LINEAR := 0.9
 
 var _battle: BattleController
 var _players: Array[AudioStreamPlayer] = []
@@ -133,6 +134,26 @@ func interact_volume_linear() -> float:
 	return db_to_linear(_interact_player.volume_db)
 
 
+func snake_volume_linear() -> float:
+	return SNAKE_VOLUME_LINEAR
+
+
+func last_combat_volume_linear() -> float:
+	var stream: AudioStream = _streams.get(_last_played_path) as AudioStream
+	for player in _players:
+		if player != null and player.playing and (stream == null or player.stream == stream):
+			return db_to_linear(player.volume_db)
+	if _interact_player != null and _interact_player.playing:
+		return db_to_linear(_interact_player.volume_db)
+	return 0.0
+
+
+func _volume_for_path(path: String) -> float:
+	if path == SNAKE_DAMAGE_PATH or path == SNAKE_INTERACT_PATH:
+		return SNAKE_VOLUME_LINEAR
+	return COMBAT_VOLUME_LINEAR
+
+
 func combat_playback_position() -> float:
 	var stream: AudioStream = _streams.get(_last_played_path) as AudioStream
 	for player in _players:
@@ -187,7 +208,7 @@ func _play_interact_path(path: String) -> void:
 	if stream == null or _interact_player == null:
 		return
 	_interact_player.stream = stream
-	_interact_player.volume_db = linear_to_db(COMBAT_VOLUME_LINEAR)
+	_interact_player.volume_db = linear_to_db(_volume_for_path(path))
 	GameAudioSettings.assign_sfx(_interact_player)
 	GameClickSounds.play_exclusive(_interact_player)
 	_last_played_path = path
@@ -203,7 +224,7 @@ func _play_path(path: String) -> void:
 	if player.playing:
 		player.stop()
 	player.stream = stream
-	player.volume_db = linear_to_db(COMBAT_VOLUME_LINEAR)
+	player.volume_db = linear_to_db(_volume_for_path(path))
 	GameAudioSettings.assign_sfx(player)
 	player.play()
 	_last_played_path = path

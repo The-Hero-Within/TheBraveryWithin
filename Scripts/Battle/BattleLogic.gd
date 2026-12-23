@@ -65,14 +65,16 @@ func resolve_hit(
 	modifiers: Dictionary = {}
 ) -> Dictionary:
 	if attacker == null or target == null or move == null or attacker.unit_data == null or target.unit_data == null:
-		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "status_resisted": true}
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "dodged": false, "status_resisted": true}
 
 	if modifiers.get("guaranteed_miss", false):
-		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "status_resisted": true}
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "dodged": false, "status_resisted": true}
 
 	var accuracy_bonus: float = float(modifiers.get("accuracy_bonus", 0.0))
 	if not modifiers.get("guaranteed_hit", false) and hit_roll > true_hit_chance(attacker, target, accuracy_bonus):
-		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "status_resisted": true}
+		var accuracy_chance: float = clampf(percent_chance(attacker.unit_data.accuracy) + accuracy_bonus, 0.0, 1.0)
+		var dodged: bool = hit_roll <= accuracy_chance and percent_chance(target.unit_data.dodge_chance) > 0.0
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "dodged": dodged, "status_resisted": true}
 
 	var status_resisted: bool = resist_roll < status_resist_chance(attacker, target)
 
@@ -103,6 +105,7 @@ func resolve_hit(
 		"was_crit": was_crit,
 		"was_weak": was_weak,
 		"missed": false,
+		"dodged": false,
 		"status_resisted": status_resisted,
 	}
 

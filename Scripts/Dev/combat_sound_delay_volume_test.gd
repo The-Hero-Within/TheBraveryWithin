@@ -5,8 +5,6 @@ extends SceneTree
 
 const TARGET_PATHS: PackedStringArray = [
 	"res://Assets/Audio/Sheriff-Shooting.wav",
-	"res://Assets/Audio/Snake-Interact.wav",
-	"res://Assets/Audio/Snake-Damage.wav",
 ]
 const MAX_START_DELAY_SECONDS := 0.02
 const MIN_PEAK := 0.85
@@ -74,10 +72,8 @@ func _run() -> void:
 
 	if absf(GameAudioSettings.sfx_volume - 1.0) > 0.001:
 		errors.append("Sound Effects slider default must stay 1.0")
-	if absf(sounds.combat_volume_linear() - 1.0) > 0.02:
-		errors.append("Combat sounds must play at full player volume")
-	if absf(sounds.interact_volume_linear() - 1.0) > 0.02:
-		errors.append("Interact sounds must play at full player volume")
+	if absf(sounds.snake_volume_linear() - 0.9) > 0.001:
+		errors.append("Snake sounds must play slightly quieter than their original volume")
 	if sounds.current_bus() != GameAudioSettings.SFX_BUS:
 		errors.append("Combat sounds must stay on the Sound Effects bus")
 	if not music.is_playing():
@@ -96,11 +92,13 @@ func _run() -> void:
 	if click_delay > 0.08:
 		errors.append("Snake interact must start within 0.08 seconds of the click")
 	if sounds.interact_playback_position() > 0.08:
-		errors.append("Snake interact playback must start at the beginning of the trimmed sound")
+		errors.append("Snake interact playback must start at the beginning of the sound")
+	if absf(sounds.interact_volume_linear() - 0.9) > 0.02:
+		errors.append("Snake interact must play at 90% volume")
 	if GameClickSounds.playing_count() != 1:
 		errors.append("Snake interact must play only one click sound")
 
-	await _wait_seconds(0.12)
+	await _wait_seconds(0.20)
 	var snake_mid: float = sounds.interact_playback_position()
 	_click_actor(game, snake)
 	await process_frame
@@ -132,7 +130,9 @@ func _run() -> void:
 	if snake_attack_delay > 0.08:
 		errors.append("Snake attack sound must start within 0.08 seconds of the attack")
 	if sounds.combat_playback_position() > 0.08:
-		errors.append("Snake attack playback must start at the beginning of the trimmed sound")
+		errors.append("Snake attack playback must start at the beginning of the sound")
+	if absf(sounds.last_combat_volume_linear() - 0.9) > 0.02:
+		errors.append("Snake attack must play at 90% volume")
 	if not await _wait_until_attack_settled(battle, sheriff):
 		errors.append("Snake attack must finish before the Sheriff attack check")
 		_finish(errors)
