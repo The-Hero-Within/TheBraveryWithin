@@ -19,9 +19,18 @@ func _physics_process(_delta: float) -> void:
 	player.position = player.position.round()
 	camera.global_position = player.global_position
 
+	sprite.flip_h = false
 	if direction == Vector2.ZERO:
 		sprite.play("idle")
 	else:
-		sprite.play("walk")
-		if direction.x != 0:
-			sprite.flip_h = direction.x < 0
+		sprite.play(_walk_animation(direction))
+
+
+func _walk_animation(direction: Vector2) -> String:
+	if absf(direction.x) > absf(direction.y):
+		if direction.x < 0.0:
+			return "walk_left"
+		return "walk_right"
+	if direction.y < 0.0:
+		return "walk_back"
+	return "walk_front"
