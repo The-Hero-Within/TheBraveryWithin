@@ -56,9 +56,11 @@ func play(next_wave_number: int, allow_shop: bool = true) -> void:
 	_run_party_approach_then_settle()
 	await _banner.play(next_wave_number)
 	while _arrival.is_arriving() or _enemy_arrival.is_arriving():
+		_keep_party_walking()
 		await get_tree().process_frame
-	_arrived_in_place = true
 	_playing = false
+	_stop_party_walk()
+	_arrived_in_place = true
 	if _battle.wave_manager != null and _battle.wave_manager.waiting_for_wave_start:
 		_battle.start_next_wave()
 
@@ -128,6 +130,11 @@ func _run_party_approach_then_settle() -> void:
 		await get_tree().process_frame
 	if _playing:
 		_start_party_settle()
+	while _arrival.is_arriving() and _playing:
+		await get_tree().process_frame
+	while _playing:
+		_keep_party_walking()
+		await get_tree().process_frame
 
 
 func _start_party_approach() -> void:
@@ -139,7 +146,7 @@ func _start_party_approach() -> void:
 	for actor in _living_party():
 		actors.append(actor)
 		targets.append(actor.global_position + Vector2(offset_x, 0.0))
-	_arrival.start_arrival(actors, targets)
+	_arrival.start_arrival(actors, targets, BattleWaveArrival.ARRIVAL_SPEED, true)
 
 
 func _start_party_settle() -> void:
@@ -160,7 +167,18 @@ func _start_party_settle() -> void:
 			continue
 		actors.append(actor)
 		targets.append(points[i].global_position)
-	_arrival.start_arrival(actors, targets)
+	_arrival.start_arrival(actors, targets, BattleWaveArrival.ARRIVAL_SPEED, true)
+
+
+func _keep_party_walking() -> void:
+	for actor in _living_party():
+		if not actor.is_walking():
+			actor.play_walk()
+
+
+func _stop_party_walk() -> void:
+	for actor in _living_party():
+		actor.play_idle()
 
 
 func _party_approach_offset() -> float:

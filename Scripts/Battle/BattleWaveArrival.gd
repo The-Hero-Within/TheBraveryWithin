@@ -8,14 +8,16 @@ const ARRIVE_DISTANCE := 0.75
 
 var _arriving: bool = false
 var _speed: float = ARRIVAL_SPEED
+var _keep_walk_on_arrive: bool = false
 var _actors: Array[Node2D] = []
 var _targets: Array[Vector2] = []
 
 
-func start_arrival(actors: Array[Node2D], targets: Array[Vector2], speed: float = ARRIVAL_SPEED) -> void:
+func start_arrival(actors: Array[Node2D], targets: Array[Vector2], speed: float = ARRIVAL_SPEED, keep_walk_on_arrive: bool = false) -> void:
 	_actors.clear()
 	_targets.clear()
 	_speed = speed
+	_keep_walk_on_arrive = keep_walk_on_arrive
 	_arriving = true
 	var count: int = mini(actors.size(), targets.size())
 	for i in range(count):
@@ -24,8 +26,7 @@ func start_arrival(actors: Array[Node2D], targets: Array[Vector2], speed: float 
 			continue
 		_actors.append(actor)
 		_targets.append(targets[i])
-		if actor is BattleActor:
-			(actor as BattleActor).play_walk()
+		_ensure_walk(actor)
 
 
 func is_arriving() -> bool:
@@ -36,9 +37,17 @@ func stop_arrival() -> void:
 	_arriving = false
 	for actor in _actors:
 		if actor is BattleActor and is_instance_valid(actor):
-			(actor as BattleActor).play_idle()
+			if _keep_walk_on_arrive:
+				_ensure_walk(actor)
+			else:
+				(actor as BattleActor).play_idle()
 	_actors.clear()
 	_targets.clear()
+
+
+func _ensure_walk(actor: Node2D) -> void:
+	if actor is BattleActor and not (actor as BattleActor).is_walking():
+		(actor as BattleActor).play_walk()
 
 
 func _process(delta: float) -> void:
@@ -54,6 +63,8 @@ func _process(delta: float) -> void:
 		var distance: float = offset.length()
 		if distance <= ARRIVE_DISTANCE:
 			actor.global_position = target
+			if _keep_walk_on_arrive:
+				_ensure_walk(actor)
 			continue
 		remaining += 1
 		var step: float = minf(_speed * delta, distance)

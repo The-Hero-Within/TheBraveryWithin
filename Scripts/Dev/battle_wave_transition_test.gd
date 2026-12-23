@@ -58,6 +58,9 @@ func _run() -> void:
 	var saw_offstage_enemy: bool = false
 	var enemy_moved_toward_marker: bool = false
 	var enemy_rushed: bool = false
+	var party_idled_before_ready: bool = false
+	var saw_party_on_markers_during_slide: bool = false
+	var party_left_markers: bool = false
 	var first_enemy_x: float = 0.0
 	var tracked_enemy: BattleActor = null
 	var enemy_marker: Node2D = game.get_node_or_null("BattleSpawnPoints/EnemyPoint1") as Node2D
@@ -116,6 +119,16 @@ func _run() -> void:
 			var gap_y: float = deputy.global_position.y - sheriff.global_position.y
 			if absf(gap_x - start_gap_x) > 2.0 or absf(gap_y - start_gap_y) > 2.0:
 				formation_broke = true
+			var party_on_markers: bool = (
+				sheriff.global_position.distance_to(Vector2(184, 205)) <= 1.0
+				and deputy.global_position.distance_to(Vector2(238, 252)) <= 1.0
+			)
+			if not party_on_markers:
+				party_left_markers = true
+			elif party_left_markers and _wave_enemies_left_markers(game, battle):
+				saw_party_on_markers_during_slide = true
+				if not sheriff.is_walking() or not deputy.is_walking():
+					party_idled_before_ready = true
 		if tracked_enemy == null:
 			for enemy in battle.enemy_actors:
 				if enemy != null and is_instance_valid(enemy) and String(enemy.name).begins_with("Wave2"):
@@ -179,6 +192,10 @@ func _run() -> void:
 		errors.append("Wave 2 enemies must slide onto their combat markers during the transition")
 	if enemy_rushed:
 		errors.append("Wave 2 enemies must slide in slowly instead of rushing toward the party")
+	if not saw_party_on_markers_during_slide:
+		errors.append("The party must reach their markers while enemies are still sliding in")
+	if party_idled_before_ready:
+		errors.append("Party members must keep the forward walk after reaching their points until everyone is ready")
 	if sheriff_max_x <= sheriff_x + 40.0:
 		errors.append("Living party members must walk up toward the next enemies")
 	if sheriff.global_position.distance_to(Vector2(184, 205)) > 1.0:
