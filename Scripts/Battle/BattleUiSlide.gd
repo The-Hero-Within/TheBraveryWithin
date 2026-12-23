@@ -19,6 +19,7 @@ const BOTTOM_NODE_NAMES: Array[String] = [
 	"DescriptionLabel",
 	"MoveList",
 	"ItemList",
+	"ShopList",
 	"ItemButton",
 	"AttackButton",
 	"FleeButton",

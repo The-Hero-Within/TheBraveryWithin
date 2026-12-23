@@ -86,6 +86,10 @@ func _ready() -> void:
 	party_inventory = BattlePartyInventory.new()
 	party_gold = BattlePartyGold.new()
 	item_turn_use = BattleItemTurnUse.new()
+	var shop := BattleShopEncounter.new()
+	shop.name = "BattleShopEncounter"
+	add_child(shop)
+	shop.setup(self)
 
 	turn_ring.visible = false
 	wave_manager.actor_will_be_cleared.connect(_on_actor_will_be_cleared)

@@ -38,7 +38,11 @@ func _ready() -> void:
 
 
 func play(wave_number: int) -> void:
-	_label.text = "Wave " + str(wave_number)
+	await play_text("Wave " + str(wave_number))
+
+
+func play_text(text: String) -> void:
+	_label.text = text
 	_x = VIEWPORT_WIDTH
 	_elapsed = 0.0
 	_playing = true

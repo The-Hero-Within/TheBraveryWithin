@@ -43,6 +43,7 @@ var _type_label: Label
 @onready var _settings_button: BaseButton = %SettingsButton
 var _move_list: BattleMoveList
 var _item_list: BattleItemList
+var _shop_list: BattleShopList
 
 var _hud_visible: bool = false
 var _combat_chrome_visible: bool = true
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_ensure_bp_value_label()
 	_ensure_move_list()
 	_ensure_item_list()
+	_ensure_shop_list()
 	BattleHudLayout.apply(_hud_root)
 	_chrome_slide = BattleUiSlide.new()
 	_chrome_slide.name = "BattleUiSlide"
@@ -70,6 +72,7 @@ func _ready() -> void:
 	_set_chrome_visible(_description_label, false)
 	_set_chrome_visible(_move_list, false)
 	_set_chrome_visible(_item_list, false)
+	_set_chrome_visible(_shop_list, false)
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_item_button.disabled = false
 	set_battle_hud_visible(false)
@@ -313,6 +316,37 @@ func show_item_refuse(inventory: BattlePartyInventory, reason: String) -> void:
 	_set_info_text(reason)
 
 
+func hide_turn_order() -> void:
+	_set_chrome_visible(_turn_holster_decor, false)
+	_set_chrome_visible(_turn_order_strip, false)
+	_set_turn_slot_markers_visible(false)
+
+
+func show_shop_list(listings: Array[Dictionary]) -> void:
+	if not _hud_visible:
+		return
+	_display_mode = "shop"
+	_hide_move_list()
+	_hide_item_list()
+	_set_action_buttons_visible(false)
+	_set_info_text("")
+	if _shop_list != null:
+		_shop_list.show_listings(listings)
+		_set_chrome_visible(_shop_list, true)
+	_set_info_panel_visible(true)
+
+
+func listed_shop_texts() -> PackedStringArray:
+	if _shop_list == null:
+		return PackedStringArray()
+	return _shop_list.listed_texts()
+
+
+func click_listed_shop(index: int) -> void:
+	if _shop_list != null:
+		_shop_list.click_listed(index)
+
+
 func show_item_list(inventory: BattlePartyInventory) -> void:
 	if not _hud_visible:
 		return
@@ -395,6 +429,7 @@ func _set_info_panel_visible(visible: bool) -> void:
 	if not visible:
 		_set_chrome_visible(_move_list, false)
 		_set_chrome_visible(_item_list, false)
+		_set_chrome_visible(_shop_list, false)
 
 
 func _set_info_text(text: String) -> void:
@@ -461,6 +496,37 @@ func _hide_item_list() -> void:
 		return
 	_item_list.hide_items()
 	_set_chrome_visible(_item_list, false)
+
+
+func _ensure_shop_list() -> void:
+	if _hud_root == null:
+		return
+	_shop_list = _hud_root.get_node_or_null("ShopList") as BattleShopList
+	if _shop_list == null:
+		_shop_list = BattleShopList.new()
+		_hud_root.add_child(_shop_list)
+	_shop_list.setup()
+	if not _shop_list.listing_clicked.is_connected(_on_listed_shop_clicked):
+		_shop_list.listing_clicked.connect(_on_listed_shop_clicked)
+	_set_chrome_visible(_shop_list, false)
+
+
+func _hide_shop_list() -> void:
+	if _shop_list == null:
+		return
+	_shop_list.hide_listings()
+	_set_chrome_visible(_shop_list, false)
+
+
+func _on_listed_shop_clicked(index: int) -> void:
+	if _display_mode != "shop":
+		return
+	var battle: BattleController = get_parent() as BattleController
+	if battle == null:
+		return
+	var shop: BattleShopEncounter = battle.get_node_or_null("BattleShopEncounter") as BattleShopEncounter
+	if shop != null:
+		shop.buy_listing(index)
 
 
 func _on_listed_move_clicked(move: BattleMoveData) -> void:
