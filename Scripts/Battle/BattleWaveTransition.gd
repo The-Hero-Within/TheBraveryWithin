@@ -1,14 +1,17 @@
 extends Node
 class_name BattleWaveTransition
 
-## Between-wave walk and banner. The party approaches the next enemies, then settles on player markers.
+## Between-wave walk and banner. The party keeps its V while approaching, then settles on player markers.
+## Next-wave enemies slide in slowly from the side onto their combat markers.
 
 const APPROACH_GAP := 56.0
 const APPROACH_DISTANCE := 150.0
+const ENEMY_SLIDE_SPEED := 32.0
 
 var _battle: BattleController
 var _walk: BattleWaveWalk
 var _arrival: BattleWaveArrival
+var _enemy_arrival: BattleWaveArrival
 var _banner: BattleWaveBanner
 var _playing: bool = false
 var _arrived_in_place: bool = false
@@ -22,6 +25,9 @@ func _ready() -> void:
 	_arrival = BattleWaveArrival.new()
 	_arrival.name = "BattleWaveArrival"
 	add_child(_arrival)
+	_enemy_arrival = BattleWaveArrival.new()
+	_enemy_arrival.name = "BattleWaveEnemyArrival"
+	add_child(_enemy_arrival)
 	_banner = BattleWaveBanner.new()
 	_banner.name = "BattleWaveBanner"
 	add_child(_banner)
@@ -45,10 +51,11 @@ func play(next_wave_number: int, allow_shop: bool = true) -> void:
 		if shop != null:
 			shop.open_shop()
 		return
-	_spawn_next_wave_on_markers(next_wave_number)
+	_spawn_next_wave_offstage(next_wave_number)
+	_start_enemy_slide()
 	_run_party_approach_then_settle()
 	await _banner.play(next_wave_number)
-	while _arrival.is_arriving():
+	while _arrival.is_arriving() or _enemy_arrival.is_arriving():
 		await get_tree().process_frame
 	_arrived_in_place = true
 	_playing = false
@@ -74,19 +81,45 @@ func arrival() -> BattleWaveArrival:
 	return _arrival
 
 
+func enemy_arrival() -> BattleWaveArrival:
+	return _enemy_arrival
+
+
 func banner() -> BattleWaveBanner:
 	return _banner
 
 
-func _spawn_next_wave_on_markers(next_wave_number: int) -> void:
+func _spawn_next_wave_offstage(next_wave_number: int) -> void:
 	if _battle == null or _battle.wave_manager == null:
 		return
-	_battle.wave_manager.spawn_wave_number(_battle, next_wave_number, true)
+	_battle.wave_manager.spawn_wave_number(_battle, next_wave_number, false)
 	_battle.collect_battle_actors()
 	for enemy in _battle.enemy_actors:
 		if enemy != null:
 			enemy.play_idle()
 			enemy.refresh_health_bar()
+
+
+func _start_enemy_slide() -> void:
+	if _battle == null:
+		return
+	var spawn_points: BattleSpawnPoints = _battle.get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
+	if spawn_points == null:
+		return
+	var ordered: Array[BattleActor] = _battle.enemy_actors.duplicate()
+	ordered.sort_custom(func(a: BattleActor, b: BattleActor) -> bool:
+		return String(a.name) < String(b.name)
+	)
+	var actors: Array[Node2D] = []
+	var targets: Array[Vector2] = []
+	for i in range(ordered.size()):
+		var actor: BattleActor = ordered[i]
+		var point: Node2D = spawn_points.enemy_point(i)
+		if actor == null or point == null:
+			continue
+		actors.append(actor)
+		targets.append(point.global_position)
+	_enemy_arrival.start_arrival(actors, targets, ENEMY_SLIDE_SPEED)
 
 
 func _run_party_approach_then_settle() -> void:
@@ -102,14 +135,10 @@ func _start_party_approach() -> void:
 		return
 	var actors: Array[Node2D] = []
 	var targets: Array[Vector2] = []
-	var enemy_line_x: float = _leftmost_enemy_x()
+	var offset_x: float = _party_approach_offset()
 	for actor in _living_party():
-		var approach_x: float = actor.global_position.x + APPROACH_DISTANCE
-		if enemy_line_x > 0.0:
-			approach_x = minf(approach_x, enemy_line_x - APPROACH_GAP)
-		approach_x = maxf(approach_x, actor.global_position.x)
 		actors.append(actor)
-		targets.append(Vector2(approach_x, actor.global_position.y))
+		targets.append(actor.global_position + Vector2(offset_x, 0.0))
 	_arrival.start_arrival(actors, targets)
 
 
@@ -134,6 +163,20 @@ func _start_party_settle() -> void:
 	_arrival.start_arrival(actors, targets)
 
 
+func _party_approach_offset() -> float:
+	var living: Array[BattleActor] = _living_party()
+	if living.is_empty():
+		return 0.0
+	var front_x: float = living[0].global_position.x
+	for actor in living:
+		front_x = maxf(front_x, actor.global_position.x)
+	var offset_x: float = APPROACH_DISTANCE
+	var enemy_line_x: float = _leftmost_enemy_marker_x()
+	if enemy_line_x > 0.0:
+		offset_x = minf(offset_x, enemy_line_x - APPROACH_GAP - front_x)
+	return maxf(offset_x, 0.0)
+
+
 func _living_party() -> Array[BattleActor]:
 	var living: Array[BattleActor] = []
 	if _battle == null:
@@ -145,6 +188,25 @@ func _living_party() -> Array[BattleActor]:
 			continue
 		living.append(actor)
 	return living
+
+
+func _leftmost_enemy_marker_x() -> float:
+	var leftmost: float = 0.0
+	if _battle == null:
+		return leftmost
+	var spawn_points: BattleSpawnPoints = _battle.get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
+	if spawn_points == null:
+		return _leftmost_enemy_x()
+	var count: int = mini(_battle.enemy_actors.size(), spawn_points.enemy_points().size())
+	for i in range(count):
+		var point: Node2D = spawn_points.enemy_point(i)
+		if point == null:
+			continue
+		if leftmost <= 0.0 or point.global_position.x < leftmost:
+			leftmost = point.global_position.x
+	if leftmost <= 0.0:
+		return _leftmost_enemy_x()
+	return leftmost
 
 
 func _leftmost_enemy_x() -> float:

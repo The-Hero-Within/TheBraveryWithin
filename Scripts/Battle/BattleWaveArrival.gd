@@ -7,13 +7,15 @@ const ARRIVAL_SPEED := 48.0
 const ARRIVE_DISTANCE := 0.75
 
 var _arriving: bool = false
+var _speed: float = ARRIVAL_SPEED
 var _actors: Array[Node2D] = []
 var _targets: Array[Vector2] = []
 
 
-func start_arrival(actors: Array[Node2D], targets: Array[Vector2]) -> void:
+func start_arrival(actors: Array[Node2D], targets: Array[Vector2], speed: float = ARRIVAL_SPEED) -> void:
 	_actors.clear()
 	_targets.clear()
+	_speed = speed
 	_arriving = true
 	var count: int = mini(actors.size(), targets.size())
 	for i in range(count):
@@ -54,7 +56,7 @@ func _process(delta: float) -> void:
 			actor.global_position = target
 			continue
 		remaining += 1
-		var step: float = minf(ARRIVAL_SPEED * delta, distance)
+		var step: float = minf(_speed * delta, distance)
 		actor.global_position += offset.normalized() * step
 	if remaining == 0:
 		stop_arrival()

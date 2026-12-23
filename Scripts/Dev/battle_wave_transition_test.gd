@@ -47,15 +47,20 @@ func _run() -> void:
 		if enemy != null:
 			enemy.current_hp = 0
 			enemy.visible = false
-	deputy.current_hp = 0
-	deputy.visible = false
-	battle.player_actors.erase(deputy)
 
 	var sheriff_x: float = sheriff.global_position.x
 	var deputy_x: float = deputy.global_position.x
 	var sheriff_max_x: float = sheriff_x
-	var deputy_moved: bool = false
-	var enemy_left_marker: bool = false
+	var deputy_max_x: float = deputy_x
+	var start_gap_x: float = deputy.global_position.x - sheriff.global_position.x
+	var start_gap_y: float = deputy.global_position.y - sheriff.global_position.y
+	var formation_broke: bool = false
+	var saw_offstage_enemy: bool = false
+	var enemy_moved_toward_marker: bool = false
+	var enemy_rushed: bool = false
+	var first_enemy_x: float = 0.0
+	var tracked_enemy: BattleActor = null
+	var enemy_marker: Node2D = game.get_node_or_null("BattleSpawnPoints/EnemyPoint1") as Node2D
 	battle.handle_wave_won()
 	await process_frame
 	await process_frame
@@ -79,8 +84,8 @@ func _run() -> void:
 		errors.append("Sheriff must play the right walk between waves")
 	elif not _sheriff_walk_uses_right_sheet(sheriff_sprite):
 		errors.append("Sheriff right walk must use sheriff walk right.png")
-	if deputy.is_walking():
-		errors.append("A dead character must not walk between waves")
+	if not deputy.is_walking():
+		errors.append("A living party member must walk with the V between waves")
 	for unused in [
 		"res://Assets/Characters/Sheriff/Updated/sheriff walk left.png",
 		"res://Assets/Characters/Sheriff/Updated/sheriff walk front.png",
@@ -100,14 +105,33 @@ func _run() -> void:
 	var center_speed: float = 9999.0
 	var saw_center: bool = false
 	var started: int = Time.get_ticks_msec()
-	while float(Time.get_ticks_msec() - started) / 1000.0 < 12.0:
+	while float(Time.get_ticks_msec() - started) / 1000.0 < 14.0:
 		await process_frame
 		if is_instance_valid(sheriff):
 			sheriff_max_x = maxf(sheriff_max_x, sheriff.global_position.x)
-		if is_instance_valid(deputy) and absf(deputy.global_position.x - deputy_x) > 0.5:
-			deputy_moved = true
-		if _wave_enemies_left_markers(game, battle):
-			enemy_left_marker = true
+		if is_instance_valid(deputy):
+			deputy_max_x = maxf(deputy_max_x, deputy.global_position.x)
+		if is_instance_valid(sheriff) and is_instance_valid(deputy) and transition.is_playing():
+			var gap_x: float = deputy.global_position.x - sheriff.global_position.x
+			var gap_y: float = deputy.global_position.y - sheriff.global_position.y
+			if absf(gap_x - start_gap_x) > 2.0 or absf(gap_y - start_gap_y) > 2.0:
+				formation_broke = true
+		if tracked_enemy == null:
+			for enemy in battle.enemy_actors:
+				if enemy != null and is_instance_valid(enemy) and String(enemy.name).begins_with("Wave2"):
+					tracked_enemy = enemy
+					first_enemy_x = enemy.global_position.x
+					if enemy_marker != null and enemy.global_position.x > enemy_marker.global_position.x + 40.0:
+						saw_offstage_enemy = true
+					break
+		elif is_instance_valid(tracked_enemy):
+			if tracked_enemy.global_position.x < first_enemy_x - 8.0:
+				enemy_moved_toward_marker = true
+			var elapsed: float = float(Time.get_ticks_msec() - started) / 1000.0
+			if elapsed > 0.35 and elapsed < 1.2:
+				var traveled: float = first_enemy_x - tracked_enemy.global_position.x
+				if traveled > 70.0:
+					enemy_rushed = true
 		if banner.is_playing() or banner.visible:
 			var current_x: float = banner.banner_x()
 			var dx: float = previous_x - current_x
@@ -133,8 +157,10 @@ func _run() -> void:
 
 	if sheriff_max_x <= sheriff_x + 8.0:
 		errors.append("A living character must walk to the right between waves")
-	if deputy_moved:
-		errors.append("A dead character must stay put between waves")
+	if deputy_max_x <= deputy_x + 8.0:
+		errors.append("The front party member must walk with the V between waves")
+	if formation_broke:
+		errors.append("The party must keep the V formation while walking")
 	if not entered_from_right:
 		errors.append("The wave banner must slide in from the right")
 	if not saw_center:
@@ -147,19 +173,68 @@ func _run() -> void:
 		errors.append("The wave banner must slide off the left")
 	if battle.wave_manager.current_wave_number != 2:
 		errors.append("The next wave must start after the banner leaves")
-	if enemy_left_marker:
-		errors.append("Wave 2 enemies must stay on their combat markers")
+	if not saw_offstage_enemy:
+		errors.append("Wave 2 enemies must start off to the side instead of popping onto their markers")
+	if not enemy_moved_toward_marker:
+		errors.append("Wave 2 enemies must slide onto their combat markers during the transition")
+	if enemy_rushed:
+		errors.append("Wave 2 enemies must slide in slowly instead of rushing toward the party")
 	if sheriff_max_x <= sheriff_x + 40.0:
 		errors.append("Living party members must walk up toward the next enemies")
 	if sheriff.global_position.distance_to(Vector2(184, 205)) > 1.0:
 		errors.append("Living characters must settle onto their spawn points when the next wave starts")
+	if deputy.global_position.distance_to(Vector2(238, 252)) > 1.0:
+		errors.append("The front party member must settle onto PlayerPoint2 when the next wave starts")
 	if battle.enemy_actors.is_empty():
 		errors.append("Wave 2 must spawn enemies")
 	elif _wave_enemies_left_markers(game, battle):
-		errors.append("Wave 2 enemies must stay on their combat markers")
+		errors.append("Wave 2 enemies must finish on their combat markers")
 
 	game.queue_free()
+	await process_frame
+	await _check_dead_character_stays_put(errors)
 	_finish(errors)
+
+
+func _check_dead_character_stays_put(errors: PackedStringArray) -> void:
+	var game_scene: PackedScene = load("res://Scenes/game.tscn")
+	var game: Node = game_scene.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+	var battle: BattleController = game as BattleController
+	var transition: BattleWaveTransition = game.get_node_or_null("BattleWaveTransition") as BattleWaveTransition
+	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
+	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
+	if battle == null or transition == null or sheriff == null or deputy == null:
+		errors.append("Dead-character check needs Sheriff, Deputy, and BattleWaveTransition")
+		game.queue_free()
+		return
+	battle.start_battle()
+	await process_frame
+	await process_frame
+	for enemy in battle.enemy_actors:
+		if enemy != null:
+			enemy.current_hp = 0
+			enemy.visible = false
+	deputy.current_hp = 0
+	deputy.visible = false
+	battle.player_actors.erase(deputy)
+	var deputy_x: float = deputy.global_position.x
+	battle.handle_wave_won()
+	await process_frame
+	await process_frame
+	if deputy.is_walking():
+		errors.append("A dead character must not walk between waves")
+	var started: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - started) / 1000.0 < 14.0:
+		await process_frame
+		if is_instance_valid(deputy) and absf(deputy.global_position.x - deputy_x) > 0.5:
+			errors.append("A dead character must stay put between waves")
+			break
+		if not transition.is_playing() and battle.wave_manager.current_wave_number >= 2:
+			break
+	game.queue_free()
 
 
 func _wave_enemies_left_markers(game: Node, battle: BattleController) -> bool:
