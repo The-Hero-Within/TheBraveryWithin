@@ -18,9 +18,6 @@ signal item_chosen(item: BattleItemData)
 
 @export_group("Turn Order")
 @export var turn_order_visible_slots: int = 3
-@export var current_turn_color: Color = Color(1.0, 1.0, 0.3, 1.0)
-@export var ally_turn_color: Color = Color(0.55, 0.95, 0.6, 1.0)
-@export var enemy_turn_color: Color = Color(1.0, 0.55, 0.5, 1.0)
 
 @export_group("Timing")
 @export var enemy_turn_pause_seconds: float = 0.5
@@ -759,8 +756,7 @@ func refresh_turn_order(upcoming: Array[BattleActor], player_actors: Array[Battl
 			continue
 
 		var actor: BattleActor = upcoming[i]
-		var is_player: bool = player_actors.has(actor) or actor.is_in_group("battle_players")
-		_populate_turn_slot_marker(marker, actor, is_player, i == 0)
+		_populate_turn_slot_marker(marker, actor)
 
 
 func _clear_turn_order_slot_content() -> void:
@@ -779,12 +775,7 @@ func _set_turn_slot_markers_visible(visible: bool) -> void:
 			marker.visible = visible
 
 
-func _populate_turn_slot_marker(
-	marker: Control,
-	actor: BattleActor,
-	is_player: bool,
-	is_current: bool
-) -> void:
+func _populate_turn_slot_marker(marker: Control, actor: BattleActor) -> void:
 	var portrait := TextureRect.new()
 	portrait.name = "TurnPortrait"
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -796,12 +787,7 @@ func _populate_turn_slot_marker(
 	portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.texture = _idle_portrait_texture(actor)
-	if is_current:
-		portrait.modulate = current_turn_color
-	elif is_player:
-		portrait.modulate = ally_turn_color
-	else:
-		portrait.modulate = enemy_turn_color
+	portrait.modulate = Color.WHITE
 	marker.add_child(portrait)
 
 
