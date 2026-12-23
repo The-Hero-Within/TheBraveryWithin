@@ -19,7 +19,8 @@ const SNAKE_INTERACT_PATH := "res://Assets/Audio/Snake-Interact.wav"
 const PLAYER_COUNT := 4
 const COMBAT_VOLUME_LINEAR := 1.0
 const SNAKE_VOLUME_LINEAR := 0.9
-const SHOOT_DELAY_SECONDS := 0.5
+const SHOOT_VOLUME_LINEAR := 0.9
+const SHOOT_DELAY_SECONDS := 0.6
 
 var _battle: BattleController
 var _players: Array[AudioStreamPlayer] = []
@@ -144,6 +145,10 @@ func snake_volume_linear() -> float:
 	return SNAKE_VOLUME_LINEAR
 
 
+func shoot_volume_linear() -> float:
+	return SHOOT_VOLUME_LINEAR
+
+
 func last_combat_volume_linear() -> float:
 	var stream: AudioStream = _streams.get(_last_played_path) as AudioStream
 	for player in _players:
@@ -157,6 +162,8 @@ func last_combat_volume_linear() -> float:
 func _volume_for_path(path: String) -> float:
 	if path == SNAKE_DAMAGE_PATH or path == SNAKE_INTERACT_PATH:
 		return SNAKE_VOLUME_LINEAR
+	if path == SHERIFF_SHOOT_PATH:
+		return SHOOT_VOLUME_LINEAR
 	return COMBAT_VOLUME_LINEAR
 
 

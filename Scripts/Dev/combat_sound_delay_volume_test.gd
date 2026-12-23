@@ -161,10 +161,10 @@ func _run() -> void:
 		sheriff_shot_started = Time.get_ticks_msec()
 	await _wait_seconds(0.20)
 	if sounds.played_paths().has("res://Assets/Audio/Sheriff-Shooting.wav"):
-		errors.append("Sheriff attack sound must wait 0.5 seconds after the attack goes through")
+		errors.append("Sheriff attack sound must wait 0.6 seconds after the attack goes through")
 	var heard_shot: bool = false
 	var sheriff_shot_position: float = 999.0
-	while float(Time.get_ticks_msec() - sheriff_shot_started) / 1000.0 < 0.80:
+	while float(Time.get_ticks_msec() - sheriff_shot_started) / 1000.0 < 0.90:
 		if sounds.last_played_path() == "res://Assets/Audio/Sheriff-Shooting.wav" and sounds.combat_playing_count() >= 1:
 			heard_shot = true
 			sheriff_shot_position = sounds.combat_playback_position()
@@ -172,9 +172,11 @@ func _run() -> void:
 		await process_frame
 	var sheriff_shot_delay: float = float(Time.get_ticks_msec() - sheriff_shot_started) / 1000.0
 	if not heard_shot:
-		errors.append("Sheriff attack must play Sheriff-Shooting.wav 0.5 seconds after the attack goes through")
-	if sheriff_shot_delay < 0.45 or sheriff_shot_delay > 0.70:
-		errors.append("Sheriff attack sound must start about 0.5 seconds after the attack goes through")
+		errors.append("Sheriff attack must play Sheriff-Shooting.wav 0.6 seconds after the attack goes through")
+	if sheriff_shot_delay < 0.55 or sheriff_shot_delay > 0.80:
+		errors.append("Sheriff attack sound must start about 0.6 seconds after the attack goes through")
+	if heard_shot and absf(sounds.last_combat_volume_linear() - 0.9) > 0.02:
+		errors.append("Sheriff shoot sound must play at 90 percent volume")
 	if sheriff_shot_position > 0.12:
 		errors.append("Sheriff attack playback must start at the beginning of the trimmed sound")
 	if not await _wait_until_attack_settled(battle, snake):
