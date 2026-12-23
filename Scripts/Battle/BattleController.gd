@@ -247,7 +247,23 @@ func start_next_wave() -> void:
 	wave_manager.waiting_for_wave_start = false
 	battle_active = true
 	_set_flow_battle_active(true)
+	var transition: BattleWaveTransition = get_node_or_null("BattleWaveTransition") as BattleWaveTransition
+	if transition != null and transition.consume_arrived_in_place():
+		setup_arrived_wave()
+		return
 	setup_current_wave()
+
+
+func setup_arrived_wave() -> void:
+	collect_battle_actors()
+	for actor in player_actors + enemy_actors:
+		actor.play_idle()
+		actor.refresh_health_bar()
+	build_timeline()
+	_frame_battle_camera()
+	battle_active = true
+	_set_flow_battle_active(true)
+	begin_turn()
 
 
 func handle_wave_won() -> void:

@@ -55,6 +55,10 @@ func _run() -> void:
 	var deputy_x: float = deputy.global_position.x
 	var sheriff_max_x: float = sheriff_x
 	var deputy_moved: bool = false
+	var saw_offstage_enemy: bool = false
+	var enemy_moved_toward_marker: bool = false
+	var first_enemy_x: float = 0.0
+	var tracked_enemy: BattleActor = null
 	battle.handle_wave_won()
 	await process_frame
 	await process_frame
@@ -105,6 +109,17 @@ func _run() -> void:
 			sheriff_max_x = maxf(sheriff_max_x, sheriff.global_position.x)
 		if is_instance_valid(deputy) and absf(deputy.global_position.x - deputy_x) > 0.5:
 			deputy_moved = true
+		if tracked_enemy == null:
+			for enemy in battle.enemy_actors:
+				if enemy != null and is_instance_valid(enemy) and String(enemy.name).begins_with("Wave2"):
+					tracked_enemy = enemy
+					first_enemy_x = enemy.global_position.x
+					var marker: Node2D = game.get_node_or_null("BattleSpawnPoints/EnemyPoint1") as Node2D
+					if marker != null and enemy.global_position.x > marker.global_position.x + 40.0:
+						saw_offstage_enemy = true
+					break
+		elif is_instance_valid(tracked_enemy) and tracked_enemy.global_position.x < first_enemy_x - 8.0:
+			enemy_moved_toward_marker = true
 		if banner.is_playing() or banner.visible:
 			var current_x: float = banner.banner_x()
 			var dx: float = previous_x - current_x
@@ -144,8 +159,21 @@ func _run() -> void:
 		errors.append("The wave banner must slide off the left")
 	if battle.wave_manager.current_wave_number != 2:
 		errors.append("The next wave must start after the banner leaves")
+	if not saw_offstage_enemy:
+		errors.append("Wave 2 enemies must start off their markers instead of snapping into place")
+	if not enemy_moved_toward_marker:
+		errors.append("Wave 2 enemies must walk or slide onto their combat markers during the transition")
 	if sheriff.global_position.distance_to(Vector2(184, 205)) > 1.0:
-		errors.append("Living characters must return to their spawn points when the next wave starts")
+		errors.append("Living characters must arrive back on their spawn points when the next wave starts")
+	if battle.enemy_actors.is_empty():
+		errors.append("Wave 2 must spawn enemies")
+	else:
+		var first_enemy: BattleActor = battle.enemy_actors[0]
+		var enemy_point: Node2D = game.get_node_or_null("BattleSpawnPoints/EnemyPoint1") as Node2D
+		if first_enemy == null or enemy_point == null:
+			errors.append("Wave 2 enemies must keep EnemyPoint1")
+		elif first_enemy.global_position.distance_to(enemy_point.global_position) > 1.0:
+			errors.append("Wave 2 enemies must arrive on their combat markers")
 
 	game.queue_free()
 	_finish(errors)
