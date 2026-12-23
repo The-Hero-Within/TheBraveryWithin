@@ -6,7 +6,7 @@ class_name BattleWaveTransition
 
 const APPROACH_GAP := 56.0
 const APPROACH_DISTANCE := 150.0
-const ENEMY_SLIDE_SPEED := 32.0
+const ENEMY_SLIDE_SPEED := 48.0
 
 var _battle: BattleController
 var _walk: BattleWaveWalk
