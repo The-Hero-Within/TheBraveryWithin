@@ -78,12 +78,12 @@ func _run() -> void:
 		errors.append("Empty items text must use the description-box item list")
 	elif empty_line.label_settings == null or empty_line.label_settings.font == null:
 		errors.append("No Items Available must use the Aseprite description font")
-	elif not empty_line.label_settings.font_color.is_equal_approx(Color("#594235")):
-		errors.append("No Items Available must use fill #594235")
-	elif not empty_line.label_settings.outline_color.is_equal_approx(Color("#4a2e22")):
-		errors.append("No Items Available must use outline #4a2e22")
-	elif not empty_line.label_settings.shadow_color.is_equal_approx(Color("#b4947d")):
-		errors.append("No Items Available must use shadow #b4947d")
+	elif not empty_line.label_settings.font_color.is_equal_approx(Color("#b4947d")):
+		errors.append("No Items Available must use fill #b4947d")
+	elif empty_line.label_settings.outline_size != 0:
+		errors.append("No Items Available must not cover the fill with an outline")
+	elif not empty_line.label_settings.shadow_color.is_equal_approx(Color("#594235")):
+		errors.append("No Items Available must use shadow #594235")
 
 	attack_btn.pressed.emit()
 	await process_frame

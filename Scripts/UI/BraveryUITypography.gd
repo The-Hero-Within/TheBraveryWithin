@@ -7,23 +7,23 @@ const THEME_PATH: String = "res://Assets/UI/bravery_ui_theme.tres"
 
 ## Sampled from UI_buttons_Attack.png / UI_buttons_items.png (58×23).
 ## Box border #361d19 @(0,0); box bg #6e5442 @(25,5); outline #4a2e22 @(20,9).
-## Default text fill and shadow are inverted from the sampled lettering:
-## dark fill #594235, light shadow #b4947d, outline kept at #4a2e22.
-const FILL: Color = Color("#594235")
+## Default text: light cream fill #b4947d over dark brown shadow #594235.
+## Outline size is 0 so a 1 px outline cannot cover the 7 px Aseprite glyphs.
+const FILL: Color = Color("#b4947d")
 const OUTLINE: Color = Color("#4a2e22")
-const SHADOW: Color = Color("#b4947d")
+const SHADOW: Color = Color("#594235")
 
 const HP_VALUE_FILL: Color = Color("#ffffff")
 const PLACEHOLDER_FONT_SIZE: int = 8
 const DESCRIPTION_FONT_SIZE: int = 11
 const HUD_HP_VALUE_FONT_SIZE: int = 8
 const WORLD_HP_VALUE_FONT_SIZE: int = 8
-const OUTLINE_SIZE: int = 1
+const OUTLINE_SIZE: int = 0
 const SHADOW_OFFSET: Vector2i = Vector2i(1, 1)
 
 
 static func apply_name_label(label: Label, font_size: int = BattleHudLayout.NAME_LABEL_FONT_SIZE) -> void:
-	## Default placeholder text: dark fill, light shadow, dark outline.
+	## Default placeholder text: light cream fill, dark brown shadow, no covering outline.
 	_apply_label_settings(label, font_size, FILL, OUTLINE, OUTLINE_SIZE, SHADOW)
 
 

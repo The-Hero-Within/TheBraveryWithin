@@ -77,12 +77,12 @@ func _check_menu_marker(menu: Node, errors: PackedStringArray) -> void:
 		errors.append("The version marker must stay visible on the main menu")
 	if label.label_settings == null or label.label_settings.font == null:
 		errors.append("The version marker must use the Aseprite font")
-	elif label.label_settings.font_color != Color("#594235"):
-		errors.append("The version marker must use placeholder fill #594235")
-	elif label.label_settings.outline_color != Color("#4a2e22"):
-		errors.append("The version marker must use placeholder outline #4a2e22")
-	elif label.label_settings.shadow_color != Color("#b4947d"):
-		errors.append("The version marker must use placeholder shadow #b4947d")
+	elif label.label_settings.font_color != Color("#b4947d"):
+		errors.append("The version marker must use placeholder fill #b4947d")
+	elif label.label_settings.outline_size != 0:
+		errors.append("The version marker must not cover the fill with an outline")
+	elif label.label_settings.shadow_color != Color("#594235"):
+		errors.append("The version marker must use placeholder shadow #594235")
 	if label.global_position.x > 16.0:
 		errors.append("The version marker must sit on the left of the main menu")
 
