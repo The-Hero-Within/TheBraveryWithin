@@ -18,7 +18,6 @@ config/icon="res://icon.svg"
 [autoload]
 
 CutsceneManager="*uid://d2386gw5glt51"
-GameVersionMarker="*res://Scripts/UI/GameVersionMarker.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]

@@ -25,26 +25,22 @@ func _run() -> void:
 	if VERSION.format_blocks(1, 100, 0) != "2.0.0":
 		errors.append("A middle block past 99 must roll to 0 and carry 1 to the first block")
 
-	var marker: Node = root.get_node_or_null("GameVersionMarker")
-	if marker == null:
-		errors.append("GameVersionMarker must load as an autoload")
-		_finish(errors)
-		return
-	await process_frame
-	await process_frame
-	_check_marker(marker, "the boot screen", errors)
+	if root.get_node_or_null("GameVersionMarker") != null:
+		errors.append("The version marker must not load as a gameplay autoload")
 
 	var menu_scene: PackedScene = load("res://Scenes/MainMenu.tscn")
 	if menu_scene == null:
 		errors.append("Failed to load MainMenu.tscn")
-	else:
-		var menu: Node = menu_scene.instantiate()
-		root.add_child(menu)
-		await process_frame
-		await process_frame
-		_check_marker(marker, "the main menu", errors)
-		menu.queue_free()
-		await process_frame
+		_finish(errors)
+		return
+	var menu: Node = menu_scene.instantiate()
+	root.add_child(menu)
+	await process_frame
+	await process_frame
+	await process_frame
+	_check_menu_marker(menu, errors)
+	menu.queue_free()
+	await process_frame
 
 	var game_scene: PackedScene = load("res://Scenes/game.tscn")
 	if game_scene == null:
@@ -54,33 +50,31 @@ func _run() -> void:
 		root.add_child(game)
 		await process_frame
 		await process_frame
-		_check_marker(marker, "battle", errors)
-		var battle: BattleController = game as BattleController
-		if battle != null and battle.battle_ui != null:
-			battle.battle_ui.set_battle_hud_visible(true)
-			battle.battle_ui.set_combat_chrome_visible(false)
-			await process_frame
-			_check_marker(marker, "battle with the HUD hidden", errors)
+		if _find_version_marker(game) != null or _find_version_marker(root) != null:
+			errors.append("The version marker must be absent during battle")
+		if _scene_has_version_text(game) or _scene_has_version_text(root):
+			errors.append("Battle must not show Pre-Alpha V 1.13.0")
 		game.queue_free()
 		await process_frame
 
 	_finish(errors)
 
 
-func _check_marker(marker: Node, screen_name: String, errors: PackedStringArray) -> void:
-	if marker == null or not is_instance_valid(marker):
-		errors.append("The version marker must stay on " + screen_name)
+func _check_menu_marker(menu: Node, errors: PackedStringArray) -> void:
+	var marker: Node = menu.get_node_or_null("GameVersionMarker")
+	if marker == null:
+		errors.append("The main menu must keep the version marker")
 		return
 	var label: Label = null
 	if marker.has_method("marker_label"):
 		label = marker.marker_label()
 	if label == null:
-		errors.append("The version marker must keep its label on " + screen_name)
+		errors.append("The version marker must keep its label on the main menu")
 		return
 	if label.text != "Pre-Alpha V 1.13.0":
-		errors.append("The version marker on " + screen_name + " must say Pre-Alpha V 1.13.0")
+		errors.append("The main menu version marker must say Pre-Alpha V 1.13.0")
 	if not label.visible:
-		errors.append("The version marker must stay visible on " + screen_name)
+		errors.append("The version marker must stay visible on the main menu")
 	if label.label_settings == null or label.label_settings.font == null:
 		errors.append("The version marker must use the Aseprite font")
 	elif label.label_settings.font_color != Color("#b4947d"):
@@ -89,13 +83,46 @@ func _check_marker(marker: Node, screen_name: String, errors: PackedStringArray)
 		errors.append("The version marker must use placeholder outline #4a2e22")
 	elif label.label_settings.shadow_color != Color("#594235"):
 		errors.append("The version marker must use placeholder shadow #594235")
-	var view_size: Vector2 = root.get_visible_rect().size
-	if label.position.x > 12.0:
-		errors.append("The version marker must sit on the left of " + screen_name)
-	if label.position.y < view_size.y - 28.0:
-		errors.append("The version marker must sit on the bottom of " + screen_name)
-	if label.position.y + label.size.y > view_size.y + 1.0:
-		errors.append("The version marker must stay on screen on " + screen_name)
+	if label.global_position.x > 16.0:
+		errors.append("The version marker must sit on the left of the main menu")
+
+	var youtube: Control = menu.get_node_or_null("%YoutubeButton") as Control
+	var discord: Control = menu.get_node_or_null("%DiscordButton") as Control
+	if youtube == null or discord == null:
+		errors.append("The main menu must keep the YouTube and Discord links")
+		return
+	var label_center_y: float = label.get_global_rect().get_center().y
+	var youtube_center_y: float = youtube.get_global_rect().get_center().y
+	var discord_center_y: float = discord.get_global_rect().get_center().y
+	if absf(label_center_y - youtube_center_y) > 1.5:
+		errors.append("The version marker must sit level with the YouTube link")
+	if absf(label_center_y - discord_center_y) > 1.5:
+		errors.append("The version marker must sit level with the Discord link")
+	if absf(youtube_center_y - discord_center_y) > 1.5 and absf(label_center_y - ((youtube_center_y + discord_center_y) * 0.5)) > 1.5:
+		errors.append("The version marker must sit even with the YouTube and Discord links")
+
+
+func _find_version_marker(node: Node) -> Node:
+	if node == null:
+		return null
+	if node.name == "GameVersionMarker" or node.name == "VersionLabel":
+		return node
+	for child in node.get_children():
+		var found: Node = _find_version_marker(child)
+		if found != null:
+			return found
+	return null
+
+
+func _scene_has_version_text(node: Node) -> bool:
+	if node == null:
+		return false
+	if node is Label and (node as Label).text == "Pre-Alpha V 1.13.0":
+		return true
+	for child in node.get_children():
+		if _scene_has_version_text(child):
+			return true
+	return false
 
 
 func _finish(errors: PackedStringArray) -> void:

@@ -1,6 +1,7 @@
-[gd_scene load_steps=13 format=3 uid="uid://cmainmenustubarcade"]
+[gd_scene load_steps=14 format=3 uid="uid://cmainmenustubarcade"]
 
 [ext_resource type="Script" path="res://Scripts/MainMenu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://Scripts/UI/GameVersionMarker.gd" id="13_version"]
 [ext_resource type="Script" path="res://Scripts/Audio/HomeScreenClickSound.gd" id="10_click"]
 [ext_resource type="Script" path="res://Scripts/Audio/Click2Sound.gd" id="11_click2"]
 [ext_resource type="PackedScene" path="res://Scenes/SettingsMenu.tscn" id="12_settings_menu"]
@@ -135,3 +136,13 @@ texture_normal = ExtResource("8_settings")
 texture_pressed = ExtResource("9_settings_p")
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="GameVersionMarker" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("13_version")
