@@ -36,7 +36,7 @@ func set_name_color(value: Color) -> void:
 
 
 func _apply_white_name_style() -> void:
-	## Project theme paints Labels #b4947d. Isolate like the old world HP numbers
+	## Project theme paints Labels with the default fill. Isolate like the old world HP numbers
 	## so these names draw pure white.
 	if _label == null:
 		return

@@ -12,8 +12,8 @@ func _init() -> void:
 
 func _run() -> void:
 	var errors: PackedStringArray = []
-	if VERSION.display_text() != "Pre-Alpha V 1.13.0":
-		errors.append("This build must display Pre-Alpha V 1.13.0")
+	if VERSION.display_text() != "Pre-Alpha V 1.13.1":
+		errors.append("This build must display Pre-Alpha V 1.13.1")
 	if VERSION.format_blocks(1, 13, 1) != "1.13.1":
 		errors.append("A last-block bump must display 1.13.1")
 	if VERSION.format_blocks(1, 23, 0) != "1.23.0":
@@ -53,7 +53,7 @@ func _run() -> void:
 		if _find_version_marker(game) != null or _find_version_marker(root) != null:
 			errors.append("The version marker must be absent during battle")
 		if _scene_has_version_text(game) or _scene_has_version_text(root):
-			errors.append("Battle must not show Pre-Alpha V 1.13.0")
+			errors.append("Battle must not show Pre-Alpha V 1.13.1")
 		game.queue_free()
 		await process_frame
 
@@ -71,18 +71,18 @@ func _check_menu_marker(menu: Node, errors: PackedStringArray) -> void:
 	if label == null:
 		errors.append("The version marker must keep its label on the main menu")
 		return
-	if label.text != "Pre-Alpha V 1.13.0":
-		errors.append("The main menu version marker must say Pre-Alpha V 1.13.0")
+	if label.text != "Pre-Alpha V 1.13.1":
+		errors.append("The main menu version marker must say Pre-Alpha V 1.13.1")
 	if not label.visible:
 		errors.append("The version marker must stay visible on the main menu")
 	if label.label_settings == null or label.label_settings.font == null:
 		errors.append("The version marker must use the Aseprite font")
-	elif label.label_settings.font_color != Color("#b4947d"):
-		errors.append("The version marker must use placeholder fill #b4947d")
+	elif label.label_settings.font_color != Color("#594235"):
+		errors.append("The version marker must use placeholder fill #594235")
 	elif label.label_settings.outline_color != Color("#4a2e22"):
 		errors.append("The version marker must use placeholder outline #4a2e22")
-	elif label.label_settings.shadow_color != Color("#594235"):
-		errors.append("The version marker must use placeholder shadow #594235")
+	elif label.label_settings.shadow_color != Color("#b4947d"):
+		errors.append("The version marker must use placeholder shadow #b4947d")
 	if label.global_position.x > 16.0:
 		errors.append("The version marker must sit on the left of the main menu")
 
@@ -117,7 +117,7 @@ func _find_version_marker(node: Node) -> Node:
 func _scene_has_version_text(node: Node) -> bool:
 	if node == null:
 		return false
-	if node is Label and (node as Label).text == "Pre-Alpha V 1.13.0":
+	if node is Label and (node as Label).text == "Pre-Alpha V 1.13.1":
 		return true
 	for child in node.get_children():
 		if _scene_has_version_text(child):

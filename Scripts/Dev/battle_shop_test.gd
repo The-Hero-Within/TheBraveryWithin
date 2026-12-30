@@ -139,12 +139,12 @@ func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
 		errors.append("The shop description box must show a Done button")
 	elif done_label.label_settings == null or done_label.label_settings.font == null:
 		errors.append("Done must use the Aseprite description font")
-	elif not done_label.label_settings.font_color.is_equal_approx(Color("#b4947d")):
-		errors.append("Done must use fill #b4947d")
+	elif not done_label.label_settings.font_color.is_equal_approx(Color("#594235")):
+		errors.append("Done must use fill #594235")
 	elif not done_label.label_settings.outline_color.is_equal_approx(Color("#4a2e22")):
 		errors.append("Done must use outline #4a2e22")
-	elif not done_label.label_settings.shadow_color.is_equal_approx(Color("#594235")):
-		errors.append("Done must use shadow #594235")
+	elif not done_label.label_settings.shadow_color.is_equal_approx(Color("#b4947d")):
+		errors.append("Done must use shadow #b4947d")
 
 	var listing: Dictionary = shop.listings()[0]
 	var price: int = int(listing.get("price", 0))

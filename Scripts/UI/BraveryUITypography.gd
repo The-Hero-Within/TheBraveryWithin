@@ -6,10 +6,12 @@ class_name BraveryUITypography
 const THEME_PATH: String = "res://Assets/UI/bravery_ui_theme.tres"
 
 ## Sampled from UI_buttons_Attack.png / UI_buttons_items.png (58×23).
-## Box border #361d19 @(0,0); box bg #6e5442 @(25,5); outline #4a2e22 @(20,9); fill #b4947d @(21,9).
-const FILL: Color = Color("#b4947d")
+## Box border #361d19 @(0,0); box bg #6e5442 @(25,5); outline #4a2e22 @(20,9).
+## Default text fill and shadow are inverted from the sampled lettering:
+## dark fill #594235, light shadow #b4947d, outline kept at #4a2e22.
+const FILL: Color = Color("#594235")
 const OUTLINE: Color = Color("#4a2e22")
-const SHADOW: Color = Color("#594235")
+const SHADOW: Color = Color("#b4947d")
 
 const HP_VALUE_FILL: Color = Color("#ffffff")
 const PLACEHOLDER_FONT_SIZE: int = 8
@@ -21,12 +23,12 @@ const SHADOW_OFFSET: Vector2i = Vector2i(1, 1)
 
 
 static func apply_name_label(label: Label, font_size: int = BattleHudLayout.NAME_LABEL_FONT_SIZE) -> void:
-	## Same tan glyph fill as Attack/Items lettering (#b4947d), not the outline color.
+	## Default placeholder text: dark fill, light shadow, dark outline.
 	_apply_label_settings(label, font_size, FILL, OUTLINE, OUTLINE_SIZE, SHADOW)
 
 
 static func apply_hp_value_label(label: Label, font_size: int = HUD_HP_VALUE_FONT_SIZE) -> void:
-	## White current/max — Aseprite bitmap + project gui/custom theme keeps painting #b4947d;
+	## White current/max — Aseprite bitmap + project gui/custom theme keeps painting the default fill;
 	## use engine fallback font on an isolated theme so draw color is actually white.
 	label.theme = Theme.new()
 	label.label_settings = null
@@ -48,7 +50,7 @@ static func apply_description_label(label: Label) -> void:
 
 
 static func apply_white_label(label: Label, font_size: int = DESCRIPTION_FONT_SIZE) -> void:
-	## Project theme paints Labels #b4947d. Isolate so this text draws pure white.
+	## Project theme paints Labels with the default fill. Isolate so this text draws pure white.
 	if label == null:
 		return
 	label.theme = Theme.new()
