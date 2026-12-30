@@ -466,7 +466,10 @@ func run_enemy_turn(actor: BattleActor) -> void:
 
 	battle_ui.show_message(actor.get_display_name() + " used " + move.display_name + "!")
 	await get_tree().create_timer(battle_ui.enemy_turn_pause_seconds).timeout
-	await use_move(actor, target, move, false, {"damage_scale": defense_scale})
+	var hit_modifiers: Dictionary = {"damage_scale": defense_scale}
+	if dodge_ready:
+		hit_modifiers["guaranteed_hit"] = true
+	await use_move(actor, target, move, false, hit_modifiers)
 
 
 func _flash_actor_red(actor: BattleActor) -> void:

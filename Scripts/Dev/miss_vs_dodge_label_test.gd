@@ -55,12 +55,12 @@ func _run() -> void:
 
 	sheriff.unit_data.accuracy = 0.9
 	snake.unit_data.dodge_chance = 25.0
-	var enemy_dodge: Dictionary = logic.resolve_hit(sheriff, snake, sheriff.unit_data.moves[0], 0.70, 0.0, 0.0, 1.0)
-	if not enemy_dodge.get("missed", false) or not enemy_dodge.get("dodged", false):
-		errors.append("An enemy dodge with no minigame must count as a dodge")
-	battle_ui.show_damage(snake, enemy_dodge)
-	if _latest_floater(snake) != "Dodge":
-		errors.append("An enemy dodge with no minigame must show Dodge")
+	var inside_accuracy: Dictionary = logic.resolve_hit(sheriff, snake, sheriff.unit_data.moves[0], 0.70, 0.0, 0.0, 1.0)
+	if inside_accuracy.get("missed", true) or inside_accuracy.get("dodged", true):
+		errors.append("A hit roll inside Accuracy must land even when the enemy has Dodge")
+	battle_ui.show_damage(snake, inside_accuracy)
+	if _latest_floater(snake) == "Dodge" or _latest_floater(snake) == "MISS":
+		errors.append("A landed hit with no minigame must not show Dodge or MISS")
 
 	var accuracy_miss: Dictionary = logic.resolve_hit(sheriff, snake, sheriff.unit_data.moves[0], 0.95, 0.0, 0.0, 1.0)
 	if not accuracy_miss.get("missed", false) or accuracy_miss.get("dodged", true):
@@ -83,11 +83,12 @@ func _run() -> void:
 	snake.current_hp = snake.unit_data.max_hp
 	await apply.apply_move(sheriff, snake, sheriff.unit_data.moves[0], {}, false)
 	if defense.visible:
-		errors.append("An enemy dodge with no minigame must not open the WASD prompt")
-	if _latest_floater(snake) != "Dodge":
-		errors.append("A live enemy dodge with no minigame must show Dodge")
-	if snake.current_hp < snake.unit_data.max_hp:
-		errors.append("A live enemy dodge must deal no damage")
+		errors.append("An enemy attack with no minigame must not open the WASD prompt")
+	if _latest_floater(snake) == "Dodge":
+		errors.append("A live enemy hit with no minigame must not show Dodge")
+	if snake.current_hp >= snake.unit_data.max_hp:
+		errors.append("A live enemy hit with no minigame must deal damage")
+	snake.current_hp = snake.unit_data.max_hp
 
 	snake.unit_data.accuracy = 1.0
 	sheriff.unit_data.dodge_chance = 100.0
@@ -95,11 +96,11 @@ func _run() -> void:
 	sheriff.current_hp = sheriff.unit_data.max_hp
 	await apply.apply_move(snake, sheriff, snake.unit_data.moves[0], {}, false)
 	if defense.visible:
-		errors.append("A friendly dodge with no minigame must not open the WASD prompt")
-	if _latest_floater(sheriff) != "Dodge":
-		errors.append("A live friendly dodge with no minigame must show Dodge")
-	if sheriff.current_hp < sheriff.unit_data.max_hp:
-		errors.append("A live friendly dodge must deal no damage")
+		errors.append("A friendly attack with no minigame must not open the WASD prompt")
+	if _latest_floater(sheriff) == "Dodge":
+		errors.append("A live friendly hit with no minigame must not show Dodge")
+	if sheriff.current_hp >= sheriff.unit_data.max_hp:
+		errors.append("A live friendly hit with no minigame must deal damage")
 
 	snake.unit_data.accuracy = 1.0
 	snake.unit_data.dodge_chance = 0.0
@@ -107,10 +108,10 @@ func _run() -> void:
 	sheriff.unit_data.save = 100.0
 	sheriff.current_hp = 1
 	await apply.apply_move(snake, sheriff, snake.unit_data.moves[0], {"guaranteed_hit": true}, false)
-	if _latest_floater(sheriff) != "Dodge":
-		errors.append("A successful Save dodge must show Dodge")
-	if sheriff.current_hp != 1:
-		errors.append("A successful Save dodge must keep the target alive")
+	if _latest_floater(sheriff) == "Dodge":
+		errors.append("A killing hit with Save 100 must not show Dodge")
+	if sheriff.current_hp >= 1:
+		errors.append("A killing hit with Save 100 must still deal damage")
 	sheriff.current_hp = sheriff.unit_data.max_hp
 	sheriff.unit_data.save = 20.0
 
@@ -171,6 +172,41 @@ func _run() -> void:
 		errors.append("A successful WASD dodge must show Dodge")
 	if miss_on_player:
 		errors.append("A successful WASD dodge must not show MISS")
+
+	var fail_prompt_seen: bool = false
+	var fail_started: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - fail_started) / 1000.0 < 20.0 and not defense.visible:
+		if shot_ring.is_running():
+			shot_ring.complete_perfect()
+		elif battle.current_actor != null and battle.player_actors.has(battle.current_actor) and battle.menu_mode == "main" and battle.enemy_actors.size() > 0:
+			battle.use_move(battle.current_actor, battle.enemy_actors[0], battle.current_actor.unit_data.moves[0], false)
+		await process_frame
+	fail_prompt_seen = defense.visible
+	if not fail_prompt_seen:
+		errors.append("A later dodge trigger must open the WASD dodge prompt for the fail check")
+		game.queue_free()
+		_finish(errors)
+		return
+
+	var fail_target: BattleActor = defense.prompt_label().get_parent() as BattleActor if defense.prompt_label() != null else null
+	var hp_before_fail: int = fail_target.current_hp if fail_target != null else -1
+	var wrong: StringName = &"move_left" if defense._expected_action != &"move_left" else &"move_right"
+	_press_action(wrong)
+	await process_frame
+	_release_action(wrong)
+	var fail_close_started: int = Time.get_ticks_msec()
+	while defense.visible and float(Time.get_ticks_msec() - fail_close_started) / 1000.0 < 2.0:
+		await process_frame
+	var fail_hit_started: int = Time.get_ticks_msec()
+	while fail_target != null and fail_target.current_hp >= hp_before_fail and float(Time.get_ticks_msec() - fail_hit_started) / 1000.0 < 4.0:
+		await process_frame
+	if fail_target == null:
+		errors.append("A failed WASD dodge must keep the defending player")
+	else:
+		if _latest_floater(fail_target) == "Dodge":
+			errors.append("A failed WASD dodge must not show Dodge")
+		if fail_target.current_hp >= hp_before_fail:
+			errors.append("A failed WASD dodge must deal damage")
 
 	game.queue_free()
 	_finish(errors)

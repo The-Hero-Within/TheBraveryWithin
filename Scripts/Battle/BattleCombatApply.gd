@@ -1,7 +1,8 @@
 extends Node
 class_name BattleCombatApply
 
-## Applies one move as separate hits: accuracy/dodge, resistance, damage, then Save.
+## Applies one move as separate hits: accuracy, resistance, then damage.
+## Dodge is decided before this, and only by a successful defense minigame.
 
 var battle_logic: BattleLogic
 var battle_ui: BattleUI
@@ -35,13 +36,6 @@ func apply_move(
 			await get_tree().create_timer(0.25).timeout
 			continue
 
-		if _save_dodges_killing_hit(target, int(result.get("damage", 0))):
-			if battle_ui != null:
-				battle_ui.show_message(target.get_display_name() + " dodged!")
-				battle_ui.show_damage(target, {"missed": true, "dodged": true})
-			await get_tree().create_timer(0.25).timeout
-			continue
-
 		landed_hit = true
 		if result.get("was_crit", false):
 			any_crit = true
@@ -69,11 +63,3 @@ func apply_move(
 			)
 
 	return {"landed_hit": landed_hit, "any_crit": any_crit}
-
-
-func _save_dodges_killing_hit(target: BattleActor, damage: int) -> bool:
-	if target == null or battle_logic == null:
-		return false
-	if target.current_hp - damage > 0:
-		return false
-	return randf() < battle_logic.save_chance(target)

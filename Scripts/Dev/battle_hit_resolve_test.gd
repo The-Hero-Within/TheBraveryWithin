@@ -38,7 +38,7 @@ func _run() -> void:
 	if deputy_data == null or not is_equal_approx(deputy_data.dodge_chance, 50.0):
 		errors.append("Deputy must use the temporary Dodge 50 test value")
 	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
-		errors.append("True hit chance must be attacker Accuracy minus target Dodge")
+		errors.append("True hit chance must be attacker Accuracy")
 
 	var slash_miss: Dictionary = logic.resolve_hit(attacker, target, slash, 0.91, 0.0, 0.0, 0.0)
 	var slash_land: Dictionary = logic.resolve_hit(attacker, target, slash, 0.0, 0.99, 0.99, 1.0)
@@ -67,9 +67,9 @@ func _run() -> void:
 	if miss.get("dodged", true):
 		errors.append("A miss with Dodge 0 must stay a real miss")
 	target.unit_data.dodge_chance = 25.0
-	var dodge_band_miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.70, 0.0, 0.0, 1.0)
-	if not dodge_band_miss.get("missed", false) or not dodge_band_miss.get("dodged", false):
-		errors.append("A hit roll inside Accuracy but outside Accuracy minus Dodge must count as a dodge")
+	var inside_accuracy: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.70, 0.0, 0.0, 1.0)
+	if inside_accuracy.get("missed", true) or inside_accuracy.get("dodged", true):
+		errors.append("A hit roll inside Accuracy must land even when the target has Dodge")
 	var accuracy_miss: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.95, 0.0, 0.0, 1.0)
 	if not accuracy_miss.get("missed", false) or accuracy_miss.get("dodged", true):
 		errors.append("A hit roll above Accuracy must stay a real miss")
@@ -98,11 +98,11 @@ func _run() -> void:
 		errors.append("Existing move crit bonus must still add to unit crit chance")
 
 	target.unit_data.dodge_chance = 0.2
-	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.7):
-		errors.append("Target Dodge must subtract from attacker Accuracy")
+	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
+		errors.append("Target Dodge must not subtract from attacker Accuracy")
 	target.unit_data.dodge_chance = 25.0
-	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.65):
-		errors.append("Dodge 25 must subtract 25% from attacker Accuracy")
+	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
+		errors.append("Dodge 25 must leave attacker Accuracy at 90%")
 	if not is_equal_approx(logic.dodge_trigger_chance(target), 0.25):
 		errors.append("Dodge 25 must give a 25% defense minigame trigger chance")
 	target.unit_data.dodge_chance = 0.0

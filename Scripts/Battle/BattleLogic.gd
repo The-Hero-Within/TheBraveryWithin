@@ -15,14 +15,11 @@ func percent_chance(value: float) -> float:
 	return clampf(value, 0.0, 1.0)
 
 
-func true_hit_chance(attacker: BattleActor, target: BattleActor, accuracy_bonus: float = 0.0) -> float:
+func true_hit_chance(attacker: BattleActor, _target: BattleActor = null, accuracy_bonus: float = 0.0) -> float:
 	var accuracy: float = 0.0
-	var dodge: float = 0.0
 	if attacker != null and attacker.unit_data != null:
 		accuracy = percent_chance(attacker.unit_data.accuracy)
-	if target != null and target.unit_data != null:
-		dodge = percent_chance(target.unit_data.dodge_chance)
-	return clampf(accuracy + accuracy_bonus - dodge, 0.0, 1.0)
+	return clampf(accuracy + accuracy_bonus, 0.0, 1.0)
 
 
 func dodge_trigger_chance(target: BattleActor) -> float:
@@ -53,7 +50,8 @@ func calculate_damage(attacker: BattleActor, target: BattleActor, move: BattleMo
 
 
 ## Resolve one hit. Crit is checked before weak hit, and a hit cannot be both.
-## Resistance is checked after Accuracy/Dodge and before damage.
+## Resistance is checked after Accuracy and before damage.
+## Dodge is not rolled here. A dodge happens only after a successful defense minigame.
 func resolve_hit(
 	attacker: BattleActor,
 	target: BattleActor,
@@ -72,9 +70,7 @@ func resolve_hit(
 
 	var accuracy_bonus: float = float(modifiers.get("accuracy_bonus", 0.0))
 	if not modifiers.get("guaranteed_hit", false) and hit_roll > true_hit_chance(attacker, target, accuracy_bonus):
-		var accuracy_chance: float = clampf(percent_chance(attacker.unit_data.accuracy) + accuracy_bonus, 0.0, 1.0)
-		var dodged: bool = hit_roll <= accuracy_chance and percent_chance(target.unit_data.dodge_chance) > 0.0
-		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "dodged": dodged, "status_resisted": true}
+		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "dodged": false, "status_resisted": true}
 
 	var status_resisted: bool = resist_roll < status_resist_chance(attacker, target)
 
