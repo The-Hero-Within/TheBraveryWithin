@@ -2,14 +2,14 @@ extends Node2D
 class_name BattleShotRingMinigame
 
 ## Osu-style shot prompt. One ring per shot. A circle appears near the enemies,
-## then an outer ring slowly closes. Click when the rings meet.
+## then an outer ring closes quickly. Click when the rings meet.
 
 signal completed(result: Dictionary)
 
 const INNER_RADIUS := 16.0
 const START_RADIUS := 52.0
-const CLOSE_SECONDS := 2.0
-const LATE_SECONDS := 0.25
+const CLOSE_SECONDS := 0.9
+const LATE_SECONDS := 0.15
 const CLICK_RADIUS := 20.0
 const MIN_SPAWN_OFFSET := 32.0
 const MAX_SPAWN_OFFSET := 64.0

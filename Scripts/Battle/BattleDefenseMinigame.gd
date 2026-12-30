@@ -12,6 +12,9 @@ const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"m
 const LABELS: Array[String] = ["A", "D", "W", "S"]
 const WINDOW_SECONDS := 1.0
 const FAIL_DAMAGE_SCALE := 0.65
+const PULSE_YELLOW := Color(1.0, 0.92, 0.18)
+const PULSE_ORANGE := Color(1.0, 0.52, 0.08)
+const PULSE_HZ := 2.4
 
 var camera_pan: BattleCameraPan
 var animation_speed: BattleAnimationSpeed
@@ -24,11 +27,21 @@ var _expected_action: StringName = &""
 var _succeeded: bool = false
 var _timed_out: bool = false
 var _wrong_key: bool = false
+var _pulse_elapsed: float = 0.0
 
 
 func _ready() -> void:
 	layer = 150
 	visible = false
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	if not _window_active or _prompt_label == null or not is_instance_valid(_prompt_label):
+		return
+	_pulse_elapsed += delta
+	var wave: float = 0.5 + 0.5 * sin(_pulse_elapsed * TAU * PULSE_HZ)
+	_prompt_label.modulate = PULSE_YELLOW.lerp(PULSE_ORANGE, wave)
 
 
 func setup(pan: BattleCameraPan, speed: BattleAnimationSpeed = null, root: Node = null) -> void:
@@ -99,6 +112,8 @@ func run(target: BattleActor = null) -> bool:
 		animation_speed.slow_on_screen(battle_root)
 	_window_active = true
 	visible = true
+	_pulse_elapsed = 0.0
+	set_process(true)
 	if camera_pan != null:
 		camera_pan.set_dodge_blocking(true)
 	_show_key_above(target, LABELS[pick])
@@ -125,6 +140,7 @@ func _show_key_above(target: BattleActor, key_label: String) -> void:
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	BraveryUITypography.apply_name_label(_prompt_label, BraveryUITypography.DESCRIPTION_FONT_SIZE)
+	_prompt_label.modulate = PULSE_YELLOW
 	if target != null and is_instance_valid(target):
 		target.add_child(_prompt_label)
 		_prompt_host = target
@@ -158,6 +174,7 @@ func _is_dodge_key(event: InputEvent) -> bool:
 func _close_window() -> void:
 	_window_active = false
 	visible = false
+	set_process(false)
 	_clear_prompt()
 	if camera_pan != null:
 		camera_pan.set_dodge_blocking(false)

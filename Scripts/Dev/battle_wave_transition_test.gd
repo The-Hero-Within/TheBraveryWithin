@@ -71,6 +71,7 @@ func _run() -> void:
 	var camera_start_x: float = camera.position.x
 	var camera_max_x: float = camera_start_x
 	var camera_moved_during_approach: bool = false
+	var camera_stayed_right_after_settle: bool = false
 	var camera_speed_samples: int = 0
 	var camera_speed_ok: bool = true
 	var last_camera_x: float = camera_start_x
@@ -161,6 +162,8 @@ func _run() -> void:
 				saw_party_on_markers_during_slide = true
 				if not sheriff.is_walking() or not deputy.is_walking():
 					party_idled_before_ready = true
+				if camera.position.x > camera_start_x + 24.0:
+					camera_stayed_right_after_settle = true
 		if tracked_enemy == null:
 			for enemy in battle.enemy_actors:
 				if enemy != null and is_instance_valid(enemy) and String(enemy.name).begins_with("Wave2"):
@@ -204,6 +207,8 @@ func _run() -> void:
 		errors.append("During the party approach, the battle camera must move toward the enemies")
 	if camera_speed_samples > 0 and not camera_speed_ok:
 		errors.append("The approach camera must move at the same speed as the party walk")
+	if camera_stayed_right_after_settle or camera.position.x > camera_start_x + 24.0:
+		errors.append("When the party stops, the camera must stop with them instead of staying far to the right")
 	if arcade_camera.distance_to(Vector2(292, 228)) > 2.0:
 		errors.append("Arcade start must leave the battle camera on its saved default")
 	if sheriff_max_x <= sheriff_x + 8.0:
@@ -245,10 +250,67 @@ func _run() -> void:
 	elif _wave_enemies_left_markers(game, battle):
 		errors.append("Wave 2 enemies must finish on their combat markers")
 
+	await _check_wave_three_camera(game, battle, transition, camera, sheriff, deputy, errors)
+
 	game.queue_free()
 	await process_frame
 	await _check_dead_character_stays_put(errors)
 	_finish(errors)
+
+
+func _check_wave_three_camera(
+	game: Node,
+	battle: BattleController,
+	transition: BattleWaveTransition,
+	camera: Camera2D,
+	sheriff: BattleActor,
+	deputy: BattleActor,
+	errors: PackedStringArray
+) -> void:
+	if battle.wave_manager.current_wave_number != 2:
+		errors.append("Wave 3 camera check must start from wave 2")
+		return
+	for enemy in battle.enemy_actors:
+		if enemy != null:
+			enemy.current_hp = 0
+			enemy.visible = false
+	var camera_before: Vector2 = camera.position
+	battle.handle_wave_won()
+	await process_frame
+	await process_frame
+	if not transition.is_playing():
+		errors.append("Clearing wave 2 must start the between-wave transition")
+		return
+	var camera_max_x: float = camera.position.x
+	var party_left_markers: bool = false
+	var camera_stayed_right_after_settle: bool = false
+	var started: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - started) / 1000.0 < 14.0:
+		await process_frame
+		if is_instance_valid(camera) and transition.is_playing():
+			camera_max_x = maxf(camera_max_x, camera.position.x)
+			var party_on_markers: bool = (
+				sheriff.global_position.distance_to(Vector2(184, 205)) <= 1.0
+				and deputy.global_position.distance_to(Vector2(238, 252)) <= 1.0
+			)
+			if not party_on_markers:
+				party_left_markers = true
+			elif party_left_markers and camera.position.x > camera_before.x + 24.0:
+				camera_stayed_right_after_settle = true
+		if not transition.is_playing() and battle.wave_manager.current_wave_number >= 3:
+			break
+	if battle.wave_manager.current_wave_number != 3:
+		errors.append("The wave 3 transition must finish")
+	if camera_max_x <= camera_before.x + 8.0:
+		errors.append("On the way into wave 3, the camera must still follow the party walk")
+	if camera_stayed_right_after_settle:
+		errors.append("On the way into wave 3, the camera must not stay far to the right after the party stops")
+	if camera.position.x > 340.0:
+		errors.append("Wave 3 combat must start with the camera framed on the battle")
+	if sheriff.global_position.distance_to(Vector2(184, 205)) > 1.0 or deputy.global_position.distance_to(Vector2(238, 252)) > 1.0:
+		errors.append("Wave 3 must still settle the party onto their markers")
+	if camera.position.distance_to(sheriff.global_position) > 220.0 or camera.position.distance_to(deputy.global_position) > 220.0:
+		errors.append("Wave 3 combat must keep the party on screen")
 
 
 func _check_dead_character_stays_put(errors: PackedStringArray) -> void:

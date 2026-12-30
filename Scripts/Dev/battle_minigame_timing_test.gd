@@ -18,8 +18,8 @@ func _run() -> void:
 		errors.append("Attack declare pause must be 0.15 seconds")
 	if not is_equal_approx(BattleDefenseMinigame.WINDOW_SECONDS, 1.0):
 		errors.append("Dodge prompt must use the 1 second window")
-	if not is_equal_approx(BattleShotRingMinigame.CLOSE_SECONDS, 2.0):
-		errors.append("Shot ring close time must be 2.0 seconds")
+	if not is_equal_approx(BattleShotRingMinigame.CLOSE_SECONDS, 0.9):
+		errors.append("Shot ring close time must be 0.9 seconds")
 
 	var game_scene: PackedScene = load("res://Scenes/game.tscn")
 	if game_scene == null:
@@ -92,8 +92,8 @@ func _run() -> void:
 	var attack_window: float = _elapsed_seconds(prompt_started)
 	if shot_ring.is_running():
 		errors.append("Shot ring minigame must end after the close window")
-	if attack_window < 2.0 or attack_window > 2.8:
-		errors.append("Shot ring minigame must last about 2.25 seconds before timing out")
+	if attack_window < 0.85 or attack_window > 1.4:
+		errors.append("Shot ring minigame must last about 1.05 seconds before timing out")
 	await _wait_seconds(0.3)
 	if speed.is_slowed() or not is_equal_approx(sprite.speed_scale, 1.0):
 		errors.append("Animations must return to normal speed after an attack minigame timeout")

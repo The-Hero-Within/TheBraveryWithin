@@ -49,6 +49,10 @@ func _run() -> void:
 		errors.append("Dodge prompt must sit above the dodging character's head")
 	if prompt != null and prompt.text.length() != 1:
 		errors.append("Dodge prompt must not add extra words around the key")
+	if prompt != null:
+		var pulse: Color = prompt.modulate
+		if pulse.r < 0.9 or pulse.g < 0.4 or pulse.b > 0.35:
+			errors.append("Dodge key must pulse yellow or orange")
 
 	var wrong: StringName = &"move_left" if defense._expected_action != &"move_left" else &"move_right"
 	_press_action(wrong)

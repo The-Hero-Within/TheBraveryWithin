@@ -140,12 +140,12 @@ func _run_party_approach_then_settle() -> void:
 		_approach_camera.start_follow(_battle)
 	while _arrival.is_arriving() and _playing:
 		await get_tree().process_frame
-	if _approach_camera != null:
-		_approach_camera.stop_follow()
 	if _playing:
 		_start_party_settle()
 	while _arrival.is_arriving() and _playing:
 		await get_tree().process_frame
+	if _approach_camera != null:
+		_approach_camera.stop_follow()
 	while _playing:
 		_keep_party_walking()
 		await get_tree().process_frame
