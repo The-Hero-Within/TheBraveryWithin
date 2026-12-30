@@ -64,6 +64,8 @@ func _run() -> void:
 	var enemy_rushed: bool = false
 	var party_left_markers: bool = false
 	var party_jumped: bool = false
+	var sheriff_walked: bool = false
+	var deputy_walked: bool = false
 	var last_sheriff_pos: Vector2 = sheriff.global_position
 	var last_deputy_pos: Vector2 = deputy.global_position
 	var combat_started_msec: int = 0
@@ -100,6 +102,10 @@ func _run() -> void:
 		errors.append("The wave banner must start off the right side of the screen")
 	if sheriff.global_position.distance_to(Vector2(184, 205)) > 1.0 or deputy.global_position.distance_to(Vector2(238, 252)) > 1.0:
 		errors.append("The party must already be on their battle spots when the next wave walk starts")
+	if not sheriff.is_walking():
+		errors.append("Sheriff must play the walk animation between waves")
+	if not deputy.is_walking():
+		errors.append("Deputy must walk with the party between waves")
 	var sheriff_sprite: AnimatedSprite2D = sheriff.get_sprite()
 	if sheriff_sprite == null:
 		errors.append("Sheriff must keep a sprite between waves")
@@ -132,11 +138,15 @@ func _run() -> void:
 			if sheriff.global_position.distance_to(last_sheriff_pos) > 3.0:
 				party_jumped = true
 			last_sheriff_pos = sheriff.global_position
+			if transition.is_playing() and sheriff.is_walking():
+				sheriff_walked = true
 		if is_instance_valid(deputy):
 			deputy_max_x = maxf(deputy_max_x, deputy.global_position.x)
 			if deputy.global_position.distance_to(last_deputy_pos) > 3.0:
 				party_jumped = true
 			last_deputy_pos = deputy.global_position
+			if transition.is_playing() and deputy.is_walking():
+				deputy_walked = true
 		if is_instance_valid(camera) and transition.is_playing():
 			camera_max_x = maxf(camera_max_x, camera.position.x)
 			if approach_camera != null and approach_camera.is_following():
@@ -246,6 +256,10 @@ func _run() -> void:
 		errors.append("The party must not walk off their battle spots and then readjust back")
 	if formation_broke:
 		errors.append("The party must keep the V formation while walking")
+	if not sheriff_walked:
+		errors.append("Sheriff must keep the walk animation playing while the next wave arrives")
+	if not deputy_walked:
+		errors.append("Deputy must keep walking with the party while the next wave arrives")
 	if not entered_from_right:
 		errors.append("The wave banner must slide in from the right")
 	if not saw_center:
@@ -310,6 +324,8 @@ func _check_wave_three_camera(
 		return
 	var party_left_markers: bool = false
 	var camera_left_party: bool = false
+	var sheriff_walked: bool = sheriff.is_walking()
+	var deputy_walked: bool = deputy.is_walking()
 	var started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - started) / 1000.0 < 14.0:
 		await process_frame
@@ -322,12 +338,22 @@ func _check_wave_three_camera(
 				party_left_markers = true
 			if camera.position.distance_to(camera_before) > 8.0:
 				camera_left_party = true
+			if sheriff.is_walking():
+				sheriff_walked = true
+			if deputy.is_walking():
+				deputy_walked = true
 		if not transition.is_playing() and battle.wave_manager.current_wave_number >= 3:
 			break
 	if battle.wave_manager.current_wave_number != 3:
 		errors.append("The wave 3 transition must finish")
 	if party_left_markers:
 		errors.append("On the way into wave 3, the party must stay on their battle spots")
+	if not sheriff_walked:
+		errors.append("On the way into wave 3, Sheriff must play the walk animation")
+	if not deputy_walked:
+		errors.append("On the way into wave 3, Deputy must walk with the party")
+	if sheriff.is_walking() or deputy.is_walking():
+		errors.append("The party walk must stop when wave 3 combat starts")
 	if camera_left_party or camera.position.distance_to(camera_before) > 2.0:
 		errors.append("On the way into wave 3, the camera must stay with the party")
 	if camera.position.x > 340.0:
@@ -368,6 +394,8 @@ func _check_dead_character_stays_put(errors: PackedStringArray) -> void:
 	await process_frame
 	if deputy.is_walking():
 		errors.append("A dead character must not walk between waves")
+	if not sheriff.is_walking():
+		errors.append("A living Sheriff must still play the walk animation when Deputy is dead")
 	var started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - started) / 1000.0 < 14.0:
 		await process_frame

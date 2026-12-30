@@ -1,8 +1,8 @@
 extends Node
 class_name BattleWaveTransition
 
-## Between-wave walk and banner. Living party members walk onto their battle spots
-## once, and the next enemies walk onto theirs. Combat starts from those positions.
+## Between-wave walk and banner. Living party members play the walk on their battle
+## spots while the next enemies walk onto theirs. Combat starts when that arrival finishes.
 
 const ENEMY_SLIDE_SPEED := 48.0
 const ENEMY_OFFSTAGE_OFFSET := 100.0
@@ -60,7 +60,9 @@ func play(next_wave_number: int, allow_shop: bool = true) -> void:
 	if _approach_camera != null:
 		_approach_camera.start_follow(_battle)
 	_start_party_walk_onto_spots()
+	_play_party_walk()
 	while (_arrival.is_arriving() or _enemy_arrival.is_arriving()) and _playing:
+		_play_party_walk()
 		await get_tree().process_frame
 	if _approach_camera != null:
 		_approach_camera.stop_follow()
@@ -156,7 +158,13 @@ func _start_party_walk_onto_spots() -> void:
 		targets.append(points[i].global_position)
 	if actors.is_empty():
 		return
-	_arrival.start_arrival(actors, targets, BattleWaveArrival.ARRIVAL_SPEED, false)
+	_arrival.start_arrival(actors, targets, BattleWaveArrival.ARRIVAL_SPEED, true)
+
+
+func _play_party_walk() -> void:
+	for actor in _living_party():
+		if not actor.is_walking():
+			actor.play_walk()
 
 
 func _stop_party_walk() -> void:
