@@ -1,11 +1,9 @@
 extends Node
 class_name BattleWaveTransition
 
-## Between-wave walk and banner. The party keeps its V while approaching, then settles on player markers.
-## Next-wave enemies slide in slowly from the side onto their combat markers.
+## Between-wave walk and banner. Living party members walk onto their battle spots
+## once, and the next enemies walk onto theirs. Combat starts from those positions.
 
-const APPROACH_GAP := 56.0
-const APPROACH_DISTANCE := 50.0
 const ENEMY_SLIDE_SPEED := 48.0
 const ENEMY_OFFSTAGE_OFFSET := 100.0
 
@@ -59,8 +57,10 @@ func play(next_wave_number: int, allow_shop: bool = true) -> void:
 	_spawn_next_wave_offstage(next_wave_number)
 	_start_enemy_slide()
 	_banner.play(next_wave_number)
-	await _run_party_approach_then_settle()
-	while _enemy_arrival.is_arriving() and _playing:
+	if _approach_camera != null:
+		_approach_camera.start_follow(_battle)
+	_start_party_walk_onto_spots()
+	while (_arrival.is_arriving() or _enemy_arrival.is_arriving()) and _playing:
 		await get_tree().process_frame
 	if _approach_camera != null:
 		_approach_camera.stop_follow()
@@ -134,34 +134,7 @@ func _start_enemy_slide() -> void:
 	_enemy_arrival.start_arrival(actors, targets, ENEMY_SLIDE_SPEED)
 
 
-func _run_party_approach_then_settle() -> void:
-	_start_party_approach()
-	if _approach_camera != null:
-		_approach_camera.start_follow(_battle)
-	while _arrival.is_arriving() and _playing:
-		await get_tree().process_frame
-	if _playing:
-		_start_party_settle()
-	while _arrival.is_arriving() and _playing:
-		await get_tree().process_frame
-	if _approach_camera != null:
-		_approach_camera.stop_follow()
-	_stop_party_walk()
-
-
-func _start_party_approach() -> void:
-	if _battle == null:
-		return
-	var actors: Array[Node2D] = []
-	var targets: Array[Vector2] = []
-	var offset_x: float = _party_approach_offset()
-	for actor in _living_party():
-		actors.append(actor)
-		targets.append(actor.global_position + Vector2(offset_x, 0.0))
-	_arrival.start_arrival(actors, targets, BattleWaveArrival.ARRIVAL_SPEED, true)
-
-
-func _start_party_settle() -> void:
+func _start_party_walk_onto_spots() -> void:
 	if _battle == null:
 		return
 	var spawn_points: BattleSpawnPoints = _battle.get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
@@ -177,28 +150,18 @@ func _start_party_settle() -> void:
 			continue
 		if actor.is_defeated() or actor.is_queued_for_deletion() or not actor.visible:
 			continue
+		if actor.global_position.distance_to(points[i].global_position) <= 1.0:
+			continue
 		actors.append(actor)
 		targets.append(points[i].global_position)
+	if actors.is_empty():
+		return
 	_arrival.start_arrival(actors, targets, BattleWaveArrival.ARRIVAL_SPEED, false)
 
 
 func _stop_party_walk() -> void:
 	for actor in _living_party():
 		actor.play_idle()
-
-
-func _party_approach_offset() -> float:
-	var living: Array[BattleActor] = _living_party()
-	if living.is_empty():
-		return 0.0
-	var front_x: float = living[0].global_position.x
-	for actor in living:
-		front_x = maxf(front_x, actor.global_position.x)
-	var offset_x: float = APPROACH_DISTANCE
-	var enemy_line_x: float = _leftmost_enemy_marker_x()
-	if enemy_line_x > 0.0:
-		offset_x = minf(offset_x, enemy_line_x - APPROACH_GAP - front_x)
-	return maxf(offset_x, 0.0)
 
 
 func _living_party() -> Array[BattleActor]:
@@ -212,34 +175,3 @@ func _living_party() -> Array[BattleActor]:
 			continue
 		living.append(actor)
 	return living
-
-
-func _leftmost_enemy_marker_x() -> float:
-	var leftmost: float = 0.0
-	if _battle == null:
-		return leftmost
-	var spawn_points: BattleSpawnPoints = _battle.get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
-	if spawn_points == null:
-		return _leftmost_enemy_x()
-	var count: int = mini(_battle.enemy_actors.size(), spawn_points.enemy_points().size())
-	for i in range(count):
-		var point: Node2D = spawn_points.enemy_point(i)
-		if point == null:
-			continue
-		if leftmost <= 0.0 or point.global_position.x < leftmost:
-			leftmost = point.global_position.x
-	if leftmost <= 0.0:
-		return _leftmost_enemy_x()
-	return leftmost
-
-
-func _leftmost_enemy_x() -> float:
-	var leftmost: float = 0.0
-	if _battle == null:
-		return leftmost
-	for enemy in _battle.enemy_actors:
-		if enemy == null or not is_instance_valid(enemy) or enemy.is_defeated():
-			continue
-		if leftmost <= 0.0 or enemy.global_position.x < leftmost:
-			leftmost = enemy.global_position.x
-	return leftmost

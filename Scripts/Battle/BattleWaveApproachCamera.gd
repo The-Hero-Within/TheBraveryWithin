@@ -1,9 +1,8 @@
 extends Node
 class_name BattleWaveApproachCamera
 
-## Follow the party for as long as they translate between waves.
-## Same speed and duration as the walk. When they stop on their markers,
-## stop with them and restore the normal combat camera framing.
+## Follow the party while they walk onto their battle spots.
+## Same speed as the walk. When they stop, the camera stays with them.
 
 const SPEED := BattleWaveArrival.ARRIVAL_SPEED
 
@@ -30,8 +29,8 @@ func stop_follow() -> void:
 		return
 	var rig: BattleCameraRig = _battle.get_node_or_null("BattleCameraRig") as BattleCameraRig
 	if rig != null:
+		rig.freeze_in_place()
 		rig.player_owns_camera = false
-		rig.ease_home()
 
 
 func is_following() -> bool:

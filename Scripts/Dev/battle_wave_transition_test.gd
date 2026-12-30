@@ -62,12 +62,13 @@ func _run() -> void:
 	var saw_offstage_enemy: bool = false
 	var enemy_moved_toward_marker: bool = false
 	var enemy_rushed: bool = false
-	var party_walked_in_place_after_arrival: bool = false
-	var saw_party_on_markers: bool = false
 	var party_left_markers: bool = false
-	var arrived_at_msec: int = 0
+	var party_jumped: bool = false
+	var last_sheriff_pos: Vector2 = sheriff.global_position
+	var last_deputy_pos: Vector2 = deputy.global_position
 	var combat_started_msec: int = 0
 	var transition_seconds: float = 0.0
+	var camera_at_combat: Vector2 = camera.position
 	var first_enemy_x: float = 0.0
 	var tracked_enemy: BattleActor = null
 	var enemy_marker: Node2D = game.get_node_or_null("BattleSpawnPoints/EnemyPoint1") as Node2D
@@ -97,15 +98,14 @@ func _run() -> void:
 		errors.append("After wave 1 is cleared, the banner must say Wave 2")
 	if banner.banner_x() < 900.0:
 		errors.append("The wave banner must start off the right side of the screen")
-	if not sheriff.is_walking():
-		errors.append("A living character must play their walk animation between waves")
+	if sheriff.global_position.distance_to(Vector2(184, 205)) > 1.0 or deputy.global_position.distance_to(Vector2(238, 252)) > 1.0:
+		errors.append("The party must already be on their battle spots when the next wave walk starts")
 	var sheriff_sprite: AnimatedSprite2D = sheriff.get_sprite()
-	if sheriff_sprite == null or sheriff_sprite.animation != "SheriffWalkRight":
-		errors.append("Sheriff must play the right walk between waves")
-	elif not _sheriff_walk_uses_right_sheet(sheriff_sprite):
-		errors.append("Sheriff right walk must use sheriff walk right.png")
-	if not deputy.is_walking():
-		errors.append("A living party member must walk with the V between waves")
+	if sheriff_sprite == null:
+		errors.append("Sheriff must keep a sprite between waves")
+	elif sheriff_sprite.sprite_frames != null and sheriff_sprite.sprite_frames.has_animation("SheriffWalkRight"):
+		if not _sheriff_walk_uses_right_sheet(sheriff_sprite):
+			errors.append("Sheriff right walk must use sheriff walk right.png")
 	for unused in [
 		"res://Assets/Characters/Sheriff/Updated/sheriff walk left.png",
 		"res://Assets/Characters/Sheriff/Updated/sheriff walk front.png",
@@ -129,8 +129,14 @@ func _run() -> void:
 		await process_frame
 		if is_instance_valid(sheriff):
 			sheriff_max_x = maxf(sheriff_max_x, sheriff.global_position.x)
+			if sheriff.global_position.distance_to(last_sheriff_pos) > 3.0:
+				party_jumped = true
+			last_sheriff_pos = sheriff.global_position
 		if is_instance_valid(deputy):
 			deputy_max_x = maxf(deputy_max_x, deputy.global_position.x)
+			if deputy.global_position.distance_to(last_deputy_pos) > 3.0:
+				party_jumped = true
+			last_deputy_pos = deputy.global_position
 		if is_instance_valid(camera) and transition.is_playing():
 			camera_max_x = maxf(camera_max_x, camera.position.x)
 			if approach_camera != null and approach_camera.is_following():
@@ -161,14 +167,8 @@ func _run() -> void:
 			)
 			if not party_on_markers:
 				party_left_markers = true
-			elif party_left_markers:
-				if not saw_party_on_markers:
-					saw_party_on_markers = true
-					arrived_at_msec = Time.get_ticks_msec()
-				elif float(Time.get_ticks_msec() - arrived_at_msec) / 1000.0 > 0.12 and (sheriff.is_walking() or deputy.is_walking()):
-					party_walked_in_place_after_arrival = true
-				if camera.position.x > camera_start_x + 24.0:
-					camera_stayed_right_after_settle = true
+			if camera.position.distance_to(Vector2(camera_start_x, camera.position.y)) > 8.0:
+				camera_stayed_right_after_settle = true
 		if tracked_enemy == null:
 			for enemy in battle.enemy_actors:
 				if enemy != null and is_instance_valid(enemy) and String(enemy.name).begins_with("Wave2"):
@@ -208,6 +208,7 @@ func _run() -> void:
 		if not transition.is_playing() and battle.wave_manager.current_wave_number >= 2:
 			combat_started_msec = Time.get_ticks_msec()
 			transition_seconds = float(combat_started_msec - started) / 1000.0
+			camera_at_combat = camera.position
 			break
 
 	var banner_wait_started: int = Time.get_ticks_msec()
@@ -235,18 +236,14 @@ func _run() -> void:
 		if float(Time.get_ticks_msec() - banner_wait_started) / 1000.0 > 6.0:
 			break
 
-	if camera_max_x <= camera_start_x + 8.0 or not camera_moved_during_approach:
-		errors.append("During the party approach, the battle camera must move toward the enemies")
-	if camera_speed_samples > 0 and not camera_speed_ok:
-		errors.append("The approach camera must move at the same speed as the party walk")
-	if camera_stayed_right_after_settle or camera.position.x > camera_start_x + 24.0:
-		errors.append("When the party stops, the camera must stop with them instead of staying far to the right")
+	if camera_stayed_right_after_settle or camera.position.distance_to(camera_at_combat) > 2.0:
+		errors.append("The battle camera must stay with the party and must not readjust after the walk")
 	if arcade_camera.distance_to(Vector2(292, 228)) > 2.0:
 		errors.append("Arcade start must leave the battle camera on its saved default")
-	if sheriff_max_x <= sheriff_x + 8.0:
-		errors.append("A living character must walk to the right between waves")
-	if deputy_max_x <= deputy_x + 8.0:
-		errors.append("The front party member must walk with the V between waves")
+	if party_left_markers or party_jumped:
+		errors.append("The party must arrive on their battle spots as part of the walk, with no second settle or jump")
+	if sheriff_max_x > sheriff_x + 2.0 or deputy_max_x > deputy_x + 2.0:
+		errors.append("The party must not walk off their battle spots and then readjust back")
 	if formation_broke:
 		errors.append("The party must keep the V formation while walking")
 	if not entered_from_right:
@@ -260,31 +257,21 @@ func _run() -> void:
 	if not left_off_left and banner.banner_x() + 280.0 >= 0.0 and banner.visible:
 		errors.append("The wave banner must slide off the left")
 	if battle.wave_manager.current_wave_number != 2:
-		errors.append("The next wave must start when the party arrives")
-	if arrived_at_msec > 0 and combat_started_msec > 0:
-		var hold_seconds: float = float(combat_started_msec - arrived_at_msec) / 1000.0
-		if hold_seconds > 0.45:
-			errors.append("Combat must start as soon as the party arrives, without a leftover forward walk")
+		errors.append("The next wave must start when the walk onto battle spots finishes")
 	if transition_seconds > 3.2:
-		errors.append("The between-wave walk and camera must finish about 2 to 3 seconds sooner")
+		errors.append("Combat must start as soon as the walk onto battle spots finishes")
 	if not saw_offstage_enemy:
 		errors.append("Wave 2 enemies must start off to the side instead of popping onto their markers")
 	if not enemy_moved_toward_marker:
 		errors.append("Wave 2 enemies must slide onto their combat markers during the transition")
 	if enemy_rushed:
 		errors.append("Wave 2 enemies must slide in slowly instead of rushing toward the party")
-	if not saw_party_on_markers:
-		errors.append("The party must settle onto their markers before combat starts")
-	if party_walked_in_place_after_arrival:
-		errors.append("The party must stop walking forward once they arrive on their markers")
 	if sheriff.is_walking() or deputy.is_walking():
 		errors.append("The party walk must stop when combat starts")
-	if sheriff_max_x <= sheriff_x + 20.0:
-		errors.append("Living party members must walk up toward the next enemies")
 	if sheriff.global_position.distance_to(Vector2(184, 205)) > 1.0:
-		errors.append("Living characters must settle onto their spawn points when the next wave starts")
+		errors.append("Living characters must already be on their battle spots when combat starts")
 	if deputy.global_position.distance_to(Vector2(238, 252)) > 1.0:
-		errors.append("The front party member must settle onto PlayerPoint2 when the next wave starts")
+		errors.append("The front party member must already be on PlayerPoint2 when combat starts")
 	if battle.enemy_actors.is_empty():
 		errors.append("Wave 2 must spawn enemies")
 	elif _wave_enemies_left_markers(game, battle):
@@ -321,34 +308,32 @@ func _check_wave_three_camera(
 	if not transition.is_playing():
 		errors.append("Clearing wave 2 must start the between-wave transition")
 		return
-	var camera_max_x: float = camera.position.x
 	var party_left_markers: bool = false
-	var camera_stayed_right_after_settle: bool = false
+	var camera_left_party: bool = false
 	var started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - started) / 1000.0 < 14.0:
 		await process_frame
 		if is_instance_valid(camera) and transition.is_playing():
-			camera_max_x = maxf(camera_max_x, camera.position.x)
 			var party_on_markers: bool = (
 				sheriff.global_position.distance_to(Vector2(184, 205)) <= 1.0
 				and deputy.global_position.distance_to(Vector2(238, 252)) <= 1.0
 			)
 			if not party_on_markers:
 				party_left_markers = true
-			elif party_left_markers and camera.position.x > camera_before.x + 24.0:
-				camera_stayed_right_after_settle = true
+			if camera.position.distance_to(camera_before) > 8.0:
+				camera_left_party = true
 		if not transition.is_playing() and battle.wave_manager.current_wave_number >= 3:
 			break
 	if battle.wave_manager.current_wave_number != 3:
 		errors.append("The wave 3 transition must finish")
-	if camera_max_x <= camera_before.x + 8.0:
-		errors.append("On the way into wave 3, the camera must still follow the party walk")
-	if camera_stayed_right_after_settle:
-		errors.append("On the way into wave 3, the camera must not stay far to the right after the party stops")
+	if party_left_markers:
+		errors.append("On the way into wave 3, the party must stay on their battle spots")
+	if camera_left_party or camera.position.distance_to(camera_before) > 2.0:
+		errors.append("On the way into wave 3, the camera must stay with the party")
 	if camera.position.x > 340.0:
 		errors.append("Wave 3 combat must start with the camera framed on the battle")
 	if sheriff.global_position.distance_to(Vector2(184, 205)) > 1.0 or deputy.global_position.distance_to(Vector2(238, 252)) > 1.0:
-		errors.append("Wave 3 must still settle the party onto their markers")
+		errors.append("Wave 3 combat must start with the party already on their battle spots")
 	if camera.position.distance_to(sheriff.global_position) > 220.0 or camera.position.distance_to(deputy.global_position) > 220.0:
 		errors.append("Wave 3 combat must keep the party on screen")
 

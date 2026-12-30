@@ -42,6 +42,7 @@ var turn_index: int = 0
 var _turn_random_ranks: Dictionary = {}
 var current_actor: BattleActor = null
 var menu_mode: String = "main"
+var _hold_camera_on_arrived_wave: bool = false
 var pending_attacker: BattleActor = null
 var selected_move: BattleMoveData = null
 var selected_item: BattleItemData = null
@@ -263,6 +264,7 @@ func setup_arrived_wave() -> void:
 	_frame_battle_camera()
 	battle_active = true
 	_set_flow_battle_active(true)
+	_hold_camera_on_arrived_wave = true
 	begin_turn()
 
 
@@ -396,7 +398,10 @@ func begin_turn() -> void:
 	_set_targeting_fade(false)
 	battle_ui.refresh_turn_order(BattleTurnOrder.forecast(turn_order, turn_index, battle_ui.turn_order_visible_slots), player_actors)
 	battle_ui.set_active_actor(actor)
-	_ease_camera_toward_actor(actor)
+	if _hold_camera_on_arrived_wave:
+		_hold_camera_on_arrived_wave = false
+	else:
+		_ease_camera_toward_actor(actor)
 
 	if player_actors.has(actor):
 		menu_mode = "main"
