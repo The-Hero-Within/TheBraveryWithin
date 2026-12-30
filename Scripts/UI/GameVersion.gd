@@ -8,7 +8,7 @@ extends RefCounted
 const PREFIX := "Pre-Alpha V"
 const MAJOR := 1
 const MINOR := 13
-const PATCH := 1
+const PATCH := 2
 
 
 static func display_text() -> String:
