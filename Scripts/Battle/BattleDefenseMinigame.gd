@@ -3,13 +3,14 @@ class_name BattleDefenseMinigame
 
 ## WASD defense prompt. Space is not part of this flow.
 ## Triggers only after the defending player's dodge chance succeeds.
+## Shows only the required key above the dodging character.
 ## Battle animations slow to 0.2 before the prompt, then restore when it ends.
 
 signal finished(success: bool)
 
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 const LABELS: Array[String] = ["A", "D", "W", "S"]
-const WINDOW_SECONDS := BattleMinigameTiming.COMPLETE_SECONDS
+const WINDOW_SECONDS := 1.0
 const FAIL_DAMAGE_SCALE := 0.65
 
 var camera_pan: BattleCameraPan
@@ -17,16 +18,17 @@ var animation_speed: BattleAnimationSpeed
 var battle_root: Node
 
 var _prompt_label: Label
+var _prompt_host: Node
 var _window_active: bool = false
 var _expected_action: StringName = &""
 var _succeeded: bool = false
 var _timed_out: bool = false
+var _wrong_key: bool = false
 
 
 func _ready() -> void:
 	layer = 150
 	visible = false
-	_build_prompt()
 
 
 func setup(pan: BattleCameraPan, speed: BattleAnimationSpeed = null, root: Node = null) -> void:
@@ -35,33 +37,30 @@ func setup(pan: BattleCameraPan, speed: BattleAnimationSpeed = null, root: Node 
 	battle_root = root
 
 
-func _build_prompt() -> void:
-	var panel := PanelContainer.new()
-	panel.anchor_left = 0.5
-	panel.anchor_right = 0.5
-	panel.anchor_top = 0.5
-	panel.anchor_bottom = 0.5
-	panel.offset_left = -90
-	panel.offset_right = 90
-	panel.offset_top = -28
-	panel.offset_bottom = 28
-	add_child(panel)
+func prompt_text() -> String:
+	if _prompt_label == null:
+		return ""
+	return _prompt_label.text
 
-	_prompt_label = Label.new()
-	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	panel.add_child(_prompt_label)
+
+func prompt_label() -> Label:
+	return _prompt_label
 
 
 func _input(event: InputEvent) -> void:
 	if not _window_active or not (event is InputEventKey) or not (event as InputEventKey).pressed:
+		return
+	if event.is_echo():
 		return
 	if event.is_action_pressed(_expected_action):
 		_succeeded = true
 		_close_window()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("move_left") or event.is_action_pressed("move_right") or event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
+	if _is_dodge_key(event):
+		_wrong_key = true
+		_succeeded = false
+		_close_window()
 		get_viewport().set_input_as_handled()
 
 
@@ -86,18 +85,23 @@ func timed_out() -> bool:
 	return _timed_out
 
 
-func run() -> bool:
+func missed_key() -> bool:
+	return _wrong_key
+
+
+func run(target: BattleActor = null) -> bool:
 	var pick: int = randi() % ACTIONS.size()
 	_expected_action = ACTIONS[pick]
 	_succeeded = false
 	_timed_out = false
+	_wrong_key = false
 	if animation_speed != null:
 		animation_speed.slow_on_screen(battle_root)
 	_window_active = true
 	visible = true
 	if camera_pan != null:
 		camera_pan.set_dodge_blocking(true)
-	_prompt_label.text = "Press [" + LABELS[pick] + "] to dodge!"
+	_show_key_above(target, LABELS[pick])
 
 	var elapsed: float = 0.0
 	while elapsed < WINDOW_SECONDS and _window_active:
@@ -113,8 +117,54 @@ func run() -> bool:
 	return _succeeded
 
 
+func _show_key_above(target: BattleActor, key_label: String) -> void:
+	_clear_prompt()
+	_prompt_label = Label.new()
+	_prompt_label.name = "DodgeKeyPrompt"
+	_prompt_label.text = key_label
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	BraveryUITypography.apply_name_label(_prompt_label, BraveryUITypography.DESCRIPTION_FONT_SIZE)
+	if target != null and is_instance_valid(target):
+		target.add_child(_prompt_label)
+		_prompt_host = target
+		_prompt_label.position = Vector2(-8.0, -_head_offset(target))
+	else:
+		add_child(_prompt_label)
+		_prompt_host = self
+		_prompt_label.position = Vector2(468.0, 180.0)
+
+
+func _head_offset(actor: BattleActor) -> float:
+	var sprite: AnimatedSprite2D = actor.get_sprite() if actor != null else null
+	if sprite == null:
+		return 52.0
+	var frame_height: float = 64.0
+	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(sprite.animation):
+		var frame: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+		if frame != null:
+			frame_height = float(frame.get_height())
+	var drawn: float = frame_height * absf(sprite.scale.y)
+	return absf(sprite.position.y) + drawn * 0.5 + 10.0
+
+
+func _is_dodge_key(event: InputEvent) -> bool:
+	for action in ACTIONS:
+		if event.is_action_pressed(action):
+			return true
+	return false
+
+
 func _close_window() -> void:
 	_window_active = false
 	visible = false
+	_clear_prompt()
 	if camera_pan != null:
 		camera_pan.set_dodge_blocking(false)
+
+
+func _clear_prompt() -> void:
+	if _prompt_label != null and is_instance_valid(_prompt_label):
+		_prompt_label.queue_free()
+	_prompt_label = null
+	_prompt_host = null

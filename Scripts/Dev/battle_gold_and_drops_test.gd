@@ -87,9 +87,9 @@ func _check_live_gold_and_drop(errors: PackedStringArray) -> void:
 		return
 
 	var enemy: BattleActor = _first_living_enemy(battle)
-	var minigame: MiniGame = game.get_node_or_null("MiniGame") as MiniGame
-	if enemy == null or minigame == null or battle.current_actor == null or battle.current_actor.unit_data == null:
-		errors.append("Gold test must find a living enemy, minigame, and current attacker")
+	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
+	if enemy == null or shot_ring == null or battle.current_actor == null or battle.current_actor.unit_data == null:
+		errors.append("Gold test must find a living enemy, shot minigame, and current attacker")
 		game.queue_free()
 		return
 
@@ -100,12 +100,13 @@ func _check_live_gold_and_drop(errors: PackedStringArray) -> void:
 	var move: BattleMoveData = battle.current_actor.unit_data.moves[0]
 	battle.use_move(battle.current_actor, enemy, move, false)
 	var wait_prompt: int = 0
-	while not minigame.visible and wait_prompt < 80:
+	while not shot_ring.is_running() and wait_prompt < 120:
 		await process_frame
 		wait_prompt += 1
-	if minigame.visible:
-		minigame._cursor_pos = minigame._sweet_start + minigame._sweet_width * 0.5 - MiniGame.CURSOR_WIDTH * 0.5
-		minigame._resolve(false)
+	if shot_ring.is_running():
+		shot_ring.complete_perfect()
+	else:
+		errors.append("Gold test must open the shot ring minigame")
 
 	var gold_text: String = ""
 	var started: int = Time.get_ticks_msec()

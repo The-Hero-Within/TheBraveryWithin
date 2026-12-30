@@ -16,8 +16,10 @@ func _run() -> void:
 		errors.append("Minigame complete window must be 2.8 seconds")
 	if not is_equal_approx(BattleMinigameTiming.DECLARE_PAUSE_SECONDS, 0.15):
 		errors.append("Attack declare pause must be 0.15 seconds")
-	if not is_equal_approx(BattleDefenseMinigame.WINDOW_SECONDS, 2.8):
-		errors.append("Dodge prompt must use the 2.8 second window")
+	if not is_equal_approx(BattleDefenseMinigame.WINDOW_SECONDS, 1.0):
+		errors.append("Dodge prompt must use the 1 second window")
+	if not is_equal_approx(BattleShotRingMinigame.CLOSE_SECONDS, 2.0):
+		errors.append("Shot ring close time must be 2.0 seconds")
 
 	var game_scene: PackedScene = load("res://Scenes/game.tscn")
 	if game_scene == null:
@@ -43,9 +45,10 @@ func _run() -> void:
 	var sprite: AnimatedSprite2D = sheriff.get_sprite() if sheriff != null else null
 	var enemy: BattleActor = bc.enemy_actors[0] if bc.enemy_actors.size() > 0 else null
 	var minigame: MiniGame = game.get_node_or_null("MiniGame") as MiniGame
+	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var defense: BattleDefenseMinigame = game.get_node_or_null("BattleDefenseMinigame") as BattleDefenseMinigame
 	var speed: BattleAnimationSpeed = game.get_node_or_null("BattleAnimationSpeed") as BattleAnimationSpeed
-	if sprite == null or enemy == null or minigame == null or defense == null or speed == null:
+	if sprite == null or enemy == null or minigame == null or shot_ring == null or defense == null or speed == null:
 		errors.append("Timing test must find Sheriff sprite, enemy, minigames, and animation speed")
 		_finish(errors)
 		return
@@ -56,10 +59,10 @@ func _run() -> void:
 	bc.use_move(bc.current_actor, enemy, move, false)
 	await process_frame
 	await process_frame
-	if minigame.visible:
+	if shot_ring.is_running() or minigame.visible:
 		errors.append("Attack minigame must stay hidden during the 0.15 second declare pause")
 	await _wait_seconds(0.05)
-	if minigame.visible:
+	if shot_ring.is_running() or minigame.visible:
 		errors.append("Attack minigame must stay hidden during the 0.15 second declare pause")
 	var pause_ok: bool = false
 	var slowed_during_attack: bool = false
@@ -67,13 +70,15 @@ func _run() -> void:
 	var prompt_started: int = 0
 	while _elapsed_seconds(declared_at) < 1.2:
 		await process_frame
-		if minigame.visible:
+		if shot_ring.is_running():
 			minigame_started = true
 			prompt_started = Time.get_ticks_msec()
 			if _elapsed_seconds(declared_at) >= 0.12:
 				pause_ok = true
 			if is_equal_approx(sprite.speed_scale, 0.2) and speed.is_slowed():
 				slowed_during_attack = true
+			if minigame.visible:
+				errors.append("Sheriff shot must not open the timing bar")
 			break
 	if not minigame_started:
 		errors.append("Player attack minigame must start after the attack is declared")
@@ -82,13 +87,13 @@ func _run() -> void:
 	if not slowed_during_attack:
 		errors.append("On-screen animations must slow to 0.2 before the attack minigame")
 
-	while minigame.visible and _elapsed_seconds(prompt_started) < 4.0:
+	while shot_ring.is_running() and _elapsed_seconds(prompt_started) < 4.0:
 		await process_frame
 	var attack_window: float = _elapsed_seconds(prompt_started)
-	if minigame.visible:
-		errors.append("Attack minigame must end after the 2.8 second window")
-	if attack_window < 2.6 or attack_window > 3.5:
-		errors.append("Attack minigame must last about 2.8 seconds before timing out")
+	if shot_ring.is_running():
+		errors.append("Shot ring minigame must end after the close window")
+	if attack_window < 2.0 or attack_window > 2.8:
+		errors.append("Shot ring minigame must last about 2.25 seconds before timing out")
 	await _wait_seconds(0.3)
 	if speed.is_slowed() or not is_equal_approx(sprite.speed_scale, 1.0):
 		errors.append("Animations must return to normal speed after an attack minigame timeout")
@@ -104,16 +109,18 @@ func _run() -> void:
 	move = bc.current_actor.unit_data.moves[0]
 	bc.current_actor.unit_data.accuracy = 1.0
 	enemy.unit_data.dodge_chance = 0.0
+	for actor in bc.player_actors:
+		if actor != null and actor.unit_data != null:
+			actor.unit_data.dodge_chance = 0.0
 	bc.use_move(bc.current_actor, enemy, move, false)
 	var completed_started: bool = false
 	var wait_prompt: int = 0
-	while not minigame.visible and wait_prompt < 40:
+	while not shot_ring.is_running() and wait_prompt < 40:
 		await process_frame
 		wait_prompt += 1
-	if minigame.visible:
+	if shot_ring.is_running():
 		completed_started = true
-		minigame._cursor_pos = minigame._sweet_start + minigame._sweet_width * 0.5 - MiniGame.CURSOR_WIDTH * 0.5
-		minigame._resolve(false)
+		shot_ring.complete_perfect()
 	if not completed_started:
 		errors.append("Completed attack minigame must still open the prompt")
 	await _wait_seconds(2.0)
@@ -122,24 +129,34 @@ func _run() -> void:
 	if enemy.current_hp >= start_hp:
 		errors.append("A completed attack minigame must proceed with the existing damage calculations")
 
-	defense.run()
+	var dodge_started: int = Time.get_ticks_msec()
+	defense.run(sheriff)
 	await process_frame
 	await process_frame
 	if not defense.visible:
 		errors.append("Dodge prompt must appear for the defense minigame")
+	if defense.prompt_text().length() != 1:
+		errors.append("Dodge prompt must show only the required WASD key")
 	if not is_equal_approx(sprite.speed_scale, 0.2) or not speed.is_slowed():
 		errors.append("On-screen animations must slow to 0.2 before the dodge prompt")
-	var dodge_started: int = Time.get_ticks_msec()
 	var dodged: bool = await defense.finished
 	var dodge_elapsed: float = _elapsed_seconds(dodge_started)
 	if dodged:
 		errors.append("An unfinished dodge prompt must not count as a successful dodge")
 	if not defense.timed_out():
 		errors.append("An unfinished dodge prompt must time out")
-	if dodge_elapsed < 2.6 or dodge_elapsed > 3.3:
-		errors.append("Dodge prompt must last about 2.8 seconds")
+	if dodge_elapsed < 0.85 or dodge_elapsed > 1.6:
+		errors.append("Dodge prompt must last about 1 second")
 	if speed.is_slowed() or not is_equal_approx(sprite.speed_scale, 1.0):
 		errors.append("Animations must return to normal speed after a dodge timeout")
+
+	minigame.run("timing_bar")
+	await process_frame
+	if not minigame.visible:
+		errors.append("The timing bar must stay in the game")
+	else:
+		minigame._resolve(true)
+		await _wait_seconds(0.45)
 
 	game.queue_free()
 	_finish(errors)

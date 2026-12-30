@@ -24,9 +24,9 @@ func _run() -> void:
 	var battle: BattleController = game as BattleController
 	var battle_ui: BattleUI = game.get_node_or_null("BattleUI") as BattleUI
 	var defense: BattleDefenseMinigame = game.get_node_or_null("BattleDefenseMinigame") as BattleDefenseMinigame
-	var minigame: MiniGame = game.get_node_or_null("MiniGame") as MiniGame
+	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
-	if battle == null or battle_ui == null or defense == null or minigame == null or sheriff == null:
+	if battle == null or battle_ui == null or defense == null or shot_ring == null or sheriff == null:
 		errors.append("Miss vs Dodge test must keep battle UI, defense minigame, attack minigame, and Sheriff")
 		_finish(errors)
 		return
@@ -139,9 +139,8 @@ func _run() -> void:
 	var prompt_seen: bool = false
 	var started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - started) / 1000.0 < 20.0 and not defense.visible:
-		if minigame.visible:
-			minigame._cursor_pos = minigame._sweet_start + minigame._sweet_width * 0.5 - MiniGame.CURSOR_WIDTH * 0.5
-			minigame._resolve(false)
+		if shot_ring.is_running():
+			shot_ring.complete_perfect()
 		elif battle.current_actor != null and battle.player_actors.has(battle.current_actor) and battle.menu_mode == "main" and battle.enemy_actors.size() > 0:
 			battle.use_move(battle.current_actor, battle.enemy_actors[0], battle.current_actor.unit_data.moves[0], false)
 		await process_frame

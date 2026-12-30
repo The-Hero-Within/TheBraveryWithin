@@ -449,7 +449,7 @@ func run_enemy_turn(actor: BattleActor) -> void:
 
 	var defense_scale: float = 1.0
 	if dodge_ready:
-		var dodged: bool = await _defense_minigame.run()
+		var dodged: bool = await _defense_minigame.run(target)
 		if dodged:
 			battle_ui.show_message(target.get_display_name() + " dodged!")
 			battle_ui.show_damage(target, {"missed": true, "dodged": true})
@@ -493,7 +493,7 @@ func use_move(
 
 	var hit_modifiers: Dictionary = modifiers.duplicate()
 	if player_attack_minigame:
-		var performance: Dictionary = await _attack_minigame.run_for_move(move)
+		var performance: Dictionary = await _attack_minigame.run_for_move(move, target)
 		if performance.get("timed_out", false):
 			battle_ui.show_damage(target, {"missed": true})
 			await get_tree().create_timer(0.25).timeout

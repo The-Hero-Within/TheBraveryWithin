@@ -219,13 +219,15 @@ func _wait_until_not_busy(battle: BattleController) -> bool:
 
 
 func _complete_attack_minigame(game: Node) -> bool:
+	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var minigame: MiniGame = game.get_node_or_null("MiniGame") as MiniGame
-	if minigame == null:
-		return false
 	var started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - started) / 1000.0 < 2.0:
 		await process_frame
-		if minigame.visible:
+		if shot_ring != null and shot_ring.is_running():
+			shot_ring.complete_perfect()
+			return true
+		if minigame != null and minigame.visible:
 			minigame._cursor_pos = minigame._sweet_start + minigame._sweet_width * 0.5 - MiniGame.CURSOR_WIDTH * 0.5
 			minigame._resolve(false)
 			return true

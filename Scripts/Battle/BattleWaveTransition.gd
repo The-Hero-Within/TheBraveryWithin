@@ -13,6 +13,7 @@ var _walk: BattleWaveWalk
 var _arrival: BattleWaveArrival
 var _enemy_arrival: BattleWaveArrival
 var _banner: BattleWaveBanner
+var _approach_camera: BattleWaveApproachCamera
 var _playing: bool = false
 var _arrived_in_place: bool = false
 
@@ -31,6 +32,9 @@ func _ready() -> void:
 	_banner = BattleWaveBanner.new()
 	_banner.name = "BattleWaveBanner"
 	add_child(_banner)
+	_approach_camera = BattleWaveApproachCamera.new()
+	_approach_camera.name = "BattleWaveApproachCamera"
+	add_child(_approach_camera)
 
 
 func play(next_wave_number: int, allow_shop: bool = true) -> void:
@@ -58,6 +62,8 @@ func play(next_wave_number: int, allow_shop: bool = true) -> void:
 	while _arrival.is_arriving() or _enemy_arrival.is_arriving():
 		_keep_party_walking()
 		await get_tree().process_frame
+	if _approach_camera != null:
+		_approach_camera.stop_follow()
 	_playing = false
 	_stop_party_walk()
 	_arrived_in_place = true
@@ -85,6 +91,10 @@ func arrival() -> BattleWaveArrival:
 
 func enemy_arrival() -> BattleWaveArrival:
 	return _enemy_arrival
+
+
+func approach_camera() -> BattleWaveApproachCamera:
+	return _approach_camera
 
 
 func banner() -> BattleWaveBanner:
@@ -126,8 +136,12 @@ func _start_enemy_slide() -> void:
 
 func _run_party_approach_then_settle() -> void:
 	_start_party_approach()
+	if _approach_camera != null:
+		_approach_camera.start_follow(_battle)
 	while _arrival.is_arriving() and _playing:
 		await get_tree().process_frame
+	if _approach_camera != null:
+		_approach_camera.stop_follow()
 	if _playing:
 		_start_party_settle()
 	while _arrival.is_arriving() and _playing:

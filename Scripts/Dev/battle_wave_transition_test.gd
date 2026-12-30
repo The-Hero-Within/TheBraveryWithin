@@ -38,10 +38,14 @@ func _run() -> void:
 
 	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
 	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
-	if sheriff == null or deputy == null:
-		errors.append("Transition test must keep Sheriff and Deputy")
+	var camera: Camera2D = game.get_node_or_null("Camera2D") as Camera2D
+	if sheriff == null or deputy == null or camera == null:
+		errors.append("Transition test must keep Sheriff, Deputy, and the battle camera")
 		_finish(errors)
 		return
+	var arcade_camera: Vector2 = camera.position
+	if sheriff.is_walking() or deputy.is_walking():
+		errors.append("Arcade start must keep the party in the saved positions with no walk-in")
 
 	for enemy in battle.enemy_actors:
 		if enemy != null:
@@ -64,6 +68,15 @@ func _run() -> void:
 	var first_enemy_x: float = 0.0
 	var tracked_enemy: BattleActor = null
 	var enemy_marker: Node2D = game.get_node_or_null("BattleSpawnPoints/EnemyPoint1") as Node2D
+	var camera_start_x: float = camera.position.x
+	var camera_max_x: float = camera_start_x
+	var camera_moved_during_approach: bool = false
+	var camera_speed_samples: int = 0
+	var camera_speed_ok: bool = true
+	var last_camera_x: float = camera_start_x
+	var last_party_front_x: float = deputy.global_position.x
+	var last_sample_msec: int = Time.get_ticks_msec()
+	var approach_camera: BattleWaveApproachCamera = transition.approach_camera()
 	battle.handle_wave_won()
 	await process_frame
 	await process_frame
@@ -114,6 +127,25 @@ func _run() -> void:
 			sheriff_max_x = maxf(sheriff_max_x, sheriff.global_position.x)
 		if is_instance_valid(deputy):
 			deputy_max_x = maxf(deputy_max_x, deputy.global_position.x)
+		if is_instance_valid(camera) and transition.is_playing():
+			camera_max_x = maxf(camera_max_x, camera.position.x)
+			if approach_camera != null and approach_camera.is_following():
+				var now_msec: int = Time.get_ticks_msec()
+				var sample_dt: float = float(now_msec - last_sample_msec) / 1000.0
+				var party_front_x: float = maxf(sheriff.global_position.x, deputy.global_position.x)
+				if sample_dt >= 0.12:
+					var camera_dx: float = camera.position.x - last_camera_x
+					var party_dx: float = party_front_x - last_party_front_x
+					if party_dx > 1.0:
+						camera_moved_during_approach = camera_dx > 0.5
+						var camera_speed: float = camera_dx / sample_dt
+						var party_speed: float = party_dx / sample_dt
+						if absf(camera_speed - party_speed) > 18.0 and absf(camera_speed - BattleWaveApproachCamera.SPEED) > 18.0:
+							camera_speed_ok = false
+						camera_speed_samples += 1
+					last_camera_x = camera.position.x
+					last_party_front_x = party_front_x
+					last_sample_msec = now_msec
 		if is_instance_valid(sheriff) and is_instance_valid(deputy) and transition.is_playing():
 			var gap_x: float = deputy.global_position.x - sheriff.global_position.x
 			var gap_y: float = deputy.global_position.y - sheriff.global_position.y
@@ -168,6 +200,12 @@ func _run() -> void:
 		if not transition.is_playing() and battle.wave_manager.current_wave_number >= 2:
 			break
 
+	if camera_max_x <= camera_start_x + 8.0 or not camera_moved_during_approach:
+		errors.append("During the party approach, the battle camera must move toward the enemies")
+	if camera_speed_samples > 0 and not camera_speed_ok:
+		errors.append("The approach camera must move at the same speed as the party walk")
+	if arcade_camera.distance_to(Vector2(292, 228)) > 2.0:
+		errors.append("Arcade start must leave the battle camera on its saved default")
 	if sheriff_max_x <= sheriff_x + 8.0:
 		errors.append("A living character must walk to the right between waves")
 	if deputy_max_x <= deputy_x + 8.0:

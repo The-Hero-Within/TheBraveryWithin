@@ -149,8 +149,14 @@ func _run() -> void:
 		errors.append("Enemy Save 0 plus Luck 0 must be a 0% save chance")
 
 	var attack_minigame := BattleAttackMinigame.new()
-	if attack_minigame.assigned_type(shoot) != "timing_bar":
-		errors.append("Shoot must start its assigned timing_bar minigame")
+	if attack_minigame.assigned_type(shoot) != "shot_ring":
+		errors.append("Shoot must start its assigned shot_ring minigame")
+	if attack_minigame.assigned_type(quickdraw) != "shot_ring":
+		errors.append("Quickdraw must start its assigned shot_ring minigame")
+	var timing_move := BattleMoveData.new()
+	timing_move.minigame_type = "timing_bar"
+	if attack_minigame.assigned_type(timing_move) != "timing_bar":
+		errors.append("The timing bar must stay available for moves that still assign it")
 	var bad: Dictionary = attack_minigame.modifiers_from_quality(0.0)
 	if not bad.get("guaranteed_miss", false):
 		errors.append("Bad attack performance must guarantee a miss")

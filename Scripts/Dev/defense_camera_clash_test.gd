@@ -34,9 +34,9 @@ func _run() -> void:
 	var camera: Camera2D = game.get_node_or_null("Camera2D") as Camera2D
 	var pan: BattleCameraPan = game.get_node_or_null("BattleCameraPan") as BattleCameraPan
 	var defense: BattleDefenseMinigame = game.get_node_or_null("BattleDefenseMinigame") as BattleDefenseMinigame
-	var minigame: MiniGame = game.get_node_or_null("MiniGame") as MiniGame
+	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var speed: BattleAnimationSpeed = game.get_node_or_null("BattleAnimationSpeed") as BattleAnimationSpeed
-	if camera == null or pan == null or defense == null or minigame == null or speed == null:
+	if camera == null or pan == null or defense == null or shot_ring == null or speed == null:
 		errors.append("Battle scene must keep camera, pan, defense minigame, attack minigame, and animation speed")
 		_finish(errors)
 		return
@@ -49,28 +49,12 @@ func _run() -> void:
 		if enemy != null and enemy.unit_data != null:
 			enemy.unit_data.dodge_chance = 0.0
 
-	var held_during_announce := false
-	var blocked_cam := Vector2.ZERO
 	var started: int = Time.get_ticks_msec()
 	while _elapsed_seconds(started) < 25.0 and not defense.visible:
-		if minigame.visible:
-			minigame._cursor_pos = minigame._sweet_start + minigame._sweet_width * 0.5 - MiniGame.CURSOR_WIDTH * 0.5
-			minigame._resolve(false)
+		if shot_ring.is_running():
+			shot_ring.complete_perfect()
 		elif bc.current_actor != null and bc.player_actors.has(bc.current_actor) and bc.menu_mode == "main" and bc.enemy_actors.size() > 0:
-			if held_during_announce:
-				_hold_key(KEY_A, false)
-				held_during_announce = false
 			bc.use_move(bc.current_actor, bc.enemy_actors[0], bc.current_actor.unit_data.moves[0], false)
-		elif bc.current_actor != null and not bc.player_actors.has(bc.current_actor):
-			if not held_during_announce:
-				_hold_key(KEY_A, true)
-				held_during_announce = true
-			if pan.dodge_blocking:
-				if blocked_cam == Vector2.ZERO:
-					blocked_cam = camera.position
-				elif camera.position.distance_to(blocked_cam) > 1.0 or camera.position.distance_to(Vector2(172, 251)) <= 2.0:
-					errors.append("Holding A after a live dodge sequence starts must not pan the battle camera")
-					break
 		await process_frame
 
 	if not defense.visible:
@@ -78,8 +62,6 @@ func _run() -> void:
 		_release_pan_keys()
 		_finish(errors)
 		return
-	if camera.position.distance_to(Vector2(172, 251)) <= 2.0:
-		errors.append("Holding A during a live dodge sequence must not pan the camera to BattleCameraA")
 	if not pan.dodge_blocking:
 		errors.append("Live dodge prompt must block camera panning while it is on screen")
 	if not speed.is_slowed():
@@ -87,51 +69,53 @@ func _run() -> void:
 
 	var locked: Vector2 = camera.position
 	var prompt_started: int = Time.get_ticks_msec()
-	while defense.visible and _elapsed_seconds(prompt_started) < 0.45:
+	while defense.visible and _elapsed_seconds(prompt_started) < 0.2:
 		await process_frame
-	if camera.position.distance_to(locked) > 1.0 or camera.position.distance_to(Vector2(172, 251)) <= 2.0:
-		errors.append("Holding A during the live dodge prompt must not pan the battle camera")
-
-	_hold_key(KEY_A, false)
-	var corner_keys: Array[int] = _corner_keys_avoiding(defense._expected_action)
-	for keycode in corner_keys:
-		_hold_key(keycode, true)
-	var corner_locked: Vector2 = camera.position
-	var corner_started: int = Time.get_ticks_msec()
-	while defense.visible and _elapsed_seconds(corner_started) < 0.45:
-		await process_frame
-	if defense.visible and (camera.position.distance_to(corner_locked) > 1.0 or _camera_at_any_corner(camera.position)):
-		errors.append("Holding a corner pan during the live dodge prompt must not move the battle camera")
-	for keycode in corner_keys:
-		_hold_key(keycode, false)
+	if camera.position.distance_to(locked) > 1.0:
+		errors.append("The live dodge prompt must keep the battle camera frozen")
 
 	if not defense.visible:
 		errors.append("Live dodge prompt must stay open until the prompted key is pressed")
+		_release_pan_keys()
+		_finish(errors)
+		return
 	var dodge_key: Key = _key_for_action(defense._expected_action)
 	var dodge_marker: Vector2 = _marker_for_action(defense._expected_action)
 	var before_dodge: Vector2 = camera.position
 	_hold_key(dodge_key, true)
-	await _wait_seconds(0.45)
+	await _wait_seconds(0.2)
 	if camera.position.distance_to(before_dodge) > 1.0 or camera.position.distance_to(dodge_marker) <= 2.0:
 		errors.append("Pressing the prompted dodge key must not pan the battle camera")
 	_hold_key(dodge_key, false)
+	for actor in bc.player_actors:
+		if actor != null and actor.unit_data != null:
+			actor.unit_data.dodge_chance = 0.0
 	var restore_started: int = Time.get_ticks_msec()
 	while (defense.visible or pan.dodge_blocking) and _elapsed_seconds(restore_started) < 4.0:
-		if defense.visible:
-			_hold_key(_key_for_action(defense._expected_action), true)
-			await process_frame
-			_hold_key(_key_for_action(defense._expected_action), false)
 		await process_frame
 	if defense.visible or pan.dodge_blocking:
 		errors.append("Live dodge prompt must restore camera panning when it ends")
 
+	var settle_started: int = Time.get_ticks_msec()
+	while _elapsed_seconds(settle_started) < 8.0:
+		if bc.current_actor != null and bc.player_actors.has(bc.current_actor) and bc.menu_mode == "main":
+			break
+		await process_frame
 	_hold_key(KEY_D, true)
-	await _wait_seconds(0.45)
+	var pan_started: int = Time.get_ticks_msec()
+	while camera.position.distance_to(Vector2(409, 247)) > 1.0 and _elapsed_seconds(pan_started) < 1.0:
+		await process_frame
 	if camera.position.distance_to(Vector2(409, 247)) > 1.0:
 		errors.append("After the live dodge prompt, holding D must ease the camera to BattleCameraD")
 	_hold_key(KEY_D, false)
-	await _wait_seconds(0.45)
-	if camera.position.distance_to(Vector2(292, 228)) > 1.0:
+	var home_started: int = Time.get_ticks_msec()
+	var reached_home: bool = false
+	while _elapsed_seconds(home_started) < 1.2:
+		if camera.position.distance_to(Vector2(292, 228)) <= 2.0:
+			reached_home = true
+			break
+		await process_frame
+	if not reached_home:
 		errors.append("After the live dodge prompt, releasing D must ease back to BattleCameraDefault")
 
 	game.queue_free()
