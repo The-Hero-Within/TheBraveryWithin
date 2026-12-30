@@ -114,7 +114,7 @@ func _spawn_enemy_scenes(
 		if instance is Node2D:
 			_place_enemy_instance(instance as Node2D, spawn_points, i - 1)
 			if not place_on_markers:
-				(instance as Node2D).global_position.x += 220.0
+				(instance as Node2D).global_position.x += BattleWaveTransition.ENEMY_OFFSTAGE_OFFSET
 
 		if instance is BattleActor:
 			var actor := instance as BattleActor

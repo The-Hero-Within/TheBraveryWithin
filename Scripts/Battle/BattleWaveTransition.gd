@@ -5,8 +5,9 @@ class_name BattleWaveTransition
 ## Next-wave enemies slide in slowly from the side onto their combat markers.
 
 const APPROACH_GAP := 56.0
-const APPROACH_DISTANCE := 150.0
+const APPROACH_DISTANCE := 50.0
 const ENEMY_SLIDE_SPEED := 48.0
+const ENEMY_OFFSTAGE_OFFSET := 100.0
 
 var _battle: BattleController
 var _walk: BattleWaveWalk
@@ -57,10 +58,9 @@ func play(next_wave_number: int, allow_shop: bool = true) -> void:
 		return
 	_spawn_next_wave_offstage(next_wave_number)
 	_start_enemy_slide()
-	_run_party_approach_then_settle()
-	await _banner.play(next_wave_number)
-	while _arrival.is_arriving() or _enemy_arrival.is_arriving():
-		_keep_party_walking()
+	_banner.play(next_wave_number)
+	await _run_party_approach_then_settle()
+	while _enemy_arrival.is_arriving() and _playing:
 		await get_tree().process_frame
 	if _approach_camera != null:
 		_approach_camera.stop_follow()
@@ -146,9 +146,7 @@ func _run_party_approach_then_settle() -> void:
 		await get_tree().process_frame
 	if _approach_camera != null:
 		_approach_camera.stop_follow()
-	while _playing:
-		_keep_party_walking()
-		await get_tree().process_frame
+	_stop_party_walk()
 
 
 func _start_party_approach() -> void:
@@ -181,13 +179,7 @@ func _start_party_settle() -> void:
 			continue
 		actors.append(actor)
 		targets.append(points[i].global_position)
-	_arrival.start_arrival(actors, targets, BattleWaveArrival.ARRIVAL_SPEED, true)
-
-
-func _keep_party_walking() -> void:
-	for actor in _living_party():
-		if not actor.is_walking():
-			actor.play_walk()
+	_arrival.start_arrival(actors, targets, BattleWaveArrival.ARRIVAL_SPEED, false)
 
 
 func _stop_party_walk() -> void:
