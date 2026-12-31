@@ -32,12 +32,15 @@ func execute(
 	attacker: BattleActor,
 	target: BattleActor,
 	move: BattleMoveData,
-	inspecting: bool
+	inspecting: bool,
+	combo_base_bonus: float = 0.0
 ) -> Dictionary:
 	var landed_hit: bool = false
 	var any_crit: bool = false
+	var minigame_success: bool = false
+	var perfect: bool = false
 	if attacker == null or target == null or move == null or fan_rings == null or attack_minigame == null:
-		return {"landed_hit": false, "any_crit": false}
+		return {"landed_hit": false, "any_crit": false, "minigame_success": false, "perfect": false}
 
 	if animation_speed != null:
 		animation_speed.slow_on_screen(battle_root)
@@ -60,6 +63,11 @@ func execute(
 			float(performance.get("quality", 0.0)),
 			bool(performance.get("timed_out", false))
 		)
+		if str(hit_modifiers.get("grade", "")) != "bad":
+			minigame_success = true
+		if str(hit_modifiers.get("grade", "")) == "perfect":
+			perfect = true
+		hit_modifiers["base_damage_bonus"] = float(hit_modifiers.get("base_damage_bonus", 0.0)) + combo_base_bonus
 		if combat_sounds != null:
 			combat_sounds.on_attack(attacker)
 		await attacker.play_move_animation(move)
@@ -82,4 +90,9 @@ func execute(
 	if animation_speed != null:
 		animation_speed.restore()
 	fan_rings.stop()
-	return {"landed_hit": landed_hit, "any_crit": any_crit}
+	return {
+		"landed_hit": landed_hit,
+		"any_crit": any_crit,
+		"minigame_success": minigame_success,
+		"perfect": perfect,
+	}

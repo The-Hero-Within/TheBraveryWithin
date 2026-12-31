@@ -8,5 +8,6 @@ display_name = "From The Hip"
 animation_name = "SheriffShoot"
 damage_multiplier = 1.3076923076923077
 cooldown = 1
+combo_condition = "previous_landed"
 minigame_type = "shot_ring"
 metadata/_custom_type_script = "uid://d4neqfse07b35"

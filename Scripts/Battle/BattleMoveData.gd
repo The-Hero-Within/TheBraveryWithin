@@ -18,7 +18,9 @@ class_name BattleMoveData
 @export var target_enemies: bool = true
 
 @export var cooldown: int = 0
-@export var combo_condition: String = ""  # "" | "target_burning" | "any_crit_this_turn"
+## Combo follow-up condition. Empty means this move never chains.
+## "previous_landed" | "any_crit_this_turn" | "target_burning"
+@export var combo_condition: String = ""
 ## Attack minigame assigned to this move. Use "random" only when the move should pick one.
 ## Sheriff and Deputy shots assign "shot_ring". Other moves can still use "timing_bar".
 @export var minigame_type: String = "timing_bar"

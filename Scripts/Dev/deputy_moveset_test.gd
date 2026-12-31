@@ -14,7 +14,7 @@ func _run() -> void:
 	_check_cooldowns(errors)
 	_check_damage(errors)
 	await _check_fan_rings(errors)
-	await _check_quick_draw_does_not_combo(errors)
+	await _check_quick_draw_starts_combo(errors)
 	if errors.is_empty():
 		print("DEPUTY_MOVESET_TEST: OK")
 		quit()
@@ -61,8 +61,12 @@ func _check_resources(errors: PackedStringArray) -> void:
 		errors.append("Fan The Hammer must fire 4 rings 0.15s apart with a 3-turn cooldown")
 	if fan.hit_count != 1:
 		errors.append("Fan The Hammer must keep one hit per ring")
-	if quick_draw.combo_condition != "" or from_hip.combo_condition != "" or fan.combo_condition != "":
-		errors.append("Deputy moves must stay chosen attacks, not automatic combos")
+	if quick_draw.combo_condition != "":
+		errors.append("Quick Draw must never chain from another move")
+	if from_hip.combo_condition != "previous_landed":
+		errors.append("From The Hip must combo when the previous attack landed")
+	if fan.combo_condition != "any_crit_this_turn":
+		errors.append("Fan The Hammer must combo after a critical hit this turn")
 
 
 func _check_cooldowns(errors: PackedStringArray) -> void:
@@ -192,7 +196,7 @@ func _check_fan_rings(errors: PackedStringArray) -> void:
 	game.queue_free()
 
 
-func _check_quick_draw_does_not_combo(errors: PackedStringArray) -> void:
+func _check_quick_draw_starts_combo(errors: PackedStringArray) -> void:
 	var game_scene: PackedScene = load("res://Scenes/game.tscn")
 	if game_scene == null:
 		errors.append("Failed to load game.tscn")
@@ -234,14 +238,26 @@ func _check_quick_draw_does_not_combo(errors: PackedStringArray) -> void:
 		await process_frame
 	if shot_ring.is_running():
 		shot_ring.complete_perfect()
-	var finished: int = Time.get_ticks_msec()
-	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 4.0:
-		if fan_rings.spawned_count() > 0 or shot_ring.is_running():
-			errors.append("Quick Draw must not chain into From The Hip or Fan The Hammer")
+	var combo_started: int = Time.get_ticks_msec()
+	var saw_from_hip: bool = false
+	while float(Time.get_ticks_msec() - combo_started) / 1000.0 < 4.0:
+		if fan_rings.spawned_count() > 0:
+			errors.append("Fan The Hammer must not combo without a critical hit this turn")
+			break
+		if shot_ring.is_running() and enemy.current_hp < 200:
+			saw_from_hip = true
+			shot_ring.complete_perfect()
 			break
 		await process_frame
-	if enemy.current_hp != 184:
-		errors.append("Quick Draw must resolve as one chosen shot")
+	if not saw_from_hip:
+		errors.append("A landed Quick Draw with a successful minigame must combo into From The Hip")
+	var finished: int = Time.get_ticks_msec()
+	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 6.0:
+		if shot_ring.is_running():
+			shot_ring.complete_perfect()
+		if fan_rings.is_running():
+			fan_rings.complete_oldest_perfect()
+		await process_frame
 	game.queue_free()
 
 

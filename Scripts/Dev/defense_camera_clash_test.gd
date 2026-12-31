@@ -35,6 +35,7 @@ func _run() -> void:
 	var pan: BattleCameraPan = game.get_node_or_null("BattleCameraPan") as BattleCameraPan
 	var defense: BattleDefenseMinigame = game.get_node_or_null("BattleDefenseMinigame") as BattleDefenseMinigame
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
+	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
 	var speed: BattleAnimationSpeed = game.get_node_or_null("BattleAnimationSpeed") as BattleAnimationSpeed
 	if camera == null or pan == null or defense == null or shot_ring == null or speed == null:
 		errors.append("Battle scene must keep camera, pan, defense minigame, attack minigame, and animation speed")
@@ -51,7 +52,9 @@ func _run() -> void:
 
 	var started: int = Time.get_ticks_msec()
 	while _elapsed_seconds(started) < 25.0 and not defense.visible:
-		if shot_ring.is_running():
+		if fan_rings != null and fan_rings.is_running():
+			fan_rings.complete_oldest_perfect()
+		elif shot_ring.is_running():
 			shot_ring.complete_perfect()
 		elif bc.current_actor != null and bc.player_actors.has(bc.current_actor) and bc.menu_mode == "main" and bc.enemy_actors.size() > 0:
 			bc.use_move(bc.current_actor, bc.enemy_actors[0], bc.current_actor.unit_data.moves[0], false)

@@ -21,6 +21,7 @@ var _minigame: MiniGame
 var _attack_minigame: BattleAttackMinigame
 var _fan_shot_rings: BattleFanShotRings
 var _fan_shot_attack: BattleFanShotAttack
+var _combo_chain: BattleComboChain
 var _defense_minigame: BattleDefenseMinigame
 var _combat_apply: BattleCombatApply
 var _animation_speed: BattleAnimationSpeed
@@ -53,7 +54,6 @@ var target_candidates: Array[BattleActor] = []
 
 # Combo state — reset each turn
 var _combo_active: bool = false
-var _any_crit_this_turn: bool = false
 
 func _ready() -> void:
 	battle_logic = preload("res://Scripts/Battle/BattleLogic.gd").new()
@@ -90,6 +90,10 @@ func _ready() -> void:
 	_fan_shot_attack.name = "BattleFanShotAttack"
 	add_child(_fan_shot_attack)
 	_fan_shot_attack.setup(_fan_shot_rings, _attack_minigame, _combat_apply, battle_ui, _animation_speed, self)
+
+	_combo_chain = preload("res://Scripts/Battle/BattleComboChain.gd").new()
+	_combo_chain.name = "BattleComboChain"
+	add_child(_combo_chain)
 
 	_defense_minigame = preload("res://Scripts/Battle/BattleDefenseMinigame.gd").new()
 	_defense_minigame.name = "BattleDefenseMinigame"
@@ -427,7 +431,8 @@ func begin_turn() -> void:
 
 func next_turn() -> void:
 	_combo_active = false
-	_any_crit_this_turn = false
+	if _combo_chain != null:
+		_combo_chain.reset_turn()
 
 	if turn_order.is_empty():
 		return
@@ -509,19 +514,28 @@ func use_move(
 	if not player_attack_minigame and combat_sounds != null:
 		combat_sounds.on_attack(attacker)
 
-	await BattleMinigameTiming.wait_declare_pause(get_tree())
+	if not is_combo:
+		await BattleMinigameTiming.wait_declare_pause(get_tree())
+
+	var combo_base_bonus: float = 0.0
+	if is_combo and _combo_chain != null:
+		combo_base_bonus = _combo_chain.consume_base_bonus()
 
 	var hit_modifiers: Dictionary = modifiers.duplicate()
 	var applied: Dictionary = {"landed_hit": false, "any_crit": false}
+	var minigame_success: bool = not player_attack_minigame
+	var perfect_minigame: bool = false
 	if player_attack_minigame and move.uses_multi_shot_rings() and _fan_shot_attack != null:
 		applied = await _fan_shot_attack.execute(
 			attacker,
 			target,
 			move,
-			menu_mode == "inspect"
+			menu_mode == "inspect",
+			combo_base_bonus
 		)
-		if applied.get("any_crit", false):
-			_any_crit_this_turn = true
+		minigame_success = bool(applied.get("minigame_success", false))
+		perfect_minigame = bool(applied.get("perfect", false))
+		_record_combo_attack(minigame_success, applied, perfect_minigame)
 		attacker.start_move_cooldown(move, not is_combo)
 		await _finish_move(attacker, target, move, applied)
 		return
@@ -530,19 +544,18 @@ func use_move(
 		if performance.get("timed_out", false):
 			battle_ui.show_damage(target, {"missed": true})
 			await get_tree().create_timer(0.25).timeout
+			_record_combo_attack(false, {"landed_hit": false, "any_crit": false}, false)
 			attacker.start_move_cooldown(move, not is_combo)
 			if battle_active:
 				next_turn()
 			return
-		if performance.get("grade", "") == "bad" and _combo_active:
-			battle_ui.show_message("Combo broken!")
-			await get_tree().create_timer(0.4).timeout
-			if battle_active:
-				next_turn()
-			return
 		hit_modifiers.merge(performance, true)
+		minigame_success = str(performance.get("grade", "")) != "bad"
+		perfect_minigame = str(performance.get("grade", "")) == "perfect"
 		if combat_sounds != null:
 			combat_sounds.on_attack(attacker)
+
+	hit_modifiers["base_damage_bonus"] = float(hit_modifiers.get("base_damage_bonus", 0.0)) + combo_base_bonus
 
 	await attacker.play_move_animation(move)
 
@@ -553,19 +566,13 @@ func use_move(
 		hit_modifiers,
 		menu_mode == "inspect"
 	)
-	if applied.get("any_crit", false):
-		_any_crit_this_turn = true
+	_record_combo_attack(minigame_success, applied, perfect_minigame)
 
 	attacker.start_move_cooldown(move, not is_combo)
 	await _finish_move(attacker, target, move, applied)
 
 
 func _finish_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, applied: Dictionary) -> void:
-	if not applied.get("landed_hit", false):
-		if battle_active:
-			next_turn()
-		return
-
 	if target.is_defeated():
 		if enemy_actors.has(target):
 			var rewards: Dictionary = BattleDefeatRewards.award_enemy_death(
@@ -598,46 +605,37 @@ func _finish_move(attacker: BattleActor, target: BattleActor, move: BattleMoveDa
 			return
 
 	if battle_active:
-		var move_index: int = attacker.unit_data.moves.find(move)
-		_try_chain_next_combo(attacker, target, move_index)
+		await _try_chain_next_combo(attacker, target, move)
 
 
-func _try_chain_next_combo(attacker: BattleActor, target: BattleActor, current_move_index: int) -> void:
-	if attacker.unit_data == null:
+func _record_combo_attack(minigame_success: bool, applied: Dictionary, perfect: bool) -> void:
+	if _combo_chain == null:
+		return
+	_combo_chain.record_attack(
+		minigame_success,
+		bool(applied.get("landed_hit", false)),
+		bool(applied.get("any_crit", false)),
+		perfect
+	)
+
+
+func _try_chain_next_combo(attacker: BattleActor, target: BattleActor, current_move: BattleMoveData) -> void:
+	if attacker == null or attacker.unit_data == null or _combo_chain == null:
+		next_turn()
+		return
+	if target == null or not is_instance_valid(target) or target.is_defeated():
 		next_turn()
 		return
 
-	var moves: Array[BattleMoveData] = attacker.unit_data.moves
-	var next_index: int = current_move_index + 1
-
-	if next_index >= moves.size():
-		next_turn()
-		return
-
-	var next_move: BattleMoveData = moves[next_index]
-
-	if attacker.is_move_combo_blocked(next_move):
-		next_turn()
-		return
-
-	if not _combo_condition_met(next_move, target):
+	var next_move: BattleMoveData = _combo_chain.next_combo_move(attacker, current_move, target)
+	if next_move == null:
 		next_turn()
 		return
 
 	_combo_active = true
-	battle_ui.show_message("Combo!")
-	await get_tree().create_timer(0.3).timeout
+	if battle_ui != null:
+		battle_ui.show_combo_activated(attacker)
 	await use_move(attacker, target, next_move, true)
-
-
-func _combo_condition_met(move: BattleMoveData, target: BattleActor) -> bool:
-	match move.combo_condition:
-		"target_burning":
-			return target != null and target.has_status("burning")
-		"any_crit_this_turn":
-			return _any_crit_this_turn
-		_:
-			return false
 
 
 func _on_attack_pressed() -> void:

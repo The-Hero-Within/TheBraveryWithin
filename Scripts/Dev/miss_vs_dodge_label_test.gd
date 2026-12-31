@@ -25,6 +25,7 @@ func _run() -> void:
 	var battle_ui: BattleUI = game.get_node_or_null("BattleUI") as BattleUI
 	var defense: BattleDefenseMinigame = game.get_node_or_null("BattleDefenseMinigame") as BattleDefenseMinigame
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
+	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
 	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
 	if battle == null or battle_ui == null or defense == null or shot_ring == null or sheriff == null:
 		errors.append("Miss vs Dodge test must keep battle UI, defense minigame, attack minigame, and Sheriff")
@@ -143,7 +144,9 @@ func _run() -> void:
 		if snake != null and is_instance_valid(snake) and not snake.is_defeated() and snake.current_hp < snake.unit_data.max_hp:
 			snake.current_hp = snake.unit_data.max_hp
 			snake.refresh_health_bar()
-		if shot_ring.is_running():
+		if fan_rings != null and fan_rings.is_running():
+			fan_rings.complete_oldest_perfect()
+		elif shot_ring.is_running():
 			shot_ring.complete_perfect()
 		elif battle.current_actor != null and battle.player_actors.has(battle.current_actor) and battle.menu_mode == "main" and battle.enemy_actors.size() > 0:
 			battle.use_move(battle.current_actor, battle.enemy_actors[0], battle.current_actor.unit_data.moves[0], false)
@@ -182,7 +185,9 @@ func _run() -> void:
 		if snake != null and is_instance_valid(snake) and not snake.is_defeated() and snake.current_hp < snake.unit_data.max_hp:
 			snake.current_hp = snake.unit_data.max_hp
 			snake.refresh_health_bar()
-		if shot_ring.is_running():
+		if fan_rings != null and fan_rings.is_running():
+			fan_rings.complete_oldest_perfect()
+		elif shot_ring.is_running():
 			shot_ring.complete_perfect()
 		elif battle.current_actor != null and battle.player_actors.has(battle.current_actor) and battle.menu_mode == "main" and battle.enemy_actors.size() > 0:
 			battle.use_move(battle.current_actor, battle.enemy_actors[0], battle.current_actor.unit_data.moves[0], false)

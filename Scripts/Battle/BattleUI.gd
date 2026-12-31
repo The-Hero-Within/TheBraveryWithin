@@ -704,6 +704,12 @@ func show_damage(target: BattleActor, result: Dictionary) -> void:
 	_show_floater(target, text, color)
 
 
+func show_combo_activated(attacker: BattleActor) -> void:
+	if attacker == null:
+		return
+	_show_floater(attacker, "Combo Activated", Color(1.0, 0.55, 0.12, 1.0))
+
+
 func show_gold(target: BattleActor, amount: int) -> void:
 	if target == null or amount <= 0:
 		return

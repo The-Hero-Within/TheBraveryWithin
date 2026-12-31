@@ -123,7 +123,14 @@ func _run() -> void:
 		shot_ring.complete_perfect()
 	if not completed_started:
 		errors.append("Completed attack minigame must still open the prompt")
-	await _wait_seconds(2.0)
+	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
+	var chain_started: int = Time.get_ticks_msec()
+	while bc.menu_mode == "busy" and _elapsed_seconds(chain_started) < 8.0:
+		if shot_ring.is_running():
+			shot_ring.complete_perfect()
+		if fan_rings != null and fan_rings.is_running():
+			fan_rings.complete_oldest_perfect()
+		await process_frame
 	if speed.is_slowed() or not is_equal_approx(sprite.speed_scale, 1.0):
 		errors.append("Animations must return to normal speed after a completed attack minigame")
 	if enemy.current_hp >= start_hp:
