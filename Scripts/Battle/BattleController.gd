@@ -205,6 +205,7 @@ func start_battle(wave_count_override: int = -1, encounter_override: Resource = 
 		party_gold.reset()
 	if party_inventory != null:
 		party_inventory.clear()
+	_fill_party_bravery()
 
 	_capture_camera_home()
 	wave_manager.initialize(encounter_data, wave_count_override if wave_count_override > 0 else intended_wave_count)
@@ -328,6 +329,12 @@ func _on_actor_will_be_cleared(actor: BattleActor) -> void:
 	turn_times.erase(actor)
 
 
+func _fill_party_bravery() -> void:
+	for node in get_tree().get_nodes_in_group("battle_players"):
+		if node is BattleActor:
+			BattleBravery.fill(node as BattleActor)
+
+
 func _place_party_on_spawn_points() -> void:
 	var spawn_points: BattleSpawnPoints = get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
 	if spawn_points != null:
@@ -406,6 +413,7 @@ func begin_turn() -> void:
 		item_turn_use.reset()
 	if actor.tick_speed_bonus():
 		_recalculate_turn_order_keeping_current()
+	BattleFearApply.apply_terror_to_party(player_actors, enemy_actors, battle_ui)
 	var status_tick: Dictionary = BattleStatusTick.start_of_turn(actor)
 	var bleed_damage: int = int(status_tick.get("bleeding_damage", 0))
 	if bleed_damage > 0 and battle_ui != null:
@@ -414,6 +422,7 @@ func begin_turn() -> void:
 	if actor.is_defeated():
 		await _resolve_defeated_actor(actor)
 		return
+	BattleBraveryTurn.start_of_turn(actor, battle_ui)
 
 	turn_ring.global_position = actor.global_position
 	turn_ring.visible = true
@@ -512,6 +521,9 @@ func use_move(
 ) -> void:
 	if attacker == null or target == null or move == null:
 		return
+	if BattleZeroBravery.is_blocked(attacker) and player_actors.has(attacker):
+		battle_ui.show_info(BattleZeroBravery.refuse_line())
+		return
 
 	battle_ui.hide_ui()
 	menu_mode = "busy"
@@ -552,6 +564,7 @@ func use_move(
 		var performance: Dictionary = await _attack_minigame.run_for_move(move, target)
 		if performance.get("timed_out", false) and not move.is_buff():
 			battle_ui.show_damage(target, {"missed": true})
+			BattleBraveryCombat.friendly_timeout_miss(attacker, battle_ui)
 			await get_tree().create_timer(0.25).timeout
 			_record_combo_attack(false, {"landed_hit": false, "any_crit": false}, false)
 			attacker.start_move_cooldown(move, not is_combo)
@@ -620,6 +633,9 @@ func _finish_move(attacker: BattleActor, target: BattleActor, move: BattleMoveDa
 		return
 
 	if battle_active:
+		if BattleZeroBravery.is_blocked(attacker):
+			next_turn()
+			return
 		await _try_chain_next_combo(attacker, target, move)
 
 
@@ -627,6 +643,8 @@ func _resolve_defeated_actor(target: BattleActor) -> void:
 	if target == null:
 		return
 	if enemy_actors.has(target):
+		if target.unit_data != null and target.unit_data.is_terror:
+			BattleFearApply.clear_terror(player_actors, target, battle_ui)
 		var rewards: Dictionary = BattleDefeatRewards.award_enemy_death(
 			target,
 			party_gold,
@@ -692,6 +710,9 @@ func _try_chain_next_combo(attacker: BattleActor, target: BattleActor, current_m
 func _on_attack_pressed() -> void:
 	pending_attacker = current_actor
 	if pending_attacker == null:
+		return
+	if BattleZeroBravery.is_blocked(pending_attacker):
+		battle_ui.show_info(BattleZeroBravery.refuse_line())
 		return
 	menu_mode = "moves"
 	_set_targeting_fade(false)

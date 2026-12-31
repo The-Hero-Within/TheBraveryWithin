@@ -53,6 +53,7 @@ func _run() -> void:
 	if display == null or not display.shown_text().contains("Bleeding"):
 		errors.append("Playtest must show Bleeding on the battlefield")
 	deputy.current_bp = 40
+	var sheriff_bp_before: int = sheriff.current_bp
 	var encourage: BattleMoveData = sheriff.unit_data.moves[2]
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	battle.use_move(sheriff, deputy, encourage, false)
@@ -64,8 +65,12 @@ func _run() -> void:
 	var finished: int = Time.get_ticks_msec()
 	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 6.0:
 		await process_frame
-	if deputy.current_bp != 58 or not deputy.has_status("feels_safe"):
-		errors.append("Playtest Encourage must grant 18 Bravery and Feels Safe")
+	if not deputy.has_status("feels_safe"):
+		errors.append("Playtest Encourage must grant Feels Safe")
+	if deputy.current_bp != 58 and not (battle.current_actor == deputy and deputy.current_bp >= 50 and deputy.current_bp <= 56):
+		errors.append("Playtest Encourage must grant 18 Bravery")
+	if sheriff.current_bp != sheriff_bp_before:
+		errors.append("Playtest Encourage must not change Sheriff Bravery")
 	_finish(errors)
 
 

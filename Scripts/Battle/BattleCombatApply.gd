@@ -33,6 +33,7 @@ func apply_move(
 		if result.get("missed", false):
 			if battle_ui != null:
 				battle_ui.show_damage(target, result)
+			BattleBraveryCombat.after_hit(attacker, target, result, battle_ui)
 			await get_tree().create_timer(0.25).timeout
 			continue
 
@@ -64,5 +65,6 @@ func apply_move(
 				target,
 				BattleCombatPopupQueue.applied_status_words(move, result)
 			)
+		BattleBraveryCombat.after_hit(attacker, target, result, battle_ui)
 
 	return {"landed_hit": landed_hit, "any_crit": any_crit}

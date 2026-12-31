@@ -7,4 +7,4 @@ script = ExtResource("1_afraid")
 id = "afraid"
 display_name = "Afraid"
 kind = "debuff"
-default_turns = 2
+default_turns = 99

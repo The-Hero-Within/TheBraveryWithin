@@ -45,6 +45,8 @@ func open_shop() -> void:
 	_shop_visible = false
 	_listings = BattleShopStock.roll_listings()
 	_setup_shop_zone()
+	if _battle != null:
+		BattleShopRest.apply(_battle.player_actors, _battle.battle_ui)
 	_show_peaceful_hud()
 	_show_shop_gold()
 

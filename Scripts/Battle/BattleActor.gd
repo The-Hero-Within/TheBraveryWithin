@@ -11,6 +11,7 @@ var display_label: String = ""
 
 var active_statuses: Array[String] = []
 var status_turns: Dictionary = {}
+var afraid_sources: Array[String] = []
 var speed_bonus: int = 0
 var speed_bonus_turns: int = 0
 var speed_bonus_fresh: bool = false
@@ -215,12 +216,15 @@ func clear_status(status: String) -> void:
 func clear_all_statuses() -> void:
 	active_statuses.clear()
 	status_turns.clear()
+	afraid_sources.clear()
 	refresh_status_display()
 
 
 func tick_status_timers() -> PackedStringArray:
 	var expired: PackedStringArray = []
 	for status in active_statuses.duplicate():
+		if status == BattleStatusCatalog.AFRAID or status == BattleStatusCatalog.TERRIFIED:
+			continue
 		var remaining: int = status_remaining(status) - 1
 		if remaining <= 0:
 			clear_status(status)

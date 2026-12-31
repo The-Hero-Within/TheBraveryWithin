@@ -35,10 +35,7 @@ static func apply(target: BattleActor, move: BattleMoveData, grade: String) -> D
 	result["landed"] = true
 	var bravery: int = bravery_for_grade(move, grade)
 	if bravery != 0:
-		var before: int = target.current_bp
-		target.current_bp = clampi(target.current_bp + bravery, 0, target.unit_data.max_bp)
-		result["bravery_gained"] = target.current_bp - before
-		target.refresh_health_bar()
+		result["bravery_gained"] = BattleBravery.gain(target, bravery)
 	var status_id: String = move.apply_status.strip_edges()
 	if status_id != "":
 		result["status_applied"] = BattleStatusApply.apply(target, status_id, status_turns_for_grade(move, grade))

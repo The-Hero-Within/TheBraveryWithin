@@ -45,8 +45,7 @@ static func apply(item: BattleItemData, target: BattleActor) -> Dictionary:
 			target.current_hp = min(target.current_hp + HEAL_AMOUNT, target.unit_data.max_hp)
 			target.refresh_health_bar()
 		BRAVE_JUICE:
-			target.current_bp = min(target.current_bp + BRAVERY_AMOUNT, target.unit_data.max_bp)
-			target.refresh_health_bar()
+			BattleBravery.gain(target, BRAVERY_AMOUNT)
 		SUGAR_CUBE:
 			target.apply_speed_bonus(SUGAR_SPEED_BONUS, SUGAR_TURNS)
 			return {"used": true, "speed_changed": true, "reason": ""}

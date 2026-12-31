@@ -6,12 +6,14 @@ extends RefCounted
 const BLEEDING := "bleeding"
 const FEELS_SAFE := "feels_safe"
 const AFRAID := "afraid"
+const TERRIFIED := "terrified"
 const BURNING := "burning"
 
 const PATHS := {
 	BLEEDING: "res://Resources/BattleStatuses/Bleeding.tres",
 	FEELS_SAFE: "res://Resources/BattleStatuses/FeelsSafe.tres",
 	AFRAID: "res://Resources/BattleStatuses/Afraid.tres",
+	TERRIFIED: "res://Resources/BattleStatuses/Terrified.tres",
 	BURNING: "res://Resources/BattleStatuses/Burning.tres",
 }
 

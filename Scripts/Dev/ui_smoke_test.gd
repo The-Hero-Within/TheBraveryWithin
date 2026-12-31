@@ -289,7 +289,7 @@ func _run() -> void:
 				errors.append("Friendly character page must show Fear: ---")
 			if bp_bar != null and not bp_bar.visible:
 				errors.append("Friendly inspect must keep the BP bar")
-			if bp_value == null or not bp_value.visible or bp_value.text != "100/100":
+			if sheriff == null or bp_value == null or not bp_value.visible or bp_value.text != "%d/%d" % [(sheriff as BattleActor).current_bp, (sheriff as BattleActor).unit_data.max_bp]:
 				errors.append("Friendly inspect must show the Bravery number")
 			bc._return_from_inspect()
 			_press_q(bc)

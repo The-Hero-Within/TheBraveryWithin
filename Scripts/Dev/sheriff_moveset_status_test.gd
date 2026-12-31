@@ -219,6 +219,7 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 	var encourage: BattleMoveData = load("res://Resources/BattleMoves/Encourage.tres") as BattleMoveData
 	deputy.current_bp = 40
 	deputy.clear_all_statuses()
+	var sheriff_bp_before: int = sheriff.current_bp
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	battle.use_move(sheriff, deputy, encourage, false)
 	var started: int = Time.get_ticks_msec()
@@ -243,9 +244,9 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 	var finished: int = Time.get_ticks_msec()
 	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 6.0:
 		await process_frame
-	if deputy.current_bp != 58:
+	if not _encourage_bravery_ok(battle, deputy):
 		errors.append("A perfect Encourage must grant 18 Bravery to the chosen ally only")
-	if sheriff.current_bp != sheriff.unit_data.max_bp:
+	if sheriff.current_bp != sheriff_bp_before:
 		errors.append("Encourage must not change another ally's Bravery")
 	if not deputy.has_status("feels_safe") or deputy.status_remaining("feels_safe") < 2:
 		errors.append("A perfect Encourage must leave Feels Safe for 3 turns")
@@ -253,6 +254,17 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 	if deputy_display == null or not deputy_display.shown_text().contains("Feels Safe"):
 		errors.append("Battle must show Feels Safe on the encouraged ally")
 	game.queue_free()
+
+
+func _encourage_bravery_ok(battle: BattleController, deputy: BattleActor) -> bool:
+	if deputy == null:
+		return false
+	if deputy.current_bp == 58:
+		return true
+	# Encourage grants 18 from 40. If Deputy's next turn already started, Bravery drains.
+	if battle != null and battle.current_actor == deputy:
+		return deputy.current_bp >= 50 and deputy.current_bp <= 56
+	return false
 
 
 func _wait_for_player_turn(battle: BattleController) -> bool:

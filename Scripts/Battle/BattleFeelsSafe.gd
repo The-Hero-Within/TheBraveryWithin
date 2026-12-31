@@ -1,7 +1,7 @@
 class_name BattleFeelsSafe
 extends RefCounted
 
-## Feels Safe blocks Afraid. Afraid itself arrives with Bravery later.
+## Feels Safe blocks Afraid and Terrified.
 
 
 static func blocks_afraid(target: BattleActor) -> bool:

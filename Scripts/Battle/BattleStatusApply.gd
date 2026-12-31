@@ -10,8 +10,8 @@ static func apply(target: BattleActor, status_id: String, turns: int = 0) -> boo
 	var key: String = status_id.strip_edges()
 	if key.is_empty():
 		return false
-	if key == BattleStatusCatalog.AFRAID and not BattleFeelsSafe.can_apply_afraid(target):
-		return false
+	if key == BattleStatusCatalog.AFRAID or key == BattleStatusCatalog.TERRIFIED:
+		return BattleFearApply.apply_afraid(target, "status")
 	var data: BattleStatusData = BattleStatusCatalog.get_status(key)
 	var duration: int = turns
 	if duration <= 0 and data != null:
