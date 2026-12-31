@@ -12,10 +12,10 @@ func _init() -> void:
 
 func _run() -> void:
 	var errors: PackedStringArray = []
-	if VERSION.display_text() != "Pre-Alpha V 1.13.2":
-		errors.append("This build must display Pre-Alpha V 1.13.2")
-	if VERSION.format_blocks(1, 13, 2) != "1.13.2":
-		errors.append("A last-block bump must display 1.13.2")
+	if VERSION.display_text() != "Pre-Alpha V 1.14.2":
+		errors.append("This build must display Pre-Alpha V 1.14.2")
+	if VERSION.format_blocks(1, 14, 2) != "1.14.2":
+		errors.append("A last-block bump must display 1.14.2")
 	if VERSION.format_blocks(1, 23, 0) != "1.23.0":
 		errors.append("A middle-block bump must display 1.23.0")
 	if VERSION.format_block(0) != "0" or VERSION.format_block(1) != "1" or VERSION.format_block(13) != "13":
@@ -53,7 +53,7 @@ func _run() -> void:
 		if _find_version_marker(game) != null or _find_version_marker(root) != null:
 			errors.append("The version marker must be absent during battle")
 		if _scene_has_version_text(game) or _scene_has_version_text(root):
-			errors.append("Battle must not show Pre-Alpha V 1.13.2")
+			errors.append("Battle must not show Pre-Alpha V 1.14.2")
 		game.queue_free()
 		await process_frame
 
@@ -71,8 +71,8 @@ func _check_menu_marker(menu: Node, errors: PackedStringArray) -> void:
 	if label == null:
 		errors.append("The version marker must keep its label on the main menu")
 		return
-	if label.text != "Pre-Alpha V 1.13.2":
-		errors.append("The main menu version marker must say Pre-Alpha V 1.13.2")
+	if label.text != "Pre-Alpha V 1.14.2":
+		errors.append("The main menu version marker must say Pre-Alpha V 1.14.2")
 	if not label.visible:
 		errors.append("The version marker must stay visible on the main menu")
 	if label.label_settings == null or label.label_settings.font == null:
@@ -117,7 +117,7 @@ func _find_version_marker(node: Node) -> Node:
 func _scene_has_version_text(node: Node) -> bool:
 	if node == null:
 		return false
-	if node is Label and (node as Label).text == "Pre-Alpha V 1.13.2":
+	if node is Label and (node as Label).text == "Pre-Alpha V 1.14.2":
 		return true
 	for child in node.get_children():
 		if _scene_has_version_text(child):
