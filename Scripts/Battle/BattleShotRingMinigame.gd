@@ -156,6 +156,8 @@ func _draw() -> void:
 
 func _pick_spawn() -> Vector2:
 	var anchors: Array[BattleActor] = _living_enemies()
+	if target != null and is_instance_valid(target) and target.is_in_group("battle_players"):
+		anchors = _living_players()
 	if anchors.is_empty() and target != null and is_instance_valid(target):
 		anchors.append(target)
 	if anchors.is_empty():
@@ -174,6 +176,22 @@ func _pick_spawn() -> Vector2:
 	if spawn.distance_to(anchor.global_position) < MIN_SPAWN_OFFSET * 0.5:
 		spawn = anchor.global_position + Vector2(MIN_SPAWN_OFFSET, -MIN_SPAWN_OFFSET * 0.5)
 	return spawn
+
+
+func _living_players() -> Array[BattleActor]:
+	var living: Array[BattleActor] = []
+	if battle_root == null:
+		return living
+	var battle: BattleController = battle_root as BattleController
+	if battle == null:
+		return living
+	for player in battle.player_actors:
+		if player == null or not is_instance_valid(player):
+			continue
+		if player.is_defeated() or player.is_queued_for_deletion() or not player.visible:
+			continue
+		living.append(player)
+	return living
 
 
 func _living_enemies() -> Array[BattleActor]:

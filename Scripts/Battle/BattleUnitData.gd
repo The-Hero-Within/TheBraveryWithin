@@ -25,13 +25,12 @@ class_name BattleUnitData
 
 @export_range(0.5, 3.0, 0.05) var unit_size_rating: float = 1.0
 
-## Hidden combat stats. Bryson defaults: crit 15%, weak 10%, multipliers 1.25/0.5, dodge 0, resistance 0, accuracy 90%.
+## Hidden combat stats. Bryson defaults: crit 15%, weak 10%, multipliers 1.25/0.5, dodge 0, resistance 0.
 @export_range(0.0, 1.0, 0.01) var crit_chance: float = 0.15
 @export_range(0.0, 1.0, 0.01) var weak_chance: float = 0.10
 const UNSET_STAT: float = -1.0
 @export var crit_multiplier: float = 1.25
 @export var weak_hit_multiplier: float = 0.5
-@export var accuracy: float = 0.90
 @export var resistance: float = 0.0
 @export var dodge_chance: float = 0.0
 ## Hidden. Player Save default is 20; enemy Save default is 0. Luck default is 0.
@@ -39,7 +38,3 @@ const UNSET_STAT: float = -1.0
 @export var save: float = 0.0
 
 @export var moves: Array[BattleMoveData] = []
-
-
-func has_accuracy() -> bool:
-	return accuracy >= 0.0

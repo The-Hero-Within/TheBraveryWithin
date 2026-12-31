@@ -643,6 +643,9 @@ func _inspect_text(actor: BattleActor) -> String:
 			move_names.append(move.display_name)
 	if not move_names.is_empty():
 		lines.append("Moves: " + ", ".join(move_names))
+	var status_names: PackedStringArray = actor.status_display_names()
+	if not status_names.is_empty():
+		lines.append("Status: " + ", ".join(status_names))
 	return "\n".join(lines)
 
 

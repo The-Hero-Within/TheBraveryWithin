@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BattleStatusData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleStatusData.gd" id="1_safe"]
+
+[resource]
+script = ExtResource("1_safe")
+id = "feels_safe"
+display_name = "Feels Safe"
+kind = "buff"
+default_turns = 2
+blocks = PackedStringArray("afraid")

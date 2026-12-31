@@ -406,6 +406,14 @@ func begin_turn() -> void:
 		item_turn_use.reset()
 	if actor.tick_speed_bonus():
 		_recalculate_turn_order_keeping_current()
+	var status_tick: Dictionary = BattleStatusTick.start_of_turn(actor)
+	var bleed_damage: int = int(status_tick.get("bleeding_damage", 0))
+	if bleed_damage > 0 and battle_ui != null:
+		battle_ui.show_damage(actor, {"damage": bleed_damage})
+		battle_ui.refresh_actor_status(actor)
+	if actor.is_defeated():
+		await _resolve_defeated_actor(actor)
+		return
 
 	turn_ring.global_position = actor.global_position
 	turn_ring.visible = true
@@ -525,6 +533,7 @@ func use_move(
 	var applied: Dictionary = {"landed_hit": false, "any_crit": false}
 	var minigame_success: bool = not player_attack_minigame
 	var perfect_minigame: bool = false
+	var minigame_grade: String = "other"
 	if player_attack_minigame and move.uses_multi_shot_rings() and _fan_shot_attack != null:
 		applied = await _fan_shot_attack.execute(
 			attacker,
@@ -541,7 +550,7 @@ func use_move(
 		return
 	if player_attack_minigame:
 		var performance: Dictionary = await _attack_minigame.run_for_move(move, target)
-		if performance.get("timed_out", false):
+		if performance.get("timed_out", false) and not move.is_buff():
 			battle_ui.show_damage(target, {"missed": true})
 			await get_tree().create_timer(0.25).timeout
 			_record_combo_attack(false, {"landed_hit": false, "any_crit": false}, false)
@@ -549,9 +558,21 @@ func use_move(
 			if battle_active:
 				next_turn()
 			return
+		if performance.get("timed_out", false) and move.is_buff():
+			performance = {
+				"grade": "bad",
+				"quality": 0.0,
+				"timed_out": true,
+				"guaranteed_miss": false,
+				"guaranteed_hit": true,
+				"accuracy_bonus": 0.0,
+				"crit_bonus": 0.0,
+				"base_damage_bonus": 0.0,
+			}
 		hit_modifiers.merge(performance, true)
-		minigame_success = str(performance.get("grade", "")) != "bad"
-		perfect_minigame = str(performance.get("grade", "")) == "perfect"
+		minigame_grade = str(performance.get("grade", "other"))
+		minigame_success = minigame_grade != "bad"
+		perfect_minigame = minigame_grade == "perfect"
 		if combat_sounds != null:
 			combat_sounds.on_attack(attacker)
 
@@ -559,53 +580,83 @@ func use_move(
 
 	await attacker.play_move_animation(move)
 
-	applied = await _combat_apply.apply_move(
-		attacker,
-		target,
-		move,
-		hit_modifiers,
-		menu_mode == "inspect"
-	)
+	if move.is_buff():
+		applied = await _apply_buff_move(attacker, target, move, minigame_grade)
+	else:
+		applied = await _combat_apply.apply_move(
+			attacker,
+			target,
+			move,
+			hit_modifiers,
+			menu_mode == "inspect"
+		)
 	_record_combo_attack(minigame_success, applied, perfect_minigame)
 
 	attacker.start_move_cooldown(move, not is_combo)
 	await _finish_move(attacker, target, move, applied)
 
 
+func _apply_buff_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, grade: String) -> Dictionary:
+	var applied: Dictionary = BattleBuffApply.apply(target, move, grade)
+	if battle_ui != null:
+		battle_ui.refresh_actor_status(target)
+		if int(applied.get("bravery_gained", 0)) != 0:
+			battle_ui.show_status_word(target, "+%d Bravery" % int(applied.get("bravery_gained", 0)))
+		if bool(applied.get("status_applied", false)):
+			await BattleCombatPopupQueue.show_status_words(
+				battle_ui,
+				target,
+				PackedStringArray([BattleStatusCatalog.display_name(str(applied.get("status_id", "")))])
+			)
+	return {
+		"landed_hit": bool(applied.get("landed", false)),
+		"any_crit": false,
+	}
+
+
 func _finish_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, applied: Dictionary) -> void:
 	if target.is_defeated():
-		if enemy_actors.has(target):
-			var rewards: Dictionary = BattleDefeatRewards.award_enemy_death(
-				target,
-				party_gold,
-				party_inventory,
-				battle_ui,
-				-1,
-				false,
-				null,
-				false
-			)
-			await BattleCombatPopupQueue.show_gold_after_hit(
-				battle_ui,
-				target,
-				int(rewards.get("gold", 0))
-			)
-		await get_tree().create_timer(0.45).timeout
-		player_actors.erase(target)
-		enemy_actors.erase(target)
-		turn_times.erase(target)
-		target.visible = false
-
-		if enemy_actors.is_empty():
-			handle_wave_won()
-			return
-		if player_actors.is_empty():
-			_end_battle_state()
-			battle_lost.emit()
-			return
+		await _resolve_defeated_actor(target)
+		return
 
 	if battle_active:
 		await _try_chain_next_combo(attacker, target, move)
+
+
+func _resolve_defeated_actor(target: BattleActor) -> void:
+	if target == null:
+		return
+	if enemy_actors.has(target):
+		var rewards: Dictionary = BattleDefeatRewards.award_enemy_death(
+			target,
+			party_gold,
+			party_inventory,
+			battle_ui,
+			-1,
+			false,
+			null,
+			false
+		)
+		await BattleCombatPopupQueue.show_gold_after_hit(
+			battle_ui,
+			target,
+			int(rewards.get("gold", 0))
+		)
+	await get_tree().create_timer(0.45).timeout
+	player_actors.erase(target)
+	enemy_actors.erase(target)
+	turn_times.erase(target)
+	target.visible = false
+
+	if enemy_actors.is_empty():
+		handle_wave_won()
+		return
+	if player_actors.is_empty():
+		_end_battle_state()
+		battle_lost.emit()
+		return
+	if battle_active:
+		next_turn()
 
 
 func _record_combo_attack(minigame_success: bool, applied: Dictionary, perfect: bool) -> void:

@@ -37,8 +37,10 @@ func _run() -> void:
 	var deputy_data: BattleUnitData = load("res://Resources/BattleUnits/Deputy.tres") as BattleUnitData
 	if deputy_data == null or not is_equal_approx(deputy_data.dodge_chance, 50.0):
 		errors.append("Deputy must use the temporary Dodge 50 test value")
-	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
-		errors.append("True hit chance must be attacker Accuracy")
+	if not is_equal_approx(logic.true_hit_chance(attacker, target, 0.0, shoot), 0.9):
+		errors.append("True hit chance must be the move's 90% base accuracy")
+	if shoot.display_name != "Steady Shot":
+		errors.append("Sheriff's first move must be Steady Shot")
 
 	var slash_miss: Dictionary = logic.resolve_hit(attacker, target, slash, 0.91, 0.0, 0.0, 0.0)
 	var slash_land: Dictionary = logic.resolve_hit(attacker, target, slash, 0.0, 0.99, 0.99, 1.0)
@@ -98,11 +100,15 @@ func _run() -> void:
 		errors.append("Quick Draw must use the unit crit chance with no extra move bonus")
 
 	target.unit_data.dodge_chance = 0.2
-	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
-		errors.append("Target Dodge must not subtract from attacker Accuracy")
+	if not is_equal_approx(logic.true_hit_chance(attacker, target, 0.0, shoot), 0.9):
+		errors.append("Target Dodge must not subtract from move accuracy")
 	target.unit_data.dodge_chance = 25.0
-	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
-		errors.append("Dodge 25 must leave attacker Accuracy at 90%")
+	if not is_equal_approx(logic.true_hit_chance(attacker, target, 0.0, shoot), 0.9):
+		errors.append("Dodge 25 must leave move accuracy at 90%")
+	if not is_equal_approx(logic.true_hit_chance(attacker, target, 0.20, shoot), 0.99):
+		errors.append("Hit chance must clamp at 99%")
+	if not is_equal_approx(logic.true_hit_chance(attacker, target, -0.95, shoot), 0.01):
+		errors.append("Hit chance must clamp at 1%")
 	if not is_equal_approx(logic.dodge_trigger_chance(target), 0.25):
 		errors.append("Dodge 25 must give a 25% defense minigame trigger chance")
 	target.unit_data.dodge_chance = 0.0
@@ -150,7 +156,7 @@ func _run() -> void:
 
 	var attack_minigame := BattleAttackMinigame.new()
 	if attack_minigame.assigned_type(shoot) != "shot_ring":
-		errors.append("Shoot must start its assigned shot_ring minigame")
+		errors.append("Steady Shot must start its assigned shot_ring minigame")
 	if attack_minigame.assigned_type(quickdraw) != "shot_ring":
 		errors.append("Quick Draw must start its assigned shot_ring minigame")
 	var timing_move := BattleMoveData.new()

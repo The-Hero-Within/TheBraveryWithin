@@ -7,9 +7,7 @@ const STEP_SECONDS := 0.2
 
 
 static func status_word(status: String) -> String:
-	if status.is_empty():
-		return ""
-	return status.substr(0, 1).to_upper() + status.substr(1)
+	return BattleStatusCatalog.display_name(status)
 
 
 static func applied_status_words(move: BattleMoveData, result: Dictionary) -> PackedStringArray:

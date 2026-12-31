@@ -107,7 +107,6 @@ func _run() -> void:
 
 	start_hp = enemy.current_hp
 	move = bc.current_actor.unit_data.moves[0]
-	bc.current_actor.unit_data.accuracy = 1.0
 	enemy.unit_data.dodge_chance = 0.0
 	for actor in bc.player_actors:
 		if actor != null and actor.unit_data != null:

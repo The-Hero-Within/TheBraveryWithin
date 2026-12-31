@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BattleMoveData" format=3]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_aimhd"]
+
+[resource]
+script = ExtResource("1_aimhd")
+display_name = "Aim for the Head"
+animation_name = "SheriffShoot"
+accuracy = 0.75
+base_damage = 32
+crit_chance = 1.0
+cooldown = 2
+combo_condition = "target_bleeding"
+minigame_type = "timing_bar"
+metadata/_custom_type_script = "uid://d4neqfse07b35"

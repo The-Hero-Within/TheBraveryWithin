@@ -164,14 +164,14 @@ func _run() -> void:
 			var snake_data: BattleUnitData = load("res://Resources/BattleUnits/Snake.tres") as BattleUnitData
 			if snake_data == null or snake_data.hidden_role != "Burst":
 				errors.append("Snake hidden role must be Burst")
-			if deputy != null and not is_equal_approx((deputy as BattleActor).unit_data.accuracy, 0.9):
-				errors.append("Deputy accuracy must be the 90% default")
-			if snake_data == null or not is_equal_approx(snake_data.accuracy, 0.9):
-				errors.append("Snake accuracy must be the 90% default")
+			if deputy != null and (deputy as BattleActor).unit_data.moves.size() > 0 and not is_equal_approx((deputy as BattleActor).unit_data.moves[0].accuracy, 0.9):
+				errors.append("Deputy Quick Draw accuracy must be the 90% move default")
+			if snake_data == null or snake_data.moves.is_empty() or not is_equal_approx(snake_data.moves[0].accuracy, 0.9):
+				errors.append("Snake Bite accuracy must be the 90% move default")
 			if sheriff != null:
 				var sheriff_data: BattleUnitData = (sheriff as BattleActor).unit_data
-				if sheriff_data.max_hp != 100 or sheriff_data.defense != 2 or sheriff_data.speed != 6 or sheriff_data.base_damage != 13 or sheriff_data.max_bp != 100:
-					errors.append("Sheriff must use the player default stats")
+				if sheriff_data.max_hp != 80 or sheriff_data.defense != 2 or sheriff_data.speed != 6 or sheriff_data.base_damage != 13 or sheriff_data.max_bp != 100:
+					errors.append("Sheriff must use HP 80 and the other unchanged player stats")
 			if deputy != null:
 				var deputy_data: BattleUnitData = (deputy as BattleActor).unit_data
 				if deputy_data.max_hp != 100 or deputy_data.defense != 2 or deputy_data.speed != 6 or deputy_data.base_damage != 13 or deputy_data.max_bp != 100:

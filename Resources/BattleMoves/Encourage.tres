@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BattleMoveData" format=3]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_encrg"]
+
+[resource]
+script = ExtResource("1_encrg")
+display_name = "Encourage"
+animation_name = "SheriffShoot"
+uses_accuracy = false
+always_lands = true
+move_kind = "buff"
+target_enemies = false
+cooldown = 3
+minigame_type = "shot_ring"
+bravery_amount = 15
+bravery_fail_amount = 8
+bravery_perfect_amount = 18
+apply_status = "feels_safe"
+apply_status_turns = 2
+perfect_status_extra_turns = 1
+metadata/_custom_type_script = "uid://d4neqfse07b35"

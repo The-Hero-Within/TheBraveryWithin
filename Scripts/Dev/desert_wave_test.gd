@@ -74,8 +74,8 @@ func _run() -> void:
 	BattleTerrorApply.apply_elite(coyote, BattleTerrorApply.QUICK)
 	if not coyote.unit_data.is_terror or coyote.unit_data.speed != 10:
 		errors.append("Quick elite must add 3 Speed")
-	if not is_equal_approx(coyote.unit_data.dodge_chance, 19.0) or not is_equal_approx(coyote.unit_data.accuracy, 1.0):
-		errors.append("Quick elite must add 15% Dodge and 10% Accuracy")
+	if not is_equal_approx(coyote.unit_data.dodge_chance, 19.0) or coyote.unit_data.moves.is_empty() or not is_equal_approx(coyote.unit_data.moves[0].accuracy, 0.99):
+		errors.append("Quick elite must add 15% Dodge and 10% move Accuracy, clamped to 99%")
 	if not BattleTerrorApply.name_color(coyote).is_equal_approx(BattleTerrorApply.MODIFIER_COLORS[BattleTerrorApply.QUICK]):
 		errors.append("Quick elite name must use the orange-yellow modifier color")
 	if BattleUnitTypes.type_display(coyote) != "Type: Hound Terror":
@@ -94,8 +94,8 @@ func _run() -> void:
 	BattleTerrorApply.apply_elite(skeleton, BattleTerrorApply.SAVAGE)
 	if skeleton.unit_data.base_damage != 11 or not is_equal_approx(skeleton.unit_data.crit_chance, 0.34):
 		errors.append("Savage elite must add 2 damage and 27% crit")
-	if not is_equal_approx(skeleton.unit_data.crit_multiplier, 1.325) or not is_equal_approx(skeleton.unit_data.accuracy, 1.05):
-		errors.append("Savage elite must add 0.2 crit multiplier and 15% Accuracy")
+	if not is_equal_approx(skeleton.unit_data.crit_multiplier, 1.325) or skeleton.unit_data.moves.is_empty() or not is_equal_approx(skeleton.unit_data.moves[0].accuracy, 0.99):
+		errors.append("Savage elite must add 0.2 crit multiplier and 15% move Accuracy, clamped to 99%")
 
 	var brutal := BattleActor.new()
 	brutal.unit_data = (load("res://Resources/BattleUnits/Coyote.tres") as BattleUnitData).duplicate() as BattleUnitData
@@ -146,7 +146,7 @@ func _check_unit(
 		errors.append(display_name + " Dodge/Resistance must match the approved values")
 	if not is_equal_approx(data.luck, luck) or not is_equal_approx(data.save, save):
 		errors.append(display_name + " Luck/Save must match the approved values")
-	if not is_equal_approx(data.accuracy, 0.9) or not is_equal_approx(data.weak_chance, 0.1) or not is_equal_approx(data.weak_hit_multiplier, 0.5):
+	if data.moves.is_empty() or not is_equal_approx(data.moves[0].accuracy, 0.9) or not is_equal_approx(data.weak_chance, 0.1) or not is_equal_approx(data.weak_hit_multiplier, 0.5):
 		errors.append(display_name + " unspecified hidden stats must stay enemy defaults")
 
 

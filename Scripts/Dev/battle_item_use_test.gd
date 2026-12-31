@@ -27,13 +27,13 @@ func _check_effect_caps(errors: PackedStringArray) -> void:
 	var juice: BattleItemData = load("res://Resources/BattleItems/BraveJuice.tres") as BattleItemData
 	var sugar: BattleItemData = load("res://Resources/BattleItems/SugarCube.tres") as BattleItemData
 	var sheriff := _player_from(sheriff_data)
-	sheriff.current_hp = 90
+	sheriff.current_hp = sheriff.unit_data.max_hp - 10
 	var heal: Dictionary = BattleItemUse.apply(potion, sheriff)
-	if not heal.get("used", false) or sheriff.current_hp != 100:
-		errors.append("Healing Potion must restore up to max health, so 90 becomes 100")
-	sheriff.current_hp = 100
+	if not heal.get("used", false) or sheriff.current_hp != sheriff.unit_data.max_hp:
+		errors.append("Healing Potion must restore up to max health")
+	sheriff.current_hp = sheriff.unit_data.max_hp
 	var blocked_heal: Dictionary = BattleItemUse.apply(potion, sheriff)
-	if blocked_heal.get("used", true) or sheriff.current_hp != 100:
+	if blocked_heal.get("used", true) or sheriff.current_hp != sheriff.unit_data.max_hp:
 		errors.append("Healing Potion must refuse a target already at max health")
 	sheriff.current_bp = 70
 	var bravery: Dictionary = BattleItemUse.apply(juice, sheriff)
@@ -104,7 +104,7 @@ func _check_live_item_use(errors: PackedStringArray) -> void:
 	if desc_label == null or desc_label.text != "Select a target.":
 		errors.append("Item targeting must ask to select a target")
 
-	user.current_hp = 100
+	user.current_hp = user.unit_data.max_hp
 	var owned_before_refuse: int = battle.party_inventory.owned_items().size()
 	battle.use_item(user, user, potion)
 	await process_frame
@@ -113,11 +113,11 @@ func _check_live_item_use(errors: PackedStringArray) -> void:
 	if battle.current_actor != user:
 		errors.append("A refused item use must not spend the turn")
 
-	user.current_hp = 80
+	user.current_hp = user.unit_data.max_hp - 20
 	battle.party_inventory.add_item(potion)
 	battle.use_item(user, user, potion)
 	await process_frame
-	if user.current_hp != 100:
+	if user.current_hp != mini(user.unit_data.max_hp, user.unit_data.max_hp - 20 + 25):
 		errors.append("Healing Potion must restore 25 health without exceeding max health")
 	if not _owns(battle, "healing_potion"):
 		errors.append("A second Healing Potion copy must stay in the inventory")
@@ -135,12 +135,12 @@ func _check_live_item_use(errors: PackedStringArray) -> void:
 		errors.append("A second different item must keep the same unit's turn")
 
 	var owned_before_repeat: int = battle.party_inventory.owned_items().size()
-	user.current_hp = 80
+	user.current_hp = user.unit_data.max_hp - 20
 	battle.use_item(user, user, potion)
 	await process_frame
 	if battle.party_inventory.owned_items().size() != owned_before_repeat:
 		errors.append("A second Healing Potion in the same turn must not be consumed")
-	if user.current_hp != 80:
+	if user.current_hp != user.unit_data.max_hp - 20:
 		errors.append("A second Healing Potion in the same turn must not heal again")
 	if battle.current_actor != user:
 		errors.append("A refused second use of the same item must not end the turn")

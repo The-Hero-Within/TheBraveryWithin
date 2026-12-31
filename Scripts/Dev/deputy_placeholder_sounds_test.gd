@@ -147,7 +147,6 @@ func _run() -> void:
 		_finish(errors)
 		return
 	battle._return_from_inspect()
-	deputy.unit_data.accuracy = 1.0
 	snake.unit_data.dodge_chance = 0.0
 	sounds.clear_played_paths()
 	var quickdraw: BattleMoveData = deputy.unit_data.moves[0]

@@ -6,6 +6,7 @@
 script = ExtResource("1_fthip")
 display_name = "From The Hip"
 animation_name = "SheriffShoot"
+accuracy = 0.9
 damage_multiplier = 1.3076923076923077
 cooldown = 1
 combo_condition = "previous_landed"

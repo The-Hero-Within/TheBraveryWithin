@@ -6,5 +6,6 @@
 script = ExtResource("1_qkdrw")
 display_name = "Quick Draw"
 animation_name = "SheriffShoot"
+accuracy = 0.9
 minigame_type = "shot_ring"
 metadata/_custom_type_script = "uid://d4neqfse07b35"

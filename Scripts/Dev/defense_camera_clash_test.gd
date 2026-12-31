@@ -45,7 +45,6 @@ func _run() -> void:
 	for actor in bc.player_actors:
 		if actor != null and actor.unit_data != null:
 			actor.unit_data.dodge_chance = 100.0
-			actor.unit_data.accuracy = 1.0
 	for enemy in bc.enemy_actors:
 		if enemy != null and enemy.unit_data != null:
 			enemy.unit_data.dodge_chance = 0.0

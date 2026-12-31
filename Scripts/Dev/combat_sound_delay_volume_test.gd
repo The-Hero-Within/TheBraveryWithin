@@ -115,7 +115,7 @@ func _run() -> void:
 		_finish(errors)
 		return
 	sheriff.unit_data.dodge_chance = 0.0
-	snake.unit_data.accuracy = 1.0
+	snake.unit_data.moves[0].accuracy = 0.99
 	sounds.clear_played_paths()
 	var bite: BattleMoveData = snake.unit_data.moves[0]
 	var snake_attack_started: int = Time.get_ticks_msec()
@@ -143,7 +143,6 @@ func _run() -> void:
 		_finish(errors)
 		return
 	battle._return_from_inspect()
-	sheriff.unit_data.accuracy = 1.0
 	snake.unit_data.dodge_chance = 0.0
 	if snake.is_defeated():
 		snake.current_hp = snake.unit_data.max_hp

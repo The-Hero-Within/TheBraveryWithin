@@ -8,6 +8,7 @@ class_name BattleComboChain
 const PREVIOUS_LANDED := "previous_landed"
 const ANY_CRIT_THIS_TURN := "any_crit_this_turn"
 const TARGET_BURNING := "target_burning"
+const TARGET_BLEEDING := "target_bleeding"
 const PERFECT_BONUS_MIN := 1
 const PERFECT_BONUS_MAX := 2
 
@@ -55,6 +56,8 @@ func condition_met(move: BattleMoveData, target: BattleActor = null) -> bool:
 			return any_crit_this_turn
 		TARGET_BURNING:
 			return target != null and target.has_status("burning")
+		TARGET_BLEEDING:
+			return target != null and target.has_status("bleeding")
 		_:
 			return false
 

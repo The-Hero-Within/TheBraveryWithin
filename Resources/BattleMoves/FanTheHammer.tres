@@ -6,6 +6,7 @@
 script = ExtResource("1_fanhm")
 display_name = "Fan The Hammer"
 animation_name = "SheriffShoot"
+accuracy = 0.9
 damage_multiplier = 0.6923076923076923
 cooldown = 3
 combo_condition = "any_crit_this_turn"

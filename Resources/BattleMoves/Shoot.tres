@@ -4,7 +4,11 @@
 
 [resource]
 script = ExtResource("1_55jsj")
-display_name = "Shoot"
+display_name = "Steady Shot"
 animation_name = "SheriffShoot"
+accuracy = 0.9
 minigame_type = "shot_ring"
+on_hit_apply_status = "bleeding"
+on_hit_status_chance = 0.6
+on_hit_status_turns = 2
 metadata/_custom_type_script = "uid://d4neqfse07b35"

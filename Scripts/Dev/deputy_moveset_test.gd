@@ -35,8 +35,8 @@ func _check_resources(errors: PackedStringArray) -> void:
 		errors.append("Sheriff type must be Deadeye")
 	if deputy == null or deputy.unit_type != "Gunslinger":
 		errors.append("Deputy type must be Gunslinger")
-	if sheriff == null or sheriff.moves.size() != 1 or sheriff.moves[0] == null or sheriff.moves[0].display_name != "Shoot":
-		errors.append("Sheriff must keep Shoot")
+	if sheriff == null or sheriff.moves.size() != 3 or sheriff.moves[0] == null or sheriff.moves[0].display_name != "Steady Shot":
+		errors.append("Sheriff must open with Steady Shot")
 	if deputy == null or deputy.moves.size() != 3:
 		errors.append("Deputy must have Quick Draw, From The Hip, and Fan The Hammer")
 		return
@@ -50,7 +50,7 @@ func _check_resources(errors: PackedStringArray) -> void:
 		errors.append("Deputy and Sheriff move resources must load")
 		return
 	if not is_equal_approx(quick_draw.damage_multiplier, shoot.damage_multiplier) or quick_draw.cooldown != 0:
-		errors.append("Quick Draw must match Shoot damage and have no cooldown")
+		errors.append("Quick Draw must match Steady Shot damage and have no cooldown")
 	if quick_draw.animation_name != "SheriffShoot" or from_hip.animation_name != "SheriffShoot" or fan.animation_name != "SheriffShoot":
 		errors.append("All three Deputy moves must play the shoot animation")
 	if quick_draw.minigame_type != "shot_ring" or from_hip.minigame_type != "shot_ring" or fan.minigame_type != "shot_ring":
@@ -151,7 +151,6 @@ func _check_fan_rings(errors: PackedStringArray) -> void:
 		errors.append("Fan The Hammer test must find Deputy, an enemy, and the fan rings")
 		game.queue_free()
 		return
-	deputy.unit_data.accuracy = 1.0
 	deputy.unit_data.crit_chance = -1.0
 	deputy.unit_data.weak_chance = -1.0
 	enemy.unit_data.dodge_chance = 0.0
@@ -226,7 +225,6 @@ func _check_quick_draw_starts_combo(errors: PackedStringArray) -> void:
 		errors.append("Combo check must find Deputy, an enemy, and the shot rings")
 		game.queue_free()
 		return
-	deputy.unit_data.accuracy = 1.0
 	deputy.unit_data.crit_chance = -1.0
 	deputy.unit_data.weak_chance = -1.0
 	enemy.unit_data.dodge_chance = 0.0

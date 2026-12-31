@@ -54,7 +54,6 @@ func _run() -> void:
 		_finish(errors)
 		return
 
-	sheriff.unit_data.accuracy = 0.9
 	snake.unit_data.dodge_chance = 25.0
 	var inside_accuracy: Dictionary = logic.resolve_hit(sheriff, snake, sheriff.unit_data.moves[0], 0.70, 0.0, 0.0, 1.0)
 	if inside_accuracy.get("missed", true) or inside_accuracy.get("dodged", true):
@@ -70,7 +69,6 @@ func _run() -> void:
 	if _latest_floater(snake) != "MISS":
 		errors.append("A hit roll above Accuracy must show MISS")
 
-	sheriff.unit_data.accuracy = 0.0
 	snake.unit_data.dodge_chance = 0.0
 	snake.current_hp = snake.unit_data.max_hp
 	await apply.apply_move(sheriff, snake, sheriff.unit_data.moves[0], {"guaranteed_miss": true}, false)
@@ -79,10 +77,9 @@ func _run() -> void:
 	if snake.current_hp < snake.unit_data.max_hp:
 		errors.append("A live accuracy-check miss must deal no damage")
 
-	sheriff.unit_data.accuracy = 1.0
 	snake.unit_data.dodge_chance = 100.0
 	snake.current_hp = snake.unit_data.max_hp
-	await apply.apply_move(sheriff, snake, sheriff.unit_data.moves[0], {}, false)
+	await apply.apply_move(sheriff, snake, sheriff.unit_data.moves[0], {"guaranteed_hit": true}, false)
 	if defense.visible:
 		errors.append("An enemy attack with no minigame must not open the WASD prompt")
 	if _latest_floater(snake) == "Dodge":
@@ -91,11 +88,10 @@ func _run() -> void:
 		errors.append("A live enemy hit with no minigame must deal damage")
 	snake.current_hp = snake.unit_data.max_hp
 
-	snake.unit_data.accuracy = 1.0
 	sheriff.unit_data.dodge_chance = 100.0
 	sheriff.unit_data.save = 0.0
 	sheriff.current_hp = sheriff.unit_data.max_hp
-	await apply.apply_move(snake, sheriff, snake.unit_data.moves[0], {}, false)
+	await apply.apply_move(snake, sheriff, snake.unit_data.moves[0], {"guaranteed_hit": true}, false)
 	if defense.visible:
 		errors.append("A friendly attack with no minigame must not open the WASD prompt")
 	if _latest_floater(sheriff) == "Dodge":
@@ -103,7 +99,6 @@ func _run() -> void:
 	if sheriff.current_hp >= sheriff.unit_data.max_hp:
 		errors.append("A live friendly hit with no minigame must deal damage")
 
-	snake.unit_data.accuracy = 1.0
 	snake.unit_data.dodge_chance = 0.0
 	sheriff.unit_data.dodge_chance = 0.0
 	sheriff.unit_data.save = 100.0
@@ -117,16 +112,13 @@ func _run() -> void:
 	sheriff.unit_data.save = 20.0
 
 	snake.unit_data.dodge_chance = 25.0
-	sheriff.unit_data.accuracy = 1.0
 	sheriff.unit_data.dodge_chance = 0.0
 	for actor in battle.player_actors:
 		if actor != null and actor.unit_data != null:
 			actor.unit_data.dodge_chance = 100.0
-			actor.unit_data.accuracy = 1.0
 			actor.unit_data.save = 0.0
 	for enemy in battle.enemy_actors:
 		if enemy != null and enemy.unit_data != null:
-			enemy.unit_data.accuracy = 1.0
 			enemy.unit_data.dodge_chance = 0.0
 
 	sheriff.unit_data.dodge_chance = 25.0

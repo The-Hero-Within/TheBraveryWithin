@@ -96,7 +96,6 @@ func _check_live_gold_and_drop(errors: PackedStringArray) -> void:
 	enemy.current_hp = 1
 	enemy.unit_data.dodge_chance = 0.0
 	enemy.unit_data.save = 0.0
-	battle.current_actor.unit_data.accuracy = 1.0
 	var move: BattleMoveData = battle.current_actor.unit_data.moves[0]
 	battle.use_move(battle.current_actor, enemy, move, false)
 	var wait_prompt: int = 0

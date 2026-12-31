@@ -6,5 +6,6 @@
 script = ExtResource("1_sksl")
 id = "skeletonslash"
 display_name = "Slash"
+accuracy = 0.9
 hit_count = 2
 metadata/_custom_type_script = "uid://d4neqfse07b35"

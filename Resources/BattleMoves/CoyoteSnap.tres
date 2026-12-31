@@ -6,4 +6,5 @@
 script = ExtResource("1_cysn")
 id = "coyotesnap"
 display_name = "Snap"
+accuracy = 0.9
 metadata/_custom_type_script = "uid://d4neqfse07b35"

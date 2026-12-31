@@ -1,0 +1,32 @@
+class_name BattleStatusCatalog
+extends RefCounted
+
+## Loads authored status resources by id.
+
+const BLEEDING := "bleeding"
+const FEELS_SAFE := "feels_safe"
+const AFRAID := "afraid"
+const BURNING := "burning"
+
+const PATHS := {
+	BLEEDING: "res://Resources/BattleStatuses/Bleeding.tres",
+	FEELS_SAFE: "res://Resources/BattleStatuses/FeelsSafe.tres",
+	AFRAID: "res://Resources/BattleStatuses/Afraid.tres",
+	BURNING: "res://Resources/BattleStatuses/Burning.tres",
+}
+
+
+static func get_status(status_id: String) -> BattleStatusData:
+	var key: String = status_id.strip_edges()
+	if key.is_empty() or not PATHS.has(key):
+		return null
+	return load(str(PATHS[key])) as BattleStatusData
+
+
+static func display_name(status_id: String) -> String:
+	var data: BattleStatusData = get_status(status_id)
+	if data != null:
+		return data.shown_name()
+	if status_id.is_empty():
+		return ""
+	return status_id.substr(0, 1).to_upper() + status_id.substr(1)

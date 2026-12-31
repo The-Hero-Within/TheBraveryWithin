@@ -71,13 +71,13 @@ static func _apply_modifier_stats(data: BattleUnitData, modifier: String) -> voi
 		QUICK:
 			data.speed += 3
 			data.dodge_chance = _add_percent(data.dodge_chance, 15.0)
-			data.accuracy = _add_percent(data.accuracy, 10.0)
+			_add_move_accuracy(data, 10.0)
 		BRUTAL:
 			data.base_damage += 4
 			data.crit_chance = _add_percent(data.crit_chance, 18.0)
 			data.crit_multiplier += 0.12
 		SAVAGE:
-			data.accuracy = _add_percent(data.accuracy, 15.0)
+			_add_move_accuracy(data, 15.0)
 			data.base_damage += 2
 			data.crit_chance = _add_percent(data.crit_chance, 27.0)
 			data.crit_multiplier += 0.2
@@ -92,6 +92,23 @@ static func _add_percent(current: float, points: float) -> float:
 	if current > 1.0:
 		return current + points
 	return current + (points / 100.0)
+
+
+static func _add_move_accuracy(data: BattleUnitData, points: float) -> void:
+	if data == null:
+		return
+	var updated: Array[BattleMoveData] = []
+	for move in data.moves:
+		if move == null:
+			updated.append(move)
+			continue
+		var copy: BattleMoveData = move.duplicate() as BattleMoveData
+		if copy == null:
+			copy = move
+		if copy.uses_accuracy and not copy.lands_without_accuracy():
+			copy.accuracy = clampf(_add_percent(copy.accuracy, points), 0.01, 0.99)
+		updated.append(copy)
+	data.moves = updated
 
 
 static func _living(enemies: Array[BattleActor]) -> Array[BattleActor]:

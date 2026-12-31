@@ -109,7 +109,6 @@ func _check_live_combo(errors: PackedStringArray) -> void:
 		game.queue_free()
 		return
 
-	deputy.unit_data.accuracy = 1.0
 	deputy.unit_data.crit_chance = -1.0
 	deputy.unit_data.weak_chance = -1.0
 	enemy.unit_data.dodge_chance = 0.0

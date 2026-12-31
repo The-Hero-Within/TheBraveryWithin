@@ -15,11 +15,18 @@ func percent_chance(value: float) -> float:
 	return clampf(value, 0.0, 1.0)
 
 
-func true_hit_chance(attacker: BattleActor, _target: BattleActor = null, accuracy_bonus: float = 0.0) -> float:
-	var accuracy: float = 0.0
-	if attacker != null and attacker.unit_data != null:
-		accuracy = percent_chance(attacker.unit_data.accuracy)
-	return clampf(accuracy + accuracy_bonus, 0.0, 1.0)
+func true_hit_chance(
+	_attacker: BattleActor = null,
+	_target: BattleActor = null,
+	accuracy_bonus: float = 0.0,
+	move: BattleMoveData = null
+) -> float:
+	if move != null and move.lands_without_accuracy():
+		return 1.0
+	var accuracy: float = 0.90
+	if move != null:
+		accuracy = percent_chance(move.accuracy)
+	return clampf(accuracy + accuracy_bonus, 0.01, 0.99)
 
 
 func dodge_trigger_chance(target: BattleActor) -> float:
@@ -51,6 +58,7 @@ func calculate_damage(attacker: BattleActor, target: BattleActor, move: BattleMo
 
 ## Resolve one hit. Crit is checked before weak hit, and a hit cannot be both.
 ## Resistance is checked after Accuracy and before damage.
+## Hit chance is the move's base accuracy plus or minus the minigame bonus, clamped to 1%-99%.
 ## Dodge is not rolled here. A dodge happens only after a successful defense minigame.
 func resolve_hit(
 	attacker: BattleActor,
@@ -69,19 +77,25 @@ func resolve_hit(
 		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "dodged": false, "status_resisted": true}
 
 	var accuracy_bonus: float = float(modifiers.get("accuracy_bonus", 0.0))
-	if not modifiers.get("guaranteed_hit", false) and hit_roll > true_hit_chance(attacker, target, accuracy_bonus):
+	var skip_accuracy: bool = modifiers.get("guaranteed_hit", false) or move.lands_without_accuracy()
+	if not skip_accuracy and hit_roll > true_hit_chance(attacker, target, accuracy_bonus, move):
 		return {"damage": 0, "was_crit": false, "was_weak": false, "missed": true, "dodged": false, "status_resisted": true}
 
 	var status_resisted: bool = resist_roll < status_resist_chance(attacker, target)
 
 	var random_bonus: int = randi_range(move.random_damage_min, move.random_damage_max)
-	var base_damage: float = float(attacker.unit_data.base_damage) + float(modifiers.get("base_damage_bonus", 0.0))
+	var move_base: float = float(attacker.unit_data.base_damage)
+	if move.base_damage >= 0:
+		move_base = float(move.base_damage)
+	var base_damage: float = move_base + float(modifiers.get("base_damage_bonus", 0.0))
 	var raw_damage: float = (base_damage + float(random_bonus)) * move.damage_multiplier
 	var final_damage: int = BattleDamageRound.to_whole(raw_damage, attacker, target) - target.unit_data.defense
 
 	var was_crit: bool = false
 	var was_weak: bool = false
 	var crit_chance: float = attacker.unit_data.crit_chance + move.crit_chance_bonus + float(modifiers.get("crit_bonus", 0.0))
+	if move.crit_chance >= 0.0:
+		crit_chance = move.crit_chance + float(modifiers.get("crit_bonus", 0.0))
 	var weak_chance: float = attacker.unit_data.weak_chance + move.weak_hit_chance
 
 	if crit_roll <= crit_chance:

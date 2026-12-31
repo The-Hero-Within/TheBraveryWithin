@@ -10,11 +10,13 @@ var current_bp: int = 0
 var display_label: String = ""
 
 var active_statuses: Array[String] = []
+var status_turns: Dictionary = {}
 var speed_bonus: int = 0
 var speed_bonus_turns: int = 0
 var speed_bonus_fresh: bool = false
 var _move_cooldowns: Dictionary = {}
 var _combo_blocked_moves: Array = []
+var _status_display: BattleStatusDisplay
 
 
 func _ready() -> void:
@@ -72,6 +74,7 @@ func refresh_health_bar() -> void:
 	health_bar.set_bravery(current_bp, unit_data.max_bp, is_in_group("battle_players"))
 	health_bar.set_unit_name(get_display_name())
 	health_bar.set_name_color(BattleTerrorApply.name_color(self))
+	refresh_status_display()
 
 
 func is_defeated() -> bool:
@@ -183,13 +186,75 @@ func has_status(status: String) -> bool:
 	return active_statuses.has(status)
 
 
-func apply_status(status: String) -> void:
-	if not active_statuses.has(status):
+func status_remaining(status: String) -> int:
+	return int(status_turns.get(status, 0))
+
+
+func apply_status(status: String, turns: int = 0) -> void:
+	BattleStatusApply.apply(self, status, turns)
+
+
+func set_status_turns(status: String, turns: int) -> void:
+	if status.strip_edges() == "":
+		return
+	var remaining: int = max(turns, 1)
+	if has_status(status):
+		remaining = max(status_remaining(status), remaining)
+	else:
 		active_statuses.append(status)
+	status_turns[status] = remaining
+	refresh_status_display()
 
 
 func clear_status(status: String) -> void:
 	active_statuses.erase(status)
+	status_turns.erase(status)
+	refresh_status_display()
+
+
+func clear_all_statuses() -> void:
+	active_statuses.clear()
+	status_turns.clear()
+	refresh_status_display()
+
+
+func tick_status_timers() -> PackedStringArray:
+	var expired: PackedStringArray = []
+	for status in active_statuses.duplicate():
+		var remaining: int = status_remaining(status) - 1
+		if remaining <= 0:
+			clear_status(status)
+			expired.append(status)
+		else:
+			status_turns[status] = remaining
+	refresh_status_display()
+	return expired
+
+
+func status_display_names() -> PackedStringArray:
+	var names: PackedStringArray = []
+	for status in active_statuses:
+		var shown: String = BattleStatusCatalog.display_name(status)
+		if shown != "":
+			names.append(shown)
+	return names
+
+
+func refresh_status_display() -> void:
+	_ensure_status_display()
+	if _status_display != null:
+		_status_display.refresh(self)
+
+
+func _ensure_status_display() -> void:
+	if _status_display != null:
+		return
+	_status_display = get_node_or_null("BattleStatusDisplay") as BattleStatusDisplay
+	if _status_display != null:
+		return
+	_status_display = BattleStatusDisplay.new()
+	_status_display.name = "BattleStatusDisplay"
+	add_child(_status_display)
 
 
 func is_move_on_cooldown(move: BattleMoveData) -> bool:

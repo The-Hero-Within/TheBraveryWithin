@@ -12,8 +12,8 @@ func _run() -> void:
 	var errors: PackedStringArray = []
 	var shoot: BattleMoveData = load("res://Resources/BattleMoves/Shoot.tres") as BattleMoveData
 	var quickdraw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
-	if shoot == null or shoot.minigame_type != "shot_ring":
-		errors.append("Sheriff Shoot must use the shot ring minigame")
+	if shoot == null or shoot.minigame_type != "shot_ring" or shoot.display_name != "Steady Shot":
+		errors.append("Sheriff Steady Shot must use the shot ring minigame")
 	if quickdraw == null or quickdraw.minigame_type != "shot_ring" or quickdraw.display_name != "Quick Draw":
 		errors.append("Deputy Quick Draw must use the shot ring minigame")
 
@@ -58,7 +58,6 @@ func _run() -> void:
 		_finish(errors)
 		return
 
-	sheriff.unit_data.accuracy = 1.0
 	enemy.unit_data.dodge_chance = 0.0
 	var start_hp: int = enemy.current_hp
 	battle.use_move(sheriff, enemy, shoot, false)

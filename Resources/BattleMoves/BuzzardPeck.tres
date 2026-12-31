@@ -6,4 +6,5 @@
 script = ExtResource("1_bzpk")
 id = "buzzardpeck"
 display_name = "Peck"
+accuracy = 0.9
 metadata/_custom_type_script = "uid://d4neqfse07b35"
