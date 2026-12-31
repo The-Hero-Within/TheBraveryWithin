@@ -164,25 +164,9 @@ func clear_all_enemies() -> void:
 
 
 func _apply_enemy_display_labels(parent: Node) -> void:
-	## Show each enemy's name. Duplicate names keep A/B/C so two Snakes stay distinct.
-	var enemies: Array[BattleActor] = _wave_enemies(parent)
-	var counts: Dictionary = {}
-	for actor in enemies:
-		if actor.unit_data == null:
-			continue
-		var unit_name: String = actor.unit_data.display_name
-		counts[unit_name] = int(counts.get(unit_name, 0)) + 1
-	var seen: Dictionary = {}
-	for actor in enemies:
-		if actor.unit_data == null:
-			continue
-		var unit_name: String = actor.unit_data.display_name
-		if int(counts.get(unit_name, 0)) <= 1:
-			actor.display_label = ""
-		else:
-			var index: int = int(seen.get(unit_name, 0)) + 1
-			seen[unit_name] = index
-			actor.display_label = unit_name + " " + char(64 + index)
+	## Every enemy shows only its unit name. Targeting uses the actor, not the name.
+	for actor in _wave_enemies(parent):
+		actor.display_label = ""
 		actor.refresh_health_bar()
 
 
