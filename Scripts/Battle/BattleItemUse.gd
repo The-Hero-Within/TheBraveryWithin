@@ -31,6 +31,8 @@ static func refuse_reason(item: BattleItemData, target: BattleActor) -> String:
 				return "Already at max Bravery."
 		SUGAR_CUBE:
 			return ""
+		BattleRevivalStone.ITEM_ID:
+			return "Revival Stone revives the most recently fallen ally."
 		_:
 			return "That item cannot be used."
 	return ""

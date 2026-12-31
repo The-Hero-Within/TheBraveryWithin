@@ -52,9 +52,20 @@ func _check_caps_and_combat(errors: PackedStringArray) -> void:
 	var enemy_miss: int = BattleBraveryCombat.after_hit(snake, sheriff, {"missed": true, "dodged": false}, null, 3)
 	if enemy_miss != 3 or sheriff.current_bp != 46:
 		errors.append("An enemy miss must give the target 1-3 Bravery")
-	var player_dodge: int = BattleBraveryCombat.after_hit(snake, sheriff, {"missed": true, "dodged": true}, null, 3)
-	if player_dodge != 0 or sheriff.current_bp != 46:
-		errors.append("A successful player dodge must leave Bravery unchanged")
+	var player_dodge: int = BattleBraveryCombat.friendly_dodge(sheriff, null, 3)
+	if player_dodge != 3 or sheriff.current_bp != 49:
+		errors.append("A friendly dodge of an enemy attack must grant 2-3 Bravery")
+	var fan: BattleMoveData = load("res://Resources/BattleMoves/FanTheHammer.tres") as BattleMoveData
+	sheriff.current_bp = 50
+	var multi_hit: int = BattleBraveryCombat.after_hit(sheriff, snake, {"missed": false, "dodged": false}, null, 1, fan, {"grade": "other"})
+	if multi_hit != 1 or sheriff.current_bp != 51:
+		errors.append("A multi-hit landed shot must grant 1-2 Bravery")
+	var multi_perfect: int = BattleBraveryCombat.after_hit(sheriff, snake, {"missed": false, "dodged": false}, null, 1, fan, {"grade": "perfect"})
+	if multi_perfect != 2 or sheriff.current_bp != 53:
+		errors.append("A multi-hit perfect shot must grant 2 Bravery")
+	var multi_miss: int = BattleBraveryCombat.after_hit(sheriff, snake, {"missed": true, "dodged": false}, null, 2, fan, {"grade": "bad"})
+	if multi_miss != -2 or sheriff.current_bp != 51:
+		errors.append("A multi-hit miss or dodge must cost 1-2 Bravery")
 	sheriff.free()
 	snake.free()
 
@@ -89,6 +100,12 @@ func _check_afraid_and_terrified(errors: PackedStringArray) -> void:
 	BattleStatusApply.apply(sheriff, "feels_safe", 2)
 	if BattleFearApply.apply_afraid(sheriff, "terror:1") or sheriff.has_status("afraid"):
 		errors.append("Feels Safe must block Afraid")
+	sheriff.clear_all_statuses()
+	BattleFearApply.apply_afraid(sheriff, "terror:1")
+	BattleFearApply.apply_from_fear(sheriff)
+	BattleStatusApply.apply(sheriff, "feels_safe", 2)
+	if sheriff.has_status("afraid") or sheriff.has_status("terrified") or not sheriff.afraid_sources.is_empty():
+		errors.append("Feels Safe must cleanse Afraid already on that unit")
 	sheriff.clear_all_statuses()
 	var players: Array[BattleActor] = [sheriff, deputy]
 	var enemies: Array[BattleActor] = [terror]
@@ -136,6 +153,11 @@ func _check_shop_rest(errors: PackedStringArray) -> void:
 	BattleShopRest.apply(party)
 	if sheriff.current_hp != sheriff.unit_data.max_hp or sheriff.current_bp != 100:
 		errors.append("Shop rest must stay capped at max HP and Bravery")
+	sheriff.current_hp = 0
+	sheriff.current_bp = 10
+	BattleShopRest.apply(party)
+	if sheriff.current_hp != 0 or sheriff.current_bp != 10:
+		errors.append("Shop rest must skip dead characters")
 	sheriff.free()
 
 

@@ -19,6 +19,8 @@ static func apply(target: BattleActor, status_id: String, turns: int = 0) -> boo
 	if duration <= 0:
 		duration = 1
 	target.set_status_turns(key, duration)
+	if key == BattleStatusCatalog.FEELS_SAFE:
+		BattleFearApply.cleanse_afraid(target)
 	return true
 
 

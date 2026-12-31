@@ -29,6 +29,13 @@ static func apply_afraid(target: BattleActor, source: String, battle_ui: BattleU
 	return true
 
 
+static func cleanse_afraid(target: BattleActor, battle_ui: BattleUI = null) -> void:
+	if target == null:
+		return
+	target.afraid_sources.clear()
+	_sync_status(target, battle_ui)
+
+
 static func remove_source(target: BattleActor, source: String, battle_ui: BattleUI = null) -> void:
 	if target == null:
 		return

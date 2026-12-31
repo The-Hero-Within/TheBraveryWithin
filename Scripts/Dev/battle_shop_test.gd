@@ -25,6 +25,9 @@ func _check_schedule_and_prices(errors: PackedStringArray) -> void:
 	var potion: BattleItemData = load("res://Resources/BattleItems/HealingPotion.tres") as BattleItemData
 	var juice: BattleItemData = load("res://Resources/BattleItems/BraveJuice.tres") as BattleItemData
 	var sugar: BattleItemData = load("res://Resources/BattleItems/SugarCube.tres") as BattleItemData
+	var revival: BattleItemData = load("res://Resources/BattleItems/RevivalStone.tres") as BattleItemData
+	if revival == null or revival.display_name != "Revival Stone" or BattleShopStock.price_for(revival) != 240:
+		errors.append("Revival Stone must be sold in the shop for 240 gold")
 	for _i in range(16):
 		var potion_price: int = BattleShopStock.price_for(potion)
 		var juice_price: int = BattleShopStock.price_for(juice)
@@ -41,6 +44,15 @@ func _check_schedule_and_prices(errors: PackedStringArray) -> void:
 	var listings: Array[Dictionary] = BattleShopStock.roll_listings()
 	if listings.size() < 3 or listings.size() > 5:
 		errors.append("The shop must show a random 3 to 5 items")
+	var saw_revival := false
+	for listing in listings:
+		var listed: BattleItemData = listing.get("item") as BattleItemData
+		if listed != null and listed.id == "revival_stone":
+			saw_revival = true
+			if int(listing.get("price", 0)) != 240:
+				errors.append("Revival Stone shop price must stay 240")
+	if not saw_revival:
+		errors.append("The shop must sell Revival Stone")
 
 
 func _check_shop_after_wave_five(errors: PackedStringArray) -> void:

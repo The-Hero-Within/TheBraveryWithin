@@ -51,6 +51,7 @@ var selected_move: BattleMoveData = null
 var selected_item: BattleItemData = null
 var item_turn_use: BattleItemTurnUse
 var target_candidates: Array[BattleActor] = []
+var last_fallen_player: BattleActor = null
 
 # Combo state — reset each turn
 var _combo_active: bool = false
@@ -206,6 +207,7 @@ func start_battle(wave_count_override: int = -1, encounter_override: Resource = 
 	if party_inventory != null:
 		party_inventory.clear()
 	_fill_party_bravery()
+	last_fallen_player = null
 
 	_capture_camera_home()
 	wave_manager.initialize(encounter_data, wave_count_override if wave_count_override > 0 else intended_wave_count)
@@ -327,6 +329,44 @@ func _end_battle_state() -> void:
 func _on_actor_will_be_cleared(actor: BattleActor) -> void:
 	enemy_actors.erase(actor)
 	turn_times.erase(actor)
+
+
+func _use_revival_stone(item: BattleItemData) -> void:
+	if current_actor == null or item == null:
+		return
+	if item_turn_use != null and item_turn_use.already_used(item):
+		menu_mode = "items"
+		selected_item = null
+		battle_ui.show_item_refuse(party_inventory, item_turn_use.refuse_reason(item))
+		return
+	var party: Array[BattleActor] = _party_including_fallen()
+	var fallen: BattleActor = BattleRevivalStone.fallen_actor(last_fallen_player, party)
+	var reason: String = BattleRevivalStone.refuse_reason(last_fallen_player, party)
+	if fallen == null or not reason.is_empty():
+		menu_mode = "items"
+		selected_item = null
+		battle_ui.show_item_refuse(party_inventory, reason if not reason.is_empty() else BattleRevivalStone.NO_FALLEN)
+		return
+	use_item(current_actor, fallen, item)
+
+
+func _restore_revived_player(actor: BattleActor) -> void:
+	if actor == null:
+		return
+	if not player_actors.has(actor):
+		player_actors.append(actor)
+	if last_fallen_player == actor:
+		last_fallen_player = null
+	actor.visible = true
+	actor.refresh_health_bar()
+
+
+func _party_including_fallen() -> Array[BattleActor]:
+	var party: Array[BattleActor] = player_actors.duplicate()
+	for node in get_tree().get_nodes_in_group("battle_players"):
+		if node is BattleActor and not party.has(node):
+			party.append(node as BattleActor)
+	return party
 
 
 func _fill_party_bravery() -> void:
@@ -492,6 +532,7 @@ func run_enemy_turn(actor: BattleActor) -> void:
 		if dodged:
 			battle_ui.show_message(target.get_display_name() + " dodged!")
 			battle_ui.show_damage(target, {"missed": true, "dodged": true})
+			BattleBraveryCombat.friendly_dodge(target, battle_ui)
 			await get_tree().create_timer(0.4).timeout
 			if battle_active:
 				next_turn()
@@ -661,6 +702,8 @@ func _resolve_defeated_actor(target: BattleActor) -> void:
 			int(rewards.get("gold", 0))
 		)
 	await get_tree().create_timer(0.45).timeout
+	if target.is_in_group("battle_players"):
+		last_fallen_player = target
 	player_actors.erase(target)
 	enemy_actors.erase(target)
 	turn_times.erase(target)
@@ -754,6 +797,9 @@ func _on_move_chosen(move: BattleMoveData) -> void:
 func _on_item_chosen(item: BattleItemData) -> void:
 	if item == null or current_actor == null:
 		return
+	if BattleRevivalStone.is_revival(item):
+		_use_revival_stone(item)
+		return
 	selected_item = item
 	selected_move = null
 	pending_attacker = current_actor
@@ -775,7 +821,13 @@ func use_item(user: BattleActor, target: BattleActor, item: BattleItemData) -> v
 		_set_targeting_fade(false)
 		battle_ui.show_item_refuse(party_inventory, item_turn_use.refuse_reason(item))
 		return
-	var result: Dictionary = BattleItemUse.apply(item, target)
+	var result: Dictionary
+	if BattleRevivalStone.is_revival(item):
+		result = BattleRevivalStone.apply(target)
+		if result.get("used", false):
+			_restore_revived_player(target)
+	else:
+		result = BattleItemUse.apply(item, target)
 	if not result.get("used", false):
 		menu_mode = "items"
 		selected_item = null
@@ -787,7 +839,7 @@ func use_item(user: BattleActor, target: BattleActor, item: BattleItemData) -> v
 		item_turn_use.mark_used(item)
 	selected_item = null
 	_set_targeting_fade(false)
-	if result.get("speed_changed", false):
+	if result.get("speed_changed", false) or result.get("revived", null) != null:
 		_recalculate_turn_order_keeping_current()
 	if battle_ui != null:
 		battle_ui.refresh_actor_status(target)

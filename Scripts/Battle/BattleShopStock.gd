@@ -1,7 +1,7 @@
 class_name BattleShopStock
 extends RefCounted
 
-## Random shop listings from the current three items. Repeats are allowed.
+## Random shop listings. Revival Stone is always sold for 240 gold.
 
 const MIN_LISTINGS := 3
 const MAX_LISTINGS := 5
@@ -10,11 +10,14 @@ const PRICE_RANGES := {
 	"brave_juice": Vector2i(8, 14),
 	"sugar_cube": Vector2i(22, 36),
 }
+const FIXED_PRICES := {
+	"revival_stone": 240,
+}
 
 
 static func roll_listings() -> Array[Dictionary]:
 	var listings: Array[Dictionary] = []
-	var items: Array[BattleItemData] = BattleItemCatalog.all_items()
+	var items: Array[BattleItemData] = BattleItemCatalog.shop_items()
 	if items.is_empty():
 		return listings
 	var count: int = randi_range(MIN_LISTINGS, MAX_LISTINGS)
@@ -24,14 +27,34 @@ static func roll_listings() -> Array[Dictionary]:
 			"item": item,
 			"price": price_for(item),
 		})
+	_ensure_revival_stone(listings)
 	return listings
 
 
 static func price_for(item: BattleItemData) -> int:
-	if item == null or not PRICE_RANGES.has(item.id):
+	if item == null:
+		return 0
+	if FIXED_PRICES.has(item.id):
+		return int(FIXED_PRICES[item.id])
+	if not PRICE_RANGES.has(item.id):
 		return 0
 	var price_range: Vector2i = PRICE_RANGES[item.id]
 	return randi_range(price_range.x, price_range.y)
+
+
+static func _ensure_revival_stone(listings: Array[Dictionary]) -> void:
+	var revival: BattleItemData = BattleItemCatalog.revival_stone()
+	if revival == null or listings.is_empty():
+		return
+	for listing in listings:
+		var item: BattleItemData = listing.get("item") as BattleItemData
+		if item != null and item.id == revival.id:
+			listing["price"] = price_for(revival)
+			return
+	listings[listings.size() - 1] = {
+		"item": revival,
+		"price": price_for(revival),
+	}
 
 
 static func listing_text(listing: Dictionary) -> String:
