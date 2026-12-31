@@ -275,16 +275,16 @@ func _run() -> void:
 				errors.append("Friendly HUD must show a Bravery current/max number")
 			if desc_label != null and (desc_label.text.contains("Type:") or (bc.current_actor != null and desc_label.text.contains(BattleUnitTypes.type_display(bc.current_actor)))):
 				errors.append("Combat description must hide Type during normal combat")
-			if sheriff != null and BattleUnitTypes.type_display(sheriff as BattleActor) != "Type: Gunslinger":
-				errors.append("Sheriff must display Type: Gunslinger")
-			if deputy != null and BattleUnitTypes.type_display(deputy as BattleActor) != "Type: Deadeye":
-				errors.append("Deputy must display Type: Deadeye")
+			if sheriff != null and BattleUnitTypes.type_display(sheriff as BattleActor) != "Type: Deadeye":
+				errors.append("Sheriff must display Type: Deadeye")
+			if deputy != null and BattleUnitTypes.type_display(deputy as BattleActor) != "Type: Gunslinger":
+				errors.append("Deputy must display Type: Gunslinger")
 			if snake_data == null or snake_data.unit_type != "Reptile":
 				errors.append("Snake must display Type: Reptile")
 			bc.menu_mode = "inspect"
 			bc.battle_ui.show_inspect(sheriff as BattleActor)
-			if desc_label == null or not desc_label.text.contains("Type: Gunslinger"):
-				errors.append("Friendly inspect must show Type: Gunslinger")
+			if desc_label == null or not desc_label.text.contains("Type: Deadeye"):
+				errors.append("Friendly inspect must show Type: Deadeye")
 			if desc_label == null or not desc_label.text.contains("Fear: ---"):
 				errors.append("Friendly character page must show Fear: ---")
 			if bp_bar != null and not bp_bar.visible:

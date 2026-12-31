@@ -3,12 +3,14 @@
 [ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_dpmv"]
 [ext_resource type="Script" uid="uid://ci3p28lx80p7r" path="res://Scripts/Battle/BattleUnitData.gd" id="2_dpun"]
 [ext_resource type="Resource" path="res://Resources/BattleMoves/Quickdraw.tres" id="3_dpqd"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/FromTheHip.tres" id="4_dhip"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/FanTheHammer.tres" id="5_dfan"]
 
 [resource]
 script = ExtResource("2_dpun")
 id = "deputy"
 display_name = "Deputy"
-unit_type = "Deadeye"
+unit_type = "Gunslinger"
 max_hp = 100
 max_bp = 100
 speed = 6
@@ -24,5 +26,5 @@ resistance = 0.0
 dodge_chance = 50.0
 luck = 0.0
 save = 20.0
-moves = Array[ExtResource("1_dpmv")]([ExtResource("3_dpqd")])
+moves = Array[ExtResource("1_dpmv")]([ExtResource("3_dpqd"), ExtResource("4_dhip"), ExtResource("5_dfan")])
 metadata/_custom_type_script = "uid://ci3p28lx80p7r"

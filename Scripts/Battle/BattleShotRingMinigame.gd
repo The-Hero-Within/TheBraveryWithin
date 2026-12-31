@@ -23,6 +23,13 @@ var _running: bool = false
 var _elapsed: float = 0.0
 var _outer_radius: float = START_RADIUS
 var _resolved: bool = false
+var _managed_input: bool = false
+
+
+func set_managed_input(managed: bool) -> void:
+	_managed_input = managed
+	if managed:
+		set_process_unhandled_input(false)
 
 
 func _ready() -> void:
@@ -54,7 +61,7 @@ func run(root: Node, shot_target: BattleActor = null) -> void:
 	_running = true
 	visible = true
 	set_process(true)
-	set_process_unhandled_input(true)
+	set_process_unhandled_input(not _managed_input)
 	queue_redraw()
 
 
@@ -94,7 +101,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _running:
+	if not _running or _managed_input:
 		return
 	if not (event is InputEventMouseButton):
 		return

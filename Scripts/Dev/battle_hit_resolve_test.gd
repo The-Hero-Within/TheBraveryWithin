@@ -94,8 +94,8 @@ func _run() -> void:
 		errors.append("Weak hit must multiply standard damage by the unit weak hit multiplier")
 
 	var quickdraw_crit: Dictionary = logic.resolve_hit(attacker, target, quickdraw, 0.0, 0.20, 0.0)
-	if not quickdraw_crit.get("was_crit", false):
-		errors.append("Existing move crit bonus must still add to unit crit chance")
+	if quickdraw_crit.get("was_crit", true):
+		errors.append("Quick Draw must use the unit crit chance with no extra move bonus")
 
 	target.unit_data.dodge_chance = 0.2
 	if not is_equal_approx(logic.true_hit_chance(attacker, target), 0.9):
@@ -152,7 +152,7 @@ func _run() -> void:
 	if attack_minigame.assigned_type(shoot) != "shot_ring":
 		errors.append("Shoot must start its assigned shot_ring minigame")
 	if attack_minigame.assigned_type(quickdraw) != "shot_ring":
-		errors.append("Quickdraw must start its assigned shot_ring minigame")
+		errors.append("Quick Draw must start its assigned shot_ring minigame")
 	var timing_move := BattleMoveData.new()
 	timing_move.minigame_type = "timing_bar"
 	if attack_minigame.assigned_type(timing_move) != "timing_bar":

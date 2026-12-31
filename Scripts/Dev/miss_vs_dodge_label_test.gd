@@ -140,6 +140,9 @@ func _run() -> void:
 	var prompt_seen: bool = false
 	var started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - started) / 1000.0 < 20.0 and not defense.visible:
+		if snake != null and is_instance_valid(snake) and not snake.is_defeated() and snake.current_hp < snake.unit_data.max_hp:
+			snake.current_hp = snake.unit_data.max_hp
+			snake.refresh_health_bar()
 		if shot_ring.is_running():
 			shot_ring.complete_perfect()
 		elif battle.current_actor != null and battle.player_actors.has(battle.current_actor) and battle.menu_mode == "main" and battle.enemy_actors.size() > 0:
@@ -176,6 +179,9 @@ func _run() -> void:
 	var fail_prompt_seen: bool = false
 	var fail_started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - fail_started) / 1000.0 < 20.0 and not defense.visible:
+		if snake != null and is_instance_valid(snake) and not snake.is_defeated() and snake.current_hp < snake.unit_data.max_hp:
+			snake.current_hp = snake.unit_data.max_hp
+			snake.refresh_health_bar()
 		if shot_ring.is_running():
 			shot_ring.complete_perfect()
 		elif battle.current_actor != null and battle.player_actors.has(battle.current_actor) and battle.menu_mode == "main" and battle.enemy_actors.size() > 0:

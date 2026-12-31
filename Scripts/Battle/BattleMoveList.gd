@@ -2,13 +2,16 @@ extends Control
 class_name BattleMoveList
 
 ## Clickable numbered move names shown inside the battle description box.
+## Moves on cooldown stay visible, show the remaining turns, and cannot be chosen.
 
 signal move_clicked(move: BattleMoveData)
 
 const LINE_HEIGHT: float = 16.0
 const LINE_SEPARATION: int = 2
+const COOLDOWN_MODULATE := Color(0.62, 0.62, 0.62, 1.0)
 
 var _listed_moves: Array[BattleMoveData] = []
+var _attacker: BattleActor
 var _lines: VBoxContainer
 
 
@@ -24,10 +27,9 @@ func show_moves(moves: Array[BattleMoveData], attacker: BattleActor = null) -> v
 	_ensure_lines()
 	_clear_lines()
 	_listed_moves.clear()
+	_attacker = attacker
 	for move in moves:
 		if move == null:
-			continue
-		if attacker != null and attacker.is_move_on_cooldown(move):
 			continue
 		_listed_moves.append(move)
 		_lines.add_child(_make_line(_listed_moves.size(), move))
@@ -37,6 +39,7 @@ func show_moves(moves: Array[BattleMoveData], attacker: BattleActor = null) -> v
 func hide_moves() -> void:
 	_clear_lines()
 	_listed_moves.clear()
+	_attacker = null
 	visible = false
 
 
@@ -58,7 +61,7 @@ func listed_moves() -> Array[BattleMoveData]:
 func click_listed(index: int) -> void:
 	if index < 0 or index >= _listed_moves.size():
 		return
-	move_clicked.emit(_listed_moves[index])
+	_try_choose(_listed_moves[index])
 
 
 func _ensure_lines() -> void:
@@ -75,12 +78,21 @@ func _ensure_lines() -> void:
 func _make_line(number: int, move: BattleMoveData) -> Label:
 	var label := Label.new()
 	label.name = "MoveLine%d" % number
-	label.text = "%d. %s" % [number, move.display_name]
-	label.mouse_filter = Control.MOUSE_FILTER_STOP
-	label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var remaining: int = 0
+	if _attacker != null:
+		remaining = _attacker.move_cooldown_remaining(move)
+	if remaining > 0:
+		label.text = "%d. %s  CD %d" % [number, move.display_name, remaining]
+		label.modulate = COOLDOWN_MODULATE
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	else:
+		label.text = "%d. %s" % [number, move.display_name]
+		label.mouse_filter = Control.MOUSE_FILTER_STOP
+		label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		label.gui_input.connect(_on_line_gui_input.bind(move))
 	label.custom_minimum_size = Vector2(0.0, LINE_HEIGHT)
 	BraveryUITypography.apply_description_label(label)
-	label.gui_input.connect(_on_line_gui_input.bind(move))
 	return label
 
 
@@ -90,8 +102,16 @@ func _on_line_gui_input(event: InputEvent, move: BattleMoveData) -> void:
 	var mouse_event := event as InputEventMouseButton
 	if mouse_event.button_index != MOUSE_BUTTON_LEFT or not mouse_event.pressed:
 		return
-	move_clicked.emit(move)
+	_try_choose(move)
 	accept_event()
+
+
+func _try_choose(move: BattleMoveData) -> void:
+	if move == null:
+		return
+	if _attacker != null and _attacker.is_move_on_cooldown(move):
+		return
+	move_clicked.emit(move)
 
 
 func _clear_lines() -> void:

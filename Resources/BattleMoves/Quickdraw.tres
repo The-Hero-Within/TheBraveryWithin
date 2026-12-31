@@ -4,11 +4,7 @@
 
 [resource]
 script = ExtResource("1_qkdrw")
-display_name = "Quickdraw"
+display_name = "Quick Draw"
 animation_name = "SheriffShoot"
-damage_multiplier = 0.8
-random_damage_max = 3
-accuracy = 0.95
-crit_chance_bonus = 0.1
 minigame_type = "shot_ring"
 metadata/_custom_type_script = "uid://d4neqfse07b35"

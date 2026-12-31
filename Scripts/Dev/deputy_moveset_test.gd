@@ -1,0 +1,259 @@
+extends SceneTree
+
+## Headless Deputy type and moveset test — run:
+## Godot --path . --headless -s res://Scripts/Dev/deputy_moveset_test.gd
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var errors: PackedStringArray = []
+	_check_resources(errors)
+	_check_cooldowns(errors)
+	_check_damage(errors)
+	await _check_fan_rings(errors)
+	await _check_quick_draw_does_not_combo(errors)
+	if errors.is_empty():
+		print("DEPUTY_MOVESET_TEST: OK")
+		quit()
+	else:
+		for e in errors:
+			push_error("DEPUTY_MOVESET_TEST: " + e)
+		quit(1)
+
+
+func _check_resources(errors: PackedStringArray) -> void:
+	var sheriff: BattleUnitData = load("res://Resources/BattleUnits/Sheriff.tres") as BattleUnitData
+	var deputy: BattleUnitData = load("res://Resources/BattleUnits/Deputy.tres") as BattleUnitData
+	var shoot: BattleMoveData = load("res://Resources/BattleMoves/Shoot.tres") as BattleMoveData
+	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
+	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/FromTheHip.tres") as BattleMoveData
+	var fan: BattleMoveData = load("res://Resources/BattleMoves/FanTheHammer.tres") as BattleMoveData
+	if sheriff == null or sheriff.unit_type != "Deadeye":
+		errors.append("Sheriff type must be Deadeye")
+	if deputy == null or deputy.unit_type != "Gunslinger":
+		errors.append("Deputy type must be Gunslinger")
+	if sheriff == null or sheriff.moves.size() != 1 or sheriff.moves[0] == null or sheriff.moves[0].display_name != "Shoot":
+		errors.append("Sheriff must keep Shoot")
+	if deputy == null or deputy.moves.size() != 3:
+		errors.append("Deputy must have Quick Draw, From The Hip, and Fan The Hammer")
+		return
+	if deputy.moves[0] == null or deputy.moves[0].display_name != "Quick Draw":
+		errors.append("Deputy's first move must be Quick Draw")
+	if deputy.moves[1] == null or deputy.moves[1].display_name != "From The Hip":
+		errors.append("Deputy's second move must be From The Hip")
+	if deputy.moves[2] == null or deputy.moves[2].display_name != "Fan The Hammer":
+		errors.append("Deputy's third move must be Fan The Hammer")
+	if shoot == null or quick_draw == null or from_hip == null or fan == null:
+		errors.append("Deputy and Sheriff move resources must load")
+		return
+	if not is_equal_approx(quick_draw.damage_multiplier, shoot.damage_multiplier) or quick_draw.cooldown != 0:
+		errors.append("Quick Draw must match Shoot damage and have no cooldown")
+	if quick_draw.animation_name != "SheriffShoot" or from_hip.animation_name != "SheriffShoot" or fan.animation_name != "SheriffShoot":
+		errors.append("All three Deputy moves must play the shoot animation")
+	if quick_draw.minigame_type != "shot_ring" or from_hip.minigame_type != "shot_ring" or fan.minigame_type != "shot_ring":
+		errors.append("All three Deputy moves must use the shot ring")
+	if from_hip.cooldown != 1:
+		errors.append("From The Hip must have a 1-turn cooldown")
+	if fan.cooldown != 3 or fan.shot_ring_count != 4 or not is_equal_approx(fan.shot_ring_interval, 0.15):
+		errors.append("Fan The Hammer must fire 4 rings 0.15s apart with a 3-turn cooldown")
+	if fan.hit_count != 1:
+		errors.append("Fan The Hammer must keep one hit per ring")
+	if quick_draw.combo_condition != "" or from_hip.combo_condition != "" or fan.combo_condition != "":
+		errors.append("Deputy moves must stay chosen attacks, not automatic combos")
+
+
+func _check_cooldowns(errors: PackedStringArray) -> void:
+	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/FromTheHip.tres") as BattleMoveData
+	var fan: BattleMoveData = load("res://Resources/BattleMoves/FanTheHammer.tres") as BattleMoveData
+	var actor := BattleActor.new()
+	actor.start_move_cooldown(from_hip, true)
+	actor.tick_cooldowns()
+	if not actor.is_move_on_cooldown(from_hip) or actor.move_cooldown_remaining(from_hip) != 1:
+		errors.append("From The Hip must stay on cooldown for the Deputy's next turn")
+	actor.tick_cooldowns()
+	if actor.is_move_on_cooldown(from_hip):
+		errors.append("From The Hip must be ready on the turn after that next turn")
+	actor.start_move_cooldown(fan, true)
+	for remaining in [3, 2, 1]:
+		actor.tick_cooldowns()
+		if actor.move_cooldown_remaining(fan) != remaining:
+			errors.append("Fan The Hammer must stay on cooldown for 3 Deputy turns")
+			break
+	actor.tick_cooldowns()
+	if actor.is_move_on_cooldown(fan):
+		errors.append("Fan The Hammer must be ready after 3 Deputy turns")
+	actor.free()
+
+
+func _check_damage(errors: PackedStringArray) -> void:
+	var logic := BattleLogic.new()
+	var deputy_data: BattleUnitData = (load("res://Resources/BattleUnits/Deputy.tres") as BattleUnitData).duplicate() as BattleUnitData
+	var snake_data: BattleUnitData = (load("res://Resources/BattleUnits/Snake.tres") as BattleUnitData).duplicate() as BattleUnitData
+	snake_data.defense = 0
+	snake_data.dodge_chance = 0.0
+	var attacker := BattleActor.new()
+	attacker.unit_data = deputy_data
+	attacker.add_to_group("battle_players")
+	var target := BattleActor.new()
+	target.unit_data = snake_data
+	target.add_to_group("battle_enemies")
+	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
+	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/FromTheHip.tres") as BattleMoveData
+	var fan: BattleMoveData = load("res://Resources/BattleMoves/FanTheHammer.tres") as BattleMoveData
+	var hit := {"guaranteed_hit": true}
+	var quick_hit: Dictionary = logic.resolve_hit(attacker, target, quick_draw, 0.0, 0.99, 0.99, 1.0, hit)
+	var hip_hit: Dictionary = logic.resolve_hit(attacker, target, from_hip, 0.0, 0.99, 0.99, 1.0, hit)
+	var fan_hit: Dictionary = logic.resolve_hit(attacker, target, fan, 0.0, 0.99, 0.99, 1.0, hit)
+	if int(quick_hit.get("damage", 0)) != 13:
+		errors.append("Quick Draw must deal 13 damage before Defense")
+	if int(hip_hit.get("damage", 0)) != 17:
+		errors.append("From The Hip must deal 17 damage before Defense")
+	if int(fan_hit.get("damage", 0)) != 9:
+		errors.append("Each Fan The Hammer shot must deal 9 damage before Defense")
+	attacker.free()
+	target.free()
+	logic.free()
+
+
+func _check_fan_rings(errors: PackedStringArray) -> void:
+	var game_scene: PackedScene = load("res://Scenes/game.tscn")
+	if game_scene == null:
+		errors.append("Failed to load game.tscn")
+		return
+	var game: Node = game_scene.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+	var battle: BattleController = game as BattleController
+	if battle == null:
+		errors.append("game.tscn root is not BattleController")
+		game.queue_free()
+		return
+	battle.start_battle()
+	await process_frame
+	await process_frame
+	if not await _wait_for_player_turn(battle):
+		errors.append("Fan The Hammer test must reach a player turn")
+		game.queue_free()
+		return
+	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
+	var enemy: BattleActor = battle.enemy_actors[0] if battle.enemy_actors.size() > 0 else null
+	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
+	var fan: BattleMoveData = load("res://Resources/BattleMoves/FanTheHammer.tres") as BattleMoveData
+	if deputy == null or enemy == null or fan_rings == null or fan == null:
+		errors.append("Fan The Hammer test must find Deputy, an enemy, and the fan rings")
+		game.queue_free()
+		return
+	deputy.unit_data.accuracy = 1.0
+	deputy.unit_data.crit_chance = -1.0
+	deputy.unit_data.weak_chance = -1.0
+	enemy.unit_data.dodge_chance = 0.0
+	enemy.unit_data.defense = 0
+	enemy.unit_data.max_hp = 200
+	enemy.current_hp = 200
+	enemy.refresh_health_bar()
+	var start_hp: int = enemy.current_hp
+	battle.use_move(deputy, enemy, fan, false)
+	var started: int = Time.get_ticks_msec()
+	while fan_rings.spawned_count() < 4 and float(Time.get_ticks_msec() - started) / 1000.0 < 2.0:
+		await process_frame
+	if fan_rings.spawned_count() != 4:
+		errors.append("Fan The Hammer must spawn 4 shot rings")
+		game.queue_free()
+		_finish_fan(errors, game)
+		return
+	var times: Array[int] = fan_rings.spawn_times_msec()
+	for i in range(1, times.size()):
+		var gap: float = float(times[i] - times[i - 1]) / 1000.0
+		if gap < 0.10 or gap > 0.28:
+			errors.append("Fan The Hammer rings must appear 0.15s apart")
+			break
+	var open_rings: int = 0
+	for i in range(4):
+		var ring: BattleShotRingMinigame = fan_rings.ring_at(i)
+		if ring != null and ring.is_running():
+			open_rings += 1
+	if open_rings < 2:
+		errors.append("Fan The Hammer rings must overlap so each ring can decide its own shot")
+	for _shot in range(4):
+		fan_rings.complete_oldest_perfect()
+		await process_frame
+		await process_frame
+	var finished: int = Time.get_ticks_msec()
+	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 12.0:
+		await process_frame
+	if enemy.current_hp != start_hp - 48:
+		errors.append("Four perfect Fan The Hammer shots must deal the perfect-shot damage for a 9-damage hit")
+	if not deputy.is_move_on_cooldown(fan):
+		errors.append("Fan The Hammer must start its cooldown after the four shots")
+	game.queue_free()
+
+
+func _check_quick_draw_does_not_combo(errors: PackedStringArray) -> void:
+	var game_scene: PackedScene = load("res://Scenes/game.tscn")
+	if game_scene == null:
+		errors.append("Failed to load game.tscn")
+		return
+	var game: Node = game_scene.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+	var battle: BattleController = game as BattleController
+	if battle == null:
+		errors.append("Combo check needs BattleController")
+		game.queue_free()
+		return
+	battle.start_battle()
+	await process_frame
+	await process_frame
+	if not await _wait_for_player_turn(battle):
+		errors.append("Combo check must reach a player turn")
+		game.queue_free()
+		return
+	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
+	var enemy: BattleActor = battle.enemy_actors[0] if battle.enemy_actors.size() > 0 else null
+	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
+	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
+	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
+	if deputy == null or enemy == null or shot_ring == null or fan_rings == null or quick_draw == null:
+		errors.append("Combo check must find Deputy, an enemy, and the shot rings")
+		game.queue_free()
+		return
+	deputy.unit_data.accuracy = 1.0
+	deputy.unit_data.crit_chance = -1.0
+	deputy.unit_data.weak_chance = -1.0
+	enemy.unit_data.dodge_chance = 0.0
+	enemy.unit_data.max_hp = 200
+	enemy.current_hp = 200
+	battle.use_move(deputy, enemy, quick_draw, false)
+	var started: int = Time.get_ticks_msec()
+	while not shot_ring.is_running() and float(Time.get_ticks_msec() - started) / 1000.0 < 1.5:
+		await process_frame
+	if shot_ring.is_running():
+		shot_ring.complete_perfect()
+	var finished: int = Time.get_ticks_msec()
+	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 4.0:
+		if fan_rings.spawned_count() > 0 or shot_ring.is_running():
+			errors.append("Quick Draw must not chain into From The Hip or Fan The Hammer")
+			break
+		await process_frame
+	if enemy.current_hp != 184:
+		errors.append("Quick Draw must resolve as one chosen shot")
+	game.queue_free()
+
+
+func _finish_fan(errors: PackedStringArray, game: Node) -> void:
+	if game != null:
+		game.queue_free()
+
+
+func _wait_for_player_turn(battle: BattleController) -> bool:
+	var started: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - started) / 1000.0 < 12.0:
+		if battle.battle_active and battle.current_actor != null and battle.player_actors.has(battle.current_actor) and battle.menu_mode != "busy":
+			return true
+		await process_frame
+	return false

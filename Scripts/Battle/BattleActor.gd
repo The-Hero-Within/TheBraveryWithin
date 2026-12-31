@@ -193,7 +193,11 @@ func clear_status(status: String) -> void:
 
 
 func is_move_on_cooldown(move: BattleMoveData) -> bool:
-	return _move_cooldowns.get(move, 0) > 0
+	return move_cooldown_remaining(move) > 0
+
+
+func move_cooldown_remaining(move: BattleMoveData) -> int:
+	return int(_move_cooldowns.get(move, 0))
 
 
 func is_move_combo_blocked(move: BattleMoveData) -> bool:
@@ -203,7 +207,9 @@ func is_move_combo_blocked(move: BattleMoveData) -> bool:
 func start_move_cooldown(move: BattleMoveData, was_manual: bool) -> void:
 	if move.cooldown <= 0:
 		return
-	_move_cooldowns[move] = move.cooldown
+	# Cooldowns tick at the start of this actor's turn. Store one extra turn so
+	# a 1-turn cooldown still blocks the next turn after that tick.
+	_move_cooldowns[move] = move.cooldown + 1
 	if was_manual and not _combo_blocked_moves.has(move):
 		_combo_blocked_moves.append(move)
 

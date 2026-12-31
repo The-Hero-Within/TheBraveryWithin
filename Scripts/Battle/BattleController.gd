@@ -19,6 +19,8 @@ var battle_logic   # BattleLogic
 var wave_manager   # WaveManager
 var _minigame: MiniGame
 var _attack_minigame: BattleAttackMinigame
+var _fan_shot_rings: BattleFanShotRings
+var _fan_shot_attack: BattleFanShotAttack
 var _defense_minigame: BattleDefenseMinigame
 var _combat_apply: BattleCombatApply
 var _animation_speed: BattleAnimationSpeed
@@ -75,15 +77,25 @@ func _ready() -> void:
 	add_child(_attack_minigame)
 	_attack_minigame.setup(_minigame, _animation_speed, self)
 
-	_defense_minigame = preload("res://Scripts/Battle/BattleDefenseMinigame.gd").new()
-	_defense_minigame.name = "BattleDefenseMinigame"
-	add_child(_defense_minigame)
-	_defense_minigame.setup(camera_pan, _animation_speed, self)
+	_fan_shot_rings = preload("res://Scripts/Battle/BattleFanShotRings.gd").new()
+	_fan_shot_rings.name = "BattleFanShotRings"
+	add_child(_fan_shot_rings)
 
 	_combat_apply = preload("res://Scripts/Battle/BattleCombatApply.gd").new()
 	_combat_apply.name = "BattleCombatApply"
 	add_child(_combat_apply)
 	_combat_apply.setup(battle_logic, battle_ui)
+
+	_fan_shot_attack = preload("res://Scripts/Battle/BattleFanShotAttack.gd").new()
+	_fan_shot_attack.name = "BattleFanShotAttack"
+	add_child(_fan_shot_attack)
+	_fan_shot_attack.setup(_fan_shot_rings, _attack_minigame, _combat_apply, battle_ui, _animation_speed, self)
+
+	_defense_minigame = preload("res://Scripts/Battle/BattleDefenseMinigame.gd").new()
+	_defense_minigame.name = "BattleDefenseMinigame"
+	add_child(_defense_minigame)
+	_defense_minigame.setup(camera_pan, _animation_speed, self)
+
 	party_inventory = BattlePartyInventory.new()
 	party_gold = BattlePartyGold.new()
 	item_turn_use = BattleItemTurnUse.new()
@@ -500,6 +512,19 @@ func use_move(
 	await BattleMinigameTiming.wait_declare_pause(get_tree())
 
 	var hit_modifiers: Dictionary = modifiers.duplicate()
+	var applied: Dictionary = {"landed_hit": false, "any_crit": false}
+	if player_attack_minigame and move.uses_multi_shot_rings() and _fan_shot_attack != null:
+		applied = await _fan_shot_attack.execute(
+			attacker,
+			target,
+			move,
+			menu_mode == "inspect"
+		)
+		if applied.get("any_crit", false):
+			_any_crit_this_turn = true
+		attacker.start_move_cooldown(move, not is_combo)
+		await _finish_move(attacker, target, move, applied)
+		return
 	if player_attack_minigame:
 		var performance: Dictionary = await _attack_minigame.run_for_move(move, target)
 		if performance.get("timed_out", false):
@@ -521,7 +546,7 @@ func use_move(
 
 	await attacker.play_move_animation(move)
 
-	var applied: Dictionary = await _combat_apply.apply_move(
+	applied = await _combat_apply.apply_move(
 		attacker,
 		target,
 		move,
@@ -532,7 +557,10 @@ func use_move(
 		_any_crit_this_turn = true
 
 	attacker.start_move_cooldown(move, not is_combo)
+	await _finish_move(attacker, target, move, applied)
 
+
+func _finish_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, applied: Dictionary) -> void:
 	if not applied.get("landed_hit", false):
 		if battle_active:
 			next_turn()
@@ -604,10 +632,8 @@ func _try_chain_next_combo(attacker: BattleActor, target: BattleActor, current_m
 
 func _combo_condition_met(move: BattleMoveData, target: BattleActor) -> bool:
 	match move.combo_condition:
-		"":
-			return true
 		"target_burning":
-			return target.has_status("burning")
+			return target != null and target.has_status("burning")
 		"any_crit_this_turn":
 			return _any_crit_this_turn
 		_:
@@ -640,6 +666,8 @@ func _on_flee_pressed() -> void:
 
 
 func _on_move_chosen(move: BattleMoveData) -> void:
+	if current_actor != null and current_actor.is_move_on_cooldown(move):
+		return
 	selected_move = move
 	selected_item = null
 	pending_attacker = current_actor

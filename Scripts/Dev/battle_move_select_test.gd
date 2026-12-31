@@ -55,7 +55,7 @@ func _check_description_list(errors: PackedStringArray) -> void:
 	var shoot := BattleMoveData.new()
 	shoot.display_name = "Shoot"
 	var quickdraw := BattleMoveData.new()
-	quickdraw.display_name = "Quickdraw"
+	quickdraw.display_name = "Quick Draw"
 	var chosen: Array[BattleMoveData] = []
 	ui.move_chosen.connect(func(move: BattleMoveData) -> void:
 		chosen.append(move)
@@ -70,10 +70,10 @@ func _check_description_list(errors: PackedStringArray) -> void:
 	if item_btn.disabled:
 		errors.append("Items must stay available after opening moves")
 	var listed: PackedStringArray = ui.listed_move_texts()
-	if listed.size() != 2 or listed[0] != "1. Shoot" or listed[1] != "2. Quickdraw":
+	if listed.size() != 2 or listed[0] != "1. Shoot" or listed[1] != "2. Quick Draw":
 		errors.append("Attack must list available moves as numbered names only")
 	if desc_label.text.contains("Dmg") or desc_label.text.contains("CD") or desc_label.text.contains("Choose an attack"):
-		errors.append("Move list must show names only")
+		errors.append("Ready moves must show names only")
 	var second_line: Label = ui.get_node_or_null("HudRoot/MoveList/MoveLines/MoveLine2") as Label
 	if second_line == null:
 		errors.append("Listed moves must be clickable description-box lines")
@@ -85,6 +85,23 @@ func _check_description_list(errors: PackedStringArray) -> void:
 		await process_frame
 	if chosen.size() != 1 or chosen[0] != quickdraw:
 		errors.append("Clicking a listed move must select that move")
+	var cooled := BattleMoveData.new()
+	cooled.display_name = "From The Hip"
+	cooled.cooldown = 1
+	var holder := BattleActor.new()
+	holder.start_move_cooldown(cooled, true)
+	holder.tick_cooldowns()
+	ui.show_move_buttons([shoot, cooled], holder)
+	await process_frame
+	var cooled_listed: PackedStringArray = ui.listed_move_texts()
+	if cooled_listed.size() != 2 or cooled_listed[1] != "2. From The Hip  CD 1":
+		errors.append("A move on cooldown must stay listed with its remaining turns")
+	chosen.clear()
+	ui.click_listed_move(1)
+	await process_frame
+	if not chosen.is_empty():
+		errors.append("A move on cooldown must not be chosen")
+	holder.free()
 	ui.queue_free()
 
 
