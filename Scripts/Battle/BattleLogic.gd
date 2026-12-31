@@ -84,11 +84,8 @@ func resolve_hit(
 	var status_resisted: bool = resist_roll < status_resist_chance(attacker, target)
 
 	var random_bonus: int = randi_range(move.random_damage_min, move.random_damage_max)
-	var move_base: float = float(attacker.unit_data.base_damage)
-	if move.base_damage >= 0:
-		move_base = float(move.base_damage)
-	var base_damage: float = move_base + float(modifiers.get("base_damage_bonus", 0.0))
-	var raw_damage: float = (base_damage + float(random_bonus)) * move.damage_multiplier
+	var scaled_base: float = float(attacker.unit_data.base_damage) * move.damage_multiplier
+	var raw_damage: float = scaled_base + float(random_bonus) + float(modifiers.get("base_damage_bonus", 0.0))
 	var final_damage: int = BattleDamageRound.to_whole(raw_damage, attacker, target) - target.unit_data.defense
 
 	var was_crit: bool = false

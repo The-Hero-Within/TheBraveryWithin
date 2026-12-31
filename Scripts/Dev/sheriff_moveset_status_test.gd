@@ -31,8 +31,8 @@ func _check_resources(errors: PackedStringArray) -> void:
 	var encourage: BattleMoveData = load("res://Resources/BattleMoves/Encourage.tres") as BattleMoveData
 	if sheriff == null or sheriff.max_hp != 80:
 		errors.append("Sheriff HP must be 80")
-	if sheriff == null or sheriff.defense != 2 or sheriff.speed != 6 or sheriff.base_damage != 13:
-		errors.append("Sheriff stats other than HP must stay unchanged")
+	if sheriff == null or sheriff.defense != 2 or sheriff.speed != 6 or sheriff.base_damage != 15:
+		errors.append("Sheriff must use base damage 15, with Defense and Speed unchanged")
 	if sheriff == null or sheriff.moves.size() != 3:
 		errors.append("Sheriff must have Steady Shot, Aim for the Head, and Encourage")
 		return
@@ -42,12 +42,12 @@ func _check_resources(errors: PackedStringArray) -> void:
 		errors.append("Sheriff's second move must be Aim for the Head")
 	if sheriff.moves[2] == null or sheriff.moves[2].display_name != "Encourage":
 		errors.append("Sheriff's third move must be Encourage")
-	if steady == null or not is_equal_approx(steady.accuracy, 0.9) or steady.minigame_type != "shot_ring":
-		errors.append("Steady Shot must keep Shoot's shot ring and use 90% accuracy")
+	if steady == null or not is_equal_approx(steady.accuracy, 0.9) or steady.minigame_type != "shot_ring" or not is_equal_approx(steady.damage_multiplier, 1.0):
+		errors.append("Steady Shot must keep Shoot's shot ring, use 90% accuracy, and multiply damage by 1")
 	if steady == null or steady.on_hit_apply_status != "bleeding" or not is_equal_approx(steady.on_hit_status_chance, 0.6) or steady.on_hit_status_turns != 2:
 		errors.append("Steady Shot must have a 60% chance to apply Bleeding for 2 turns")
-	if aim == null or not is_equal_approx(aim.accuracy, 0.75) or aim.base_damage != 32 or not is_equal_approx(aim.crit_chance, 1.0):
-		errors.append("Aim for the Head must use 75% accuracy, 32 base damage, and 100% crit")
+	if aim == null or not is_equal_approx(aim.accuracy, 0.75) or not is_equal_approx(aim.damage_multiplier, 2.5) or not is_equal_approx(aim.crit_chance, 1.0):
+		errors.append("Aim for the Head must use 75% accuracy, a 2.5 damage multiplier, and 100% crit")
 	if aim == null or aim.minigame_type != "timing_bar" or aim.cooldown != 2 or aim.combo_condition != "target_bleeding":
 		errors.append("Aim for the Head must use the sliding bar, a 2-turn cooldown, and combo when the target is Bleeding")
 	if encourage == null or encourage.uses_accuracy or not encourage.is_buff() or encourage.target_enemies:
@@ -80,6 +80,13 @@ func _check_accuracy(errors: PackedStringArray) -> void:
 	var perfect: Dictionary = logic.resolve_hit(attacker, target, steady, 0.99, 0.99, 0.99, 1.0, {"guaranteed_hit": true})
 	if perfect.get("missed", true):
 		errors.append("A perfect minigame must always hit")
+	var steady_hit: Dictionary = logic.resolve_hit(attacker, target, steady, 0.0, 0.99, 0.99, 1.0, {"guaranteed_hit": true})
+	if int(steady_hit.get("damage", 0)) != 15:
+		errors.append("Steady Shot must deal Sheriff base damage 15 before Defense")
+	var aim: BattleMoveData = load("res://Resources/BattleMoves/AimForTheHead.tres") as BattleMoveData
+	var aim_hit: Dictionary = logic.resolve_hit(attacker, target, aim, 0.0, 0.99, 0.99, 1.0, {"guaranteed_hit": true})
+	if int(aim_hit.get("damage", 0)) != 48:
+		errors.append("Aim for the Head must deal 15 x 2.5, rounded up, then its 100% crit")
 	var ally := BattleActor.new()
 	ally.unit_data = sheriff_data
 	ally.add_to_group("battle_players")

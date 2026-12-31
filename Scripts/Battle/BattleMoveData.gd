@@ -16,8 +16,6 @@ class_name BattleMoveData
 @export var always_lands: bool = false
 ## "attack" or "buff"
 @export var move_kind: String = "attack"
-## Unset (-1) keeps the attacker's unit base damage.
-@export var base_damage: int = -1
 @export_range(0.0, 1.0, 0.01) var crit_chance_bonus: float = 0.0
 ## Unset (-1) uses unit crit chance plus crit_chance_bonus.
 @export var crit_chance: float = -1.0

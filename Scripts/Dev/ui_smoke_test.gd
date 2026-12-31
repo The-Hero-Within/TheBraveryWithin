@@ -170,12 +170,12 @@ func _run() -> void:
 				errors.append("Snake Bite accuracy must be the 90% move default")
 			if sheriff != null:
 				var sheriff_data: BattleUnitData = (sheriff as BattleActor).unit_data
-				if sheriff_data.max_hp != 80 or sheriff_data.defense != 2 or sheriff_data.speed != 6 or sheriff_data.base_damage != 13 or sheriff_data.max_bp != 100:
-					errors.append("Sheriff must use HP 80 and the other unchanged player stats")
+				if sheriff_data.max_hp != 80 or sheriff_data.defense != 2 or sheriff_data.speed != 6 or sheriff_data.base_damage != 15 or sheriff_data.max_bp != 100:
+					errors.append("Sheriff must use HP 80 and base damage 15")
 			if deputy != null:
 				var deputy_data: BattleUnitData = (deputy as BattleActor).unit_data
-				if deputy_data.max_hp != 100 or deputy_data.defense != 2 or deputy_data.speed != 6 or deputy_data.base_damage != 13 or deputy_data.max_bp != 100:
-					errors.append("Deputy must use the player default stats")
+				if deputy_data.max_hp != 100 or deputy_data.defense != 2 or deputy_data.speed != 6 or deputy_data.base_damage != 12 or deputy_data.max_bp != 100:
+					errors.append("Deputy must use base damage 12 and the other player default stats")
 			if snake_data == null or snake_data.max_hp != 40 or snake_data.defense != 0 or snake_data.speed != 4 or snake_data.base_damage != 9:
 				errors.append("Snake must use the enemy default stats")
 			if sheriff != null and (not is_equal_approx((sheriff as BattleActor).unit_data.save, 20.0) or not is_equal_approx((sheriff as BattleActor).unit_data.luck, 0.0)):

@@ -49,8 +49,12 @@ func _check_resources(errors: PackedStringArray) -> void:
 	if shoot == null or quick_draw == null or from_hip == null or fan == null:
 		errors.append("Deputy and Sheriff move resources must load")
 		return
-	if not is_equal_approx(quick_draw.damage_multiplier, shoot.damage_multiplier) or quick_draw.cooldown != 0:
-		errors.append("Quick Draw must match Steady Shot damage and have no cooldown")
+	if not is_equal_approx(quick_draw.damage_multiplier, 1.0) or quick_draw.cooldown != 0:
+		errors.append("Quick Draw must use a 1.0 damage multiplier and have no cooldown")
+	if from_hip == null or not is_equal_approx(from_hip.damage_multiplier, 1.0):
+		errors.append("From The Hip must use a 1.0 damage multiplier")
+	if fan == null or not is_equal_approx(fan.damage_multiplier, 0.85):
+		errors.append("Fan The Hammer must use a 0.85 damage multiplier per shot")
 	if quick_draw.animation_name != "SheriffShoot" or from_hip.animation_name != "SheriffShoot" or fan.animation_name != "SheriffShoot":
 		errors.append("All three Deputy moves must play the shoot animation")
 	if quick_draw.minigame_type != "shot_ring" or from_hip.minigame_type != "shot_ring" or fan.minigame_type != "shot_ring":
@@ -111,12 +115,15 @@ func _check_damage(errors: PackedStringArray) -> void:
 	var quick_hit: Dictionary = logic.resolve_hit(attacker, target, quick_draw, 0.0, 0.99, 0.99, 1.0, hit)
 	var hip_hit: Dictionary = logic.resolve_hit(attacker, target, from_hip, 0.0, 0.99, 0.99, 1.0, hit)
 	var fan_hit: Dictionary = logic.resolve_hit(attacker, target, fan, 0.0, 0.99, 0.99, 1.0, hit)
-	if int(quick_hit.get("damage", 0)) != 13:
-		errors.append("Quick Draw must deal 13 damage before Defense")
-	if int(hip_hit.get("damage", 0)) != 17:
-		errors.append("From The Hip must deal 17 damage before Defense")
-	if int(fan_hit.get("damage", 0)) != 9:
-		errors.append("Each Fan The Hammer shot must deal 9 damage before Defense")
+	if int(quick_hit.get("damage", 0)) != 12:
+		errors.append("Quick Draw must deal Deputy base damage 12 before Defense")
+	if int(hip_hit.get("damage", 0)) != 12:
+		errors.append("From The Hip must deal Deputy base damage 12 before Defense")
+	if int(fan_hit.get("damage", 0)) != 11:
+		errors.append("Each Fan The Hammer shot must deal 12 x 0.85, rounded up to 11, before Defense")
+	var perfect_fan: Dictionary = logic.resolve_hit(attacker, target, fan, 0.0, 0.99, 0.99, 1.0, {"guaranteed_hit": true, "base_damage_bonus": 3.0})
+	if int(perfect_fan.get("damage", 0)) != 14:
+		errors.append("A perfect Fan The Hammer shot must add the +3 minigame bonus on top of 11")
 	attacker.free()
 	target.free()
 	logic.free()
@@ -188,8 +195,8 @@ func _check_fan_rings(errors: PackedStringArray) -> void:
 	var finished: int = Time.get_ticks_msec()
 	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 12.0:
 		await process_frame
-	if enemy.current_hp != start_hp - 48:
-		errors.append("Four perfect Fan The Hammer shots must deal the perfect-shot damage for a 9-damage hit")
+	if enemy.current_hp != start_hp - 56:
+		errors.append("Four perfect Fan The Hammer shots must deal 14 damage each")
 	if not deputy.is_move_on_cooldown(fan):
 		errors.append("Fan The Hammer must start its cooldown after the four shots")
 	game.queue_free()
