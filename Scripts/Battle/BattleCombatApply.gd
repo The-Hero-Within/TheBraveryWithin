@@ -65,6 +65,29 @@ func apply_move(
 				target,
 				BattleCombatPopupQueue.applied_status_words(move, result)
 			)
+			_refresh_speed_order_if_needed(target)
+		var passive: Dictionary = BattlePassive.after_hit(
+			attacker,
+			target,
+			result,
+			float(modifiers.get("passive_chance_roll", -1.0))
+		)
+		if bool(passive.get("dazzle", false)):
+			var dazzled: BattleActor = passive.get("status_target") as BattleActor
+			if dazzled != null:
+				await BattleCombatPopupQueue.show_status_words(
+					battle_ui,
+					dazzled,
+					PackedStringArray([BattleStatusCatalog.display_name(BattleDazed.STATUS_ID)])
+				)
 		BattleBraveryCombat.after_hit(attacker, target, result, battle_ui, -1, move, modifiers)
 
 	return {"landed_hit": landed_hit, "any_crit": any_crit}
+
+
+func _refresh_speed_order_if_needed(target: BattleActor) -> void:
+	if target == null or not target.has_status(BattleSlow.STATUS_ID):
+		return
+	var battle: BattleController = get_parent() as BattleController
+	if battle != null and battle.has_method("refresh_turn_order_after_speed_change"):
+		battle.refresh_turn_order_after_speed_change()

@@ -438,6 +438,14 @@ func show_info(text: String) -> void:
 		_set_info_panel_visible(true)
 
 
+func show_passive_info(text: String) -> void:
+	_hide_move_list()
+	_hide_item_list()
+	_set_info_text(text)
+	if _hud_visible:
+		_set_info_panel_visible(true)
+
+
 func listed_move_texts() -> PackedStringArray:
 	if _move_list == null:
 		return PackedStringArray()

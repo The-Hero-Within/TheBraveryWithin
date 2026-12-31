@@ -32,6 +32,8 @@ static func apply(target: BattleActor, move: BattleMoveData, grade: String) -> D
 	}
 	if target == null or move == null or target.unit_data == null or target.is_defeated():
 		return result
+	if BattleBandageUp.is_bandage(move):
+		return BattleBandageUp.apply(target, grade)
 	result["landed"] = true
 	var bravery: int = bravery_for_grade(move, grade)
 	if bravery != 0:

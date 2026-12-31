@@ -272,7 +272,7 @@ func _load_streams() -> void:
 func _uses_sheriff_sounds(actor: BattleActor) -> bool:
 	if actor == null or actor.unit_data == null:
 		return false
-	return actor.unit_data.id == "sheriff" or actor.unit_data.id == "deputy"
+	return actor.unit_data.id == "sheriff" or actor.unit_data.id == "deputy" or actor.unit_data.id == "missy"
 
 
 func _is_snake(actor: BattleActor) -> bool:

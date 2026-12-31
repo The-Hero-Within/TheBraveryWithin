@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BattleMoveData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleMoveData.gd" id="1_knees"]
+
+[resource]
+script = ExtResource("1_knees")
+display_name = "Shoot the Knees"
+animation_name = "SheriffShoot"
+accuracy = 0.8
+damage_multiplier = 1.0
+minigame_type = "shot_ring"
+on_hit_apply_status = "slow"
+on_hit_status_chance = 0.25
+on_hit_status_turns = 2

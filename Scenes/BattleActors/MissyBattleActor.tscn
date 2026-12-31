@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleActor.gd" id="1_missy"]
+[ext_resource type="Resource" path="res://Resources/BattleUnits/Missy.tres" id="2_missy"]
+[ext_resource type="SpriteFrames" path="res://Resources/SheriffFrames.tres" id="3_missy"]
+[ext_resource type="PackedScene" path="res://Scenes/HealthBar.tscn" id="4_missy"]
+
+[node name="MissyBattleActor" type="Sprite2D" groups=["battle_players"]]
+script = ExtResource("1_missy")
+unit_data = ExtResource("2_missy")
+
+[node name="MissySprite" type="AnimatedSprite2D" parent="."]
+modulate = Color(1, 0.84, 0.88, 1)
+position = Vector2(-1, -19)
+sprite_frames = ExtResource("3_missy")
+animation = &"SheriffIdle"
+autoplay = "SheriffIdle"
+
+[node name="HealthBar" parent="." instance=ExtResource("4_missy")]
+position = Vector2(0, 11)

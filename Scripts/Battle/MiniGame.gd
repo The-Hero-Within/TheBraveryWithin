@@ -104,6 +104,13 @@ func _run_timing_bar() -> void:
 	visible = true
 
 
+func complete_perfect() -> void:
+	if not _running:
+		return
+	_cursor_pos = _sweet_start + _sweet_width * 0.5 - CURSOR_WIDTH * 0.5
+	_resolve(false)
+
+
 func _process(delta: float) -> void:
 	if not _running:
 		return

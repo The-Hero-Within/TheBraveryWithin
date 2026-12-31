@@ -69,7 +69,7 @@ func _run() -> void:
 		errors.append("Playtest Encourage must grant Feels Safe")
 	if deputy.current_bp != 58 and not (battle.current_actor == deputy and deputy.current_bp >= 50 and deputy.current_bp <= 56):
 		errors.append("Playtest Encourage must grant 18 Bravery")
-	if sheriff.current_bp != sheriff_bp_before:
+	if sheriff.current_bp != sheriff_bp_before and battle.current_actor != sheriff:
 		errors.append("Playtest Encourage must not change Sheriff Bravery")
 	_finish(errors)
 

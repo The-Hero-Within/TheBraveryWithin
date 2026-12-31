@@ -24,6 +24,7 @@ func _run() -> void:
 	_check_snake_scene(errors)
 	_check_player_scene("res://Scenes/BattleActors/SheriffBattleActor.tscn", "SheriffSprite", errors)
 	_check_player_scene("res://Scenes/BattleActors/DeputyBattleActor.tscn", "DeputySprite", errors)
+	_check_player_scene("res://Scenes/BattleActors/MissyBattleActor.tscn", "MissySprite", errors)
 
 	if UILayoutConstants.BATTLE_SPRITE_SCALE != 1.0:
 		errors.append("Sheriff and Deputy must stay at native size so camera zoom supplies the 2x art scale")
@@ -136,6 +137,11 @@ func _check_live_actors(errors: PackedStringArray) -> void:
 	_check_live_sprite(game.get_node_or_null("Snake") as BattleActor, "SnakeIdle", 32, 2.0, errors, "Intro Snake")
 	_check_live_sprite(game.get_node_or_null("Sheriff") as BattleActor, "SheriffIdle", 64, 1.0, errors, "Sheriff")
 	_check_live_sprite(game.get_node_or_null("Deputy") as BattleActor, "SheriffIdle", 64, 1.0, errors, "Deputy")
+	_check_live_sprite(game.get_node_or_null("Missy") as BattleActor, "SheriffIdle", 64, 1.0, errors, "Missy")
+	var missy_actor: BattleActor = game.get_node_or_null("Missy") as BattleActor
+	var missy_sprite: AnimatedSprite2D = missy_actor.get_sprite() if missy_actor != null else null
+	if missy_sprite == null or missy_sprite.modulate.r < 0.95 or missy_sprite.modulate.g > 0.90 or missy_sprite.modulate.b < 0.80:
+		errors.append("Missy must use the Sheriff sprite tinted slightly pink")
 
 	await _check_spawned_actor("res://Scenes/BattleActors/CoyoteBattleActor.tscn", "CoyoteIdle", 16, 4.0, errors, "Coyote")
 	await _check_spawned_actor("res://Scenes/BattleActors/BuzzardBattleActor.tscn", "BuzzardIdle", 16, 4.0, errors, "Buzzard")

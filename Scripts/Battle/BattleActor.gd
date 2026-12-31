@@ -11,6 +11,7 @@ var display_label: String = ""
 
 var active_statuses: Array[String] = []
 var status_turns: Dictionary = {}
+var status_fresh: Dictionary = {}
 var afraid_sources: Array[String] = []
 var speed_bonus: int = 0
 var speed_bonus_turns: int = 0
@@ -84,7 +85,7 @@ func is_defeated() -> bool:
 
 func effective_speed() -> int:
 	var base_speed: int = unit_data.speed if unit_data != null else 1
-	return max(base_speed + speed_bonus, 1)
+	return BattleSlow.apply_to_speed(self, max(base_speed + speed_bonus, 1))
 
 
 func apply_speed_bonus(bonus: int, turns: int) -> void:
@@ -204,18 +205,22 @@ func set_status_turns(status: String, turns: int) -> void:
 	else:
 		active_statuses.append(status)
 	status_turns[status] = remaining
+	if status == BattleSlow.STATUS_ID or status == BattleDazed.STATUS_ID:
+		status_fresh[status] = true
 	refresh_status_display()
 
 
 func clear_status(status: String) -> void:
 	active_statuses.erase(status)
 	status_turns.erase(status)
+	status_fresh.erase(status)
 	refresh_status_display()
 
 
 func clear_all_statuses() -> void:
 	active_statuses.clear()
 	status_turns.clear()
+	status_fresh.clear()
 	afraid_sources.clear()
 	refresh_status_display()
 
@@ -224,6 +229,9 @@ func tick_status_timers() -> PackedStringArray:
 	var expired: PackedStringArray = []
 	for status in active_statuses.duplicate():
 		if status == BattleStatusCatalog.AFRAID or status == BattleStatusCatalog.TERRIFIED:
+			continue
+		if bool(status_fresh.get(status, false)):
+			status_fresh[status] = false
 			continue
 		var remaining: int = status_remaining(status) - 1
 		if remaining <= 0:

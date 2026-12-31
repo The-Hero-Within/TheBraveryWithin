@@ -423,6 +423,10 @@ func recalculate_turn_order() -> void:
 	_refresh_turn_times()
 
 
+func refresh_turn_order_after_speed_change() -> void:
+	_recalculate_turn_order_keeping_current()
+
+
 func _recalculate_turn_order_keeping_current() -> void:
 	var acting: BattleActor = current_actor
 	turn_order = BattleTurnOrder.build_cycle(player_actors + enemy_actors, _turn_random_ranks)
@@ -455,6 +459,9 @@ func begin_turn() -> void:
 		_recalculate_turn_order_keeping_current()
 	BattleFearApply.apply_terror_to_party(player_actors, enemy_actors, battle_ui)
 	var status_tick: Dictionary = BattleStatusTick.start_of_turn(actor)
+	var expired: PackedStringArray = status_tick.get("expired", PackedStringArray())
+	if expired.has(BattleSlow.STATUS_ID):
+		_recalculate_turn_order_keeping_current()
 	var bleed_damage: int = int(status_tick.get("bleeding_damage", 0))
 	if bleed_damage > 0 and battle_ui != null:
 		battle_ui.show_damage(actor, {"damage": bleed_damage})
@@ -656,6 +663,14 @@ func _apply_buff_move(attacker: BattleActor, target: BattleActor, move: BattleMo
 		battle_ui.refresh_actor_status(target)
 		if int(applied.get("bravery_gained", 0)) != 0:
 			battle_ui.show_status_word(target, "+%d Bravery" % int(applied.get("bravery_gained", 0)))
+		if int(applied.get("healed", 0)) != 0:
+			battle_ui.show_status_word(target, "+%d HP" % int(applied.get("healed", 0)))
+		var cleansed: PackedStringArray = applied.get("cleansed", PackedStringArray())
+		if not cleansed.is_empty():
+			var cleanse_words: PackedStringArray = []
+			for status_id in cleansed:
+				cleanse_words.append(BattleStatusCatalog.display_name(str(status_id)))
+			await BattleCombatPopupQueue.show_status_words(battle_ui, target, cleanse_words)
 		if bool(applied.get("status_applied", false)):
 			await BattleCombatPopupQueue.show_status_words(
 				battle_ui,
@@ -780,6 +795,9 @@ func _on_flee_pressed() -> void:
 
 func _on_move_chosen(move: BattleMoveData) -> void:
 	if current_actor != null and current_actor.is_move_on_cooldown(move):
+		return
+	if BattlePassive.is_passive_move(move):
+		battle_ui.show_passive_info(BattlePassive.description_for(move))
 		return
 	selected_move = move
 	selected_item = null

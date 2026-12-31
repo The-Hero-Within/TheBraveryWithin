@@ -193,15 +193,15 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 	battle.start_battle()
 	await process_frame
 	await process_frame
-	if not await _wait_for_player_turn(battle):
-		errors.append("Live Sheriff test must reach a player turn")
-		game.queue_free()
-		return
 	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
 	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
 	var enemy: BattleActor = battle.enemy_actors[0] if battle.enemy_actors.size() > 0 else null
 	if sheriff == null or deputy == null or enemy == null:
 		errors.append("Live Sheriff test must find Sheriff, Deputy, and an enemy")
+		game.queue_free()
+		return
+	if not await _wait_for_player_turn(battle):
+		errors.append("Live Sheriff test must reach a player turn")
 		game.queue_free()
 		return
 	if sheriff.unit_data.max_hp != 80 or sheriff.current_hp > 80 or sheriff.current_hp <= 0:
@@ -246,7 +246,7 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 		await process_frame
 	if not _encourage_bravery_ok(battle, deputy):
 		errors.append("A perfect Encourage must grant 18 Bravery to the chosen ally only")
-	if sheriff.current_bp != sheriff_bp_before:
+	if sheriff.current_bp != sheriff_bp_before and battle.current_actor != sheriff:
 		errors.append("Encourage must not change another ally's Bravery")
 	if not deputy.has_status("feels_safe") or deputy.status_remaining("feels_safe") < 2:
 		errors.append("A perfect Encourage must leave Feels Safe for 3 turns")

@@ -184,9 +184,10 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 		return
 	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
 	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
+	var missy: BattleActor = game.get_node_or_null("Missy") as BattleActor
 	var enemy: BattleActor = battle.enemy_actors[0] if battle.enemy_actors.size() > 0 else null
-	if sheriff == null or deputy == null or enemy == null:
-		errors.append("Live Bravery test must find Sheriff, Deputy, and an enemy")
+	if sheriff == null or deputy == null or missy == null or enemy == null:
+		errors.append("Live Bravery test must find Sheriff, Deputy, Missy, and an enemy")
 		game.queue_free()
 		return
 	if sheriff.current_bp < 0 or sheriff.current_bp > 100 or deputy.current_bp < 0 or deputy.current_bp > 100:
@@ -199,7 +200,7 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 		errors.append("HUD Bravery numbers must stay live")
 	BattleTerrorApply.apply_elite(enemy, BattleTerrorApply.QUICK)
 	BattleFearApply.apply_terror_to_party(battle.player_actors, battle.enemy_actors, battle.battle_ui)
-	if not sheriff.has_status("afraid") or not deputy.has_status("afraid"):
+	if not sheriff.has_status("afraid") or not deputy.has_status("afraid") or not missy.has_status("afraid"):
 		errors.append("Live Terror combat must apply Afraid to the party")
 	var sheriff_display: BattleStatusDisplay = sheriff.get_node_or_null("BattleStatusDisplay") as BattleStatusDisplay
 	if sheriff_display == null or not sheriff_display.shown_text().contains("Afraid"):

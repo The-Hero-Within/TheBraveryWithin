@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BattleUnitData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleMoveData.gd" id="1_msmv"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleUnitData.gd" id="2_msun"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/ShootTheKnees.tres" id="3_knees"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/BandageUp.tres" id="4_bandg"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/Dazzle.tres" id="5_dazzl"]
+
+[resource]
+script = ExtResource("2_msun")
+id = "missy"
+display_name = "Missy"
+unit_type = "Support"
+max_hp = 75
+max_bp = 100
+speed = 8
+idle_animation = "SheriffIdle"
+base_damage = 8
+defense = 1
+crit_chance = 0.05
+weak_chance = 0.1
+crit_multiplier = 1.25
+weak_hit_multiplier = 0.5
+resistance = 0.0
+dodge_chance = 0.0
+luck = 0.0
+save = 20.0
+moves = Array[ExtResource("1_msmv")]([ExtResource("3_knees"), ExtResource("4_bandg"), ExtResource("5_dazzl")])

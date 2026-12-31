@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://b32v6uvujyccb" path="res://Scripts/Battle/TurnIndicator.gd" id="14_turnind"]
 [ext_resource type="PackedScene" uid="uid://cs4ifh2iixfa5" path="res://Scenes/BattleActors/SheriffBattleActor.tscn" id="15_shrf"]
 [ext_resource type="PackedScene" uid="uid://by1biy2j5do02" path="res://Scenes/BattleActors/DeputyBattleActor.tscn" id="16_dpty"]
+[ext_resource type="PackedScene" path="res://Scenes/BattleActors/MissyBattleActor.tscn" id="29_missy"]
 [ext_resource type="Script" uid="uid://dkxvnkh5chjgi" path="res://Scripts/Arcade/ArcadeRunCoordinator.gd" id="17_coord"]
 [ext_resource type="PackedScene" uid="uid://b6qfuupvrq5i3" path="res://Scenes/GameOverUI.tscn" id="18_gover"]
 [ext_resource type="Script" uid="uid://bgsmb3tn4uwct" path="res://Scripts/Battle/BattleCameraRig.gd" id="19_camrig"]
@@ -45,6 +46,9 @@ position = Vector2(32, 229)
 
 [node name="Deputy" parent="." unique_id=1690507656 instance=ExtResource("16_dpty")]
 position = Vector2(-26, 279)
+
+[node name="Missy" parent="." instance=ExtResource("29_missy")]
+position = Vector2(182, 296)
 
 [node name="Snake" parent="." unique_id=1729759981 instance=ExtResource("9_hve3p")]
 position = Vector2(-40, 334)

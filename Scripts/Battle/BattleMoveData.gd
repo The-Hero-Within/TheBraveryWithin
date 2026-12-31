@@ -2,6 +2,7 @@ extends Resource
 class_name BattleMoveData
 
 @export var display_name: String = "Move"
+@export var description: String = ""
 @export var animation_name: String = ""
 
 @export var damage_multiplier: float = 1.0
@@ -14,8 +15,10 @@ class_name BattleMoveData
 @export var uses_accuracy: bool = true
 ## Teammate buffs, heals, and damage always land unless a move turns this off.
 @export var always_lands: bool = false
-## "attack" or "buff"
+## "attack", "buff", or "passive"
 @export var move_kind: String = "attack"
+@export var is_passive: bool = false
+@export var passive_id: String = ""
 @export_range(0.0, 1.0, 0.01) var crit_chance_bonus: float = 0.0
 ## Unset (-1) uses unit crit chance plus crit_chance_bonus.
 @export var crit_chance: float = -1.0
@@ -55,5 +58,9 @@ func is_buff() -> bool:
 	return move_kind.strip_edges() == "buff"
 
 
+func is_passive_move() -> bool:
+	return is_passive or move_kind.strip_edges() == "passive"
+
+
 func lands_without_accuracy() -> bool:
-	return is_buff() or always_lands or not target_enemies or not uses_accuracy
+	return is_buff() or is_passive_move() or always_lands or not target_enemies or not uses_accuracy

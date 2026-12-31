@@ -8,6 +8,8 @@ const FEELS_SAFE := "feels_safe"
 const AFRAID := "afraid"
 const TERRIFIED := "terrified"
 const BURNING := "burning"
+const SLOW := "slow"
+const DAZED := "dazed"
 
 const PATHS := {
 	BLEEDING: "res://Resources/BattleStatuses/Bleeding.tres",
@@ -15,6 +17,8 @@ const PATHS := {
 	AFRAID: "res://Resources/BattleStatuses/Afraid.tres",
 	TERRIFIED: "res://Resources/BattleStatuses/Terrified.tres",
 	BURNING: "res://Resources/BattleStatuses/Burning.tres",
+	SLOW: "res://Resources/BattleStatuses/Slow.tres",
+	DAZED: "res://Resources/BattleStatuses/Dazed.tres",
 }
 
 

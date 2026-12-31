@@ -26,6 +26,7 @@ func true_hit_chance(
 	var accuracy: float = 0.90
 	if move != null:
 		accuracy = percent_chance(move.accuracy)
+	accuracy = BattleDazed.apply_to_accuracy(_attacker, accuracy)
 	return clampf(accuracy + accuracy_bonus, 0.01, 0.99)
 
 

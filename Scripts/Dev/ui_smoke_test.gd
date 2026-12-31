@@ -102,6 +102,7 @@ func _run() -> void:
 				errors.append("BattleCameraS must stay at saved (292, 303)")
 			var sheriff: Node2D = game.get_node_or_null("Sheriff") as Node2D
 			var deputy: Node2D = game.get_node_or_null("Deputy") as Node2D
+			var missy: Node2D = game.get_node_or_null("Missy") as Node2D
 			var snake: Node2D = game.get_node_or_null("Snake") as Node2D
 			if snake == null or snake.position.distance_to(Vector2(-40, 334)) > 0.5:
 				errors.append("Snake position must stay at saved (-40, 334)")
@@ -125,6 +126,8 @@ func _run() -> void:
 				errors.append("Sheriff must stand on PlayerPoint1")
 			if deputy != null and deputy.position.distance_to(Vector2(238, 252)) > 0.5:
 				errors.append("Deputy must stand on PlayerPoint2")
+			if missy != null and missy.position.distance_to(Vector2(182, 296)) > 0.5:
+				errors.append("Missy must stand on PlayerPoint3")
 			bc.battle_ui.set_battle_hud_visible(true)
 			bc.battle_ui.show_main_menu()
 			bc.battle_ui.set_combat_chrome_visible(false)
@@ -152,6 +155,8 @@ func _run() -> void:
 				errors.append("Runtime must keep Sheriff on PlayerPoint1")
 			if deputy != null and deputy.position.distance_to(Vector2(238, 252)) > 0.5:
 				errors.append("Runtime must keep Deputy on PlayerPoint2")
+			if missy != null and missy.position.distance_to(Vector2(182, 296)) > 0.5:
+				errors.append("Runtime must keep Missy on PlayerPoint3")
 			if bc.enemy_actors.size() < 2:
 				errors.append("Desert wave 1 must spawn a tier 1 template with at least 2 enemies")
 			elif bc.enemy_actors[0].position.distance_to(Vector2(377, 229)) > 0.5:
@@ -176,12 +181,20 @@ func _run() -> void:
 				var deputy_data: BattleUnitData = (deputy as BattleActor).unit_data
 				if deputy_data.max_hp != 100 or deputy_data.defense != 2 or deputy_data.speed != 6 or deputy_data.base_damage != 12 or deputy_data.max_bp != 100:
 					errors.append("Deputy must use base damage 12 and the other player default stats")
+			if missy != null:
+				var missy_data: BattleUnitData = (missy as BattleActor).unit_data
+				if missy_data.max_hp != 75 or missy_data.defense != 1 or missy_data.speed != 8 or missy_data.base_damage != 8 or missy_data.max_bp != 100:
+					errors.append("Missy must use HP 75, Defense 1, Speed 8, and base damage 8")
+				if not is_equal_approx(missy_data.crit_chance, 0.05):
+					errors.append("Missy must use 5% crit chance")
 			if snake_data == null or snake_data.max_hp != 40 or snake_data.defense != 0 or snake_data.speed != 4 or snake_data.base_damage != 9:
 				errors.append("Snake must use the enemy default stats")
 			if sheriff != null and (not is_equal_approx((sheriff as BattleActor).unit_data.save, 20.0) or not is_equal_approx((sheriff as BattleActor).unit_data.luck, 0.0)):
 				errors.append("Sheriff must use hidden Save 20 and Luck 0")
 			if deputy != null and (not is_equal_approx((deputy as BattleActor).unit_data.save, 20.0) or not is_equal_approx((deputy as BattleActor).unit_data.luck, 0.0)):
 				errors.append("Deputy must use hidden Save 20 and Luck 0")
+			if missy != null and (not is_equal_approx((missy as BattleActor).unit_data.save, 20.0) or not is_equal_approx((missy as BattleActor).unit_data.luck, 0.0)):
+				errors.append("Missy must use hidden Save 20 and Luck 0")
 			if snake_data == null or not is_equal_approx(snake_data.save, 0.0) or not is_equal_approx(snake_data.luck, 0.0):
 				errors.append("Snake must use hidden Save 0 and Luck 0")
 			if sheriff != null and not is_equal_approx((sheriff as BattleActor).unit_data.dodge_chance, 25.0):
@@ -218,11 +231,14 @@ func _run() -> void:
 				errors.append("Red health bar indicator must stay unchanged")
 			var sheriff_bp: Polygon2D = sheriff.get_node_or_null("HealthBar/BpFill") as Polygon2D if sheriff != null else null
 			var deputy_bp: Polygon2D = deputy.get_node_or_null("HealthBar/BpFill") as Polygon2D if deputy != null else null
+			var missy_bp: Polygon2D = missy.get_node_or_null("HealthBar/BpFill") as Polygon2D if missy != null else null
 			var enemy_bp: Polygon2D = first_enemy.get_node_or_null("HealthBar/BpFill") as Polygon2D if first_enemy != null else null
 			if sheriff_bp == null or not sheriff_bp.visible or sheriff_bp.color.b < 0.7:
 				errors.append("Friendly Sheriff must show a blue BP bar under the red health bar")
 			if deputy_bp == null or not deputy_bp.visible or deputy_bp.color.b < 0.7:
 				errors.append("Friendly Deputy must show a blue BP bar under the red health bar")
+			if missy_bp == null or not missy_bp.visible or missy_bp.color.b < 0.7:
+				errors.append("Friendly Missy must show a blue BP bar under the red health bar")
 			if enemy_bp != null and enemy_bp.visible:
 				errors.append("Enemy units must not show a world BP bar")
 			var wait_player_turn: int = 0
@@ -279,6 +295,8 @@ func _run() -> void:
 				errors.append("Sheriff must display Type: Deadeye")
 			if deputy != null and BattleUnitTypes.type_display(deputy as BattleActor) != "Type: Gunslinger":
 				errors.append("Deputy must display Type: Gunslinger")
+			if missy != null and BattleUnitTypes.type_display(missy as BattleActor) != "Type: Support":
+				errors.append("Missy must display Type: Support")
 			if snake_data == null or snake_data.unit_type != "Reptile":
 				errors.append("Snake must display Type: Reptile")
 			bc.menu_mode = "inspect"
