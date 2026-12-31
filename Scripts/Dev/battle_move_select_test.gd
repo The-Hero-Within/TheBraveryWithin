@@ -98,12 +98,16 @@ func _check_description_list(errors: PackedStringArray) -> void:
 		errors.append("A move on cooldown must stay listed with its remaining turns")
 	var ready_line: Label = ui.get_node_or_null("HudRoot/MoveList/MoveLines/MoveLine1") as Label
 	var cooled_line: Label = ui.get_node_or_null("HudRoot/MoveList/MoveLines/MoveLine2") as Label
-	if ready_line == null or ready_line.label_settings == null or not ready_line.label_settings.font_color.is_equal_approx(Color("#705c4e")):
-		errors.append("A ready move must use default fill #705c4e")
+	if ready_line == null or ready_line.label_settings == null or not ready_line.label_settings.font_color.is_equal_approx(Color("#b4947d")):
+		errors.append("A ready move must use fill #b4947d")
+	elif not ready_line.modulate.is_equal_approx(Color(0.62, 0.62, 0.62, 1.0)):
+		errors.append("A ready move must use the old cooldown grey modulate 0.62")
 	elif ready_line.label_settings.shadow_color != Color("#594235") or ready_line.label_settings.outline_size != 0:
 		errors.append("A ready move must keep shadow #594235 and outline 0")
 	if cooled_line == null or cooled_line.label_settings == null or not cooled_line.label_settings.font_color.is_equal_approx(Color("#b4947d")):
 		errors.append("A move on cooldown must use fill #b4947d")
+	elif not cooled_line.modulate.is_equal_approx(Color.WHITE):
+		errors.append("A move on cooldown must not keep the grey modulate")
 	elif cooled_line.label_settings.shadow_color != Color("#594235") or cooled_line.label_settings.outline_size != 0:
 		errors.append("A cooldown move must keep shadow #594235 and outline 0")
 	chosen.clear()

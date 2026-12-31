@@ -79,9 +79,11 @@ func spawn_wave_number(parent: Node, wave_number: int, place_on_markers: bool = 
 					actor.current_hp = actor.unit_data.max_hp
 					actor.current_bp = actor.unit_data.max_bp
 			if placed.size() >= enemy_scenes.size() and enemy_scenes.size() > 0:
+				_apply_enemy_display_labels(parent)
 				_apply_terror(parent)
 				return
 			_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, placed.size(), wave_number, place_on_markers)
+			_apply_enemy_display_labels(parent)
 			_apply_terror(parent)
 			return
 
@@ -89,6 +91,7 @@ func spawn_wave_number(parent: Node, wave_number: int, place_on_markers: bool = 
 		clear_all_enemies()
 
 	_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, 0, wave_number, place_on_markers)
+	_apply_enemy_display_labels(parent)
 	_apply_terror(parent)
 
 
@@ -121,8 +124,6 @@ func _spawn_enemy_scenes(
 			if actor.unit_data != null:
 				actor.current_hp = actor.unit_data.max_hp
 				actor.current_bp = actor.unit_data.max_bp
-				if enemy_scenes.size() > 1:
-					actor.display_label = actor.unit_data.display_name + " " + char(64 + i)
 				actor.refresh_health_bar()
 
 
@@ -160,6 +161,41 @@ func clear_all_enemies() -> void:
 		if enemy is BattleActor:
 			actor_will_be_cleared.emit(enemy as BattleActor)
 		enemy.queue_free()
+
+
+func _apply_enemy_display_labels(parent: Node) -> void:
+	## Show each enemy's name. Duplicate names keep A/B/C so two Snakes stay distinct.
+	var enemies: Array[BattleActor] = _wave_enemies(parent)
+	var counts: Dictionary = {}
+	for actor in enemies:
+		if actor.unit_data == null:
+			continue
+		var unit_name: String = actor.unit_data.display_name
+		counts[unit_name] = int(counts.get(unit_name, 0)) + 1
+	var seen: Dictionary = {}
+	for actor in enemies:
+		if actor.unit_data == null:
+			continue
+		var unit_name: String = actor.unit_data.display_name
+		if int(counts.get(unit_name, 0)) <= 1:
+			actor.display_label = ""
+		else:
+			var index: int = int(seen.get(unit_name, 0)) + 1
+			seen[unit_name] = index
+			actor.display_label = unit_name + " " + char(64 + index)
+		actor.refresh_health_bar()
+
+
+func _wave_enemies(parent: Node) -> Array[BattleActor]:
+	var enemies: Array[BattleActor] = []
+	if parent == null:
+		return enemies
+	for child in parent.get_children():
+		if child == null or child.is_queued_for_deletion():
+			continue
+		if child is BattleActor and child.is_in_group("battle_enemies"):
+			enemies.append(child as BattleActor)
+	return enemies
 
 
 func _apply_terror(parent: Node) -> void:
