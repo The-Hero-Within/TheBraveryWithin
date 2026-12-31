@@ -41,7 +41,7 @@ func _ensure_label() -> void:
 	var settings := LabelSettings.new()
 	settings.font = ThemeDB.fallback_font
 	settings.font_size = BraveryUITypography.PLACEHOLDER_FONT_SIZE
-	settings.font_color = Color("#b4947d")
+	settings.font_color = BraveryUITypography.FILL
 	settings.shadow_color = Color("#594235")
 	settings.shadow_offset = Vector2(1, 1)
 	settings.outline_size = 0

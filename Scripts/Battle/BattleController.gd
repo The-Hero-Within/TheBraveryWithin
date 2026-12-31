@@ -605,7 +605,7 @@ func use_move(
 		minigame_success = bool(applied.get("minigame_success", false))
 		perfect_minigame = bool(applied.get("perfect", false))
 		_record_combo_attack(minigame_success, applied, perfect_minigame)
-		attacker.start_move_cooldown(move, not is_combo)
+		_start_move_cooldown_if_manual(attacker, move, is_combo)
 		await _finish_move(attacker, target, move, applied)
 		return
 	if player_attack_minigame:
@@ -615,7 +615,7 @@ func use_move(
 			BattleBraveryCombat.friendly_timeout_miss(attacker, battle_ui)
 			await get_tree().create_timer(0.25).timeout
 			_record_combo_attack(false, {"landed_hit": false, "any_crit": false}, false)
-			attacker.start_move_cooldown(move, not is_combo)
+			_start_move_cooldown_if_manual(attacker, move, is_combo)
 			if battle_active:
 				next_turn()
 			return
@@ -653,8 +653,14 @@ func use_move(
 		)
 	_record_combo_attack(minigame_success, applied, perfect_minigame)
 
-	attacker.start_move_cooldown(move, not is_combo)
+	_start_move_cooldown_if_manual(attacker, move, is_combo)
 	await _finish_move(attacker, target, move, applied)
+
+
+func _start_move_cooldown_if_manual(attacker: BattleActor, move: BattleMoveData, is_combo: bool) -> void:
+	if attacker == null or move == null or is_combo:
+		return
+	attacker.start_move_cooldown(move, true)
 
 
 func _apply_buff_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, grade: String) -> Dictionary:

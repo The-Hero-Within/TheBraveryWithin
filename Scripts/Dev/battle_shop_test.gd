@@ -151,8 +151,8 @@ func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
 		errors.append("The shop description box must show a Done button")
 	elif done_label.label_settings == null or done_label.label_settings.font == null:
 		errors.append("Done must use the Aseprite description font")
-	elif not done_label.label_settings.font_color.is_equal_approx(Color("#b4947d")):
-		errors.append("Done must use fill #b4947d")
+	elif not done_label.label_settings.font_color.is_equal_approx(Color("#705c4e")):
+		errors.append("Done must use fill #705c4e")
 	elif done_label.label_settings.outline_size != 0:
 		errors.append("Done must not cover the fill with an outline")
 	elif not done_label.label_settings.shadow_color.is_equal_approx(Color("#594235")):

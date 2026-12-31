@@ -7,9 +7,11 @@ const THEME_PATH: String = "res://Assets/UI/bravery_ui_theme.tres"
 
 ## Sampled from UI_buttons_Attack.png / UI_buttons_items.png (58×23).
 ## Box border #361d19 @(0,0); box bg #6e5442 @(25,5); outline #4a2e22 @(20,9).
-## Default text: light cream fill #b4947d over dark brown shadow #594235.
+## Default text: the former cooldown-move fill #705c4e over dark brown shadow #594235.
+## Cooldown-move text uses the former default fill #b4947d.
 ## Outline size is 0 so a 1 px outline cannot cover the 7 px Aseprite glyphs.
-const FILL: Color = Color("#b4947d")
+const FILL: Color = Color("#705c4e")
+const COOLDOWN_FILL: Color = Color("#b4947d")
 const OUTLINE: Color = Color("#4a2e22")
 const SHADOW: Color = Color("#594235")
 

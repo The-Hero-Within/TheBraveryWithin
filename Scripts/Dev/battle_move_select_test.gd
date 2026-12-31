@@ -96,6 +96,16 @@ func _check_description_list(errors: PackedStringArray) -> void:
 	var cooled_listed: PackedStringArray = ui.listed_move_texts()
 	if cooled_listed.size() != 2 or cooled_listed[1] != "2. From The Hip  CD 1":
 		errors.append("A move on cooldown must stay listed with its remaining turns")
+	var ready_line: Label = ui.get_node_or_null("HudRoot/MoveList/MoveLines/MoveLine1") as Label
+	var cooled_line: Label = ui.get_node_or_null("HudRoot/MoveList/MoveLines/MoveLine2") as Label
+	if ready_line == null or ready_line.label_settings == null or not ready_line.label_settings.font_color.is_equal_approx(Color("#705c4e")):
+		errors.append("A ready move must use default fill #705c4e")
+	elif ready_line.label_settings.shadow_color != Color("#594235") or ready_line.label_settings.outline_size != 0:
+		errors.append("A ready move must keep shadow #594235 and outline 0")
+	if cooled_line == null or cooled_line.label_settings == null or not cooled_line.label_settings.font_color.is_equal_approx(Color("#b4947d")):
+		errors.append("A move on cooldown must use fill #b4947d")
+	elif cooled_line.label_settings.shadow_color != Color("#594235") or cooled_line.label_settings.outline_size != 0:
+		errors.append("A cooldown move must keep shadow #594235 and outline 0")
 	chosen.clear()
 	ui.click_listed_move(1)
 	await process_frame
