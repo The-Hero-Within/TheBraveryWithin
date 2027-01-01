@@ -52,5 +52,6 @@ static func _refresh(actor: BattleActor, battle_ui: BattleUI = null) -> void:
 	if actor == null:
 		return
 	actor.refresh_health_bar()
+	actor.refresh_rest_pose()
 	if battle_ui != null:
 		battle_ui.refresh_actor_status(actor)

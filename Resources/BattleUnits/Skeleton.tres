@@ -12,6 +12,7 @@ unit_type = "Undead"
 tier = 2
 max_hp = 55
 speed = 4
+idle_animation = "SkeletonIdle"
 base_damage = 9
 defense = 0
 crit_chance = 0.07

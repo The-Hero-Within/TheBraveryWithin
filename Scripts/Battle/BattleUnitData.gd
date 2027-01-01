@@ -17,9 +17,17 @@ class_name BattleUnitData
 ## Visible player Fear. Empty keeps the current --- placeholder.
 @export var fear: String = ""
 
-# Optional explicit idle animation. If empty, BattleActor falls back to
-# "<display_name>Idle", then "Idle", then the first animation found.
+# Animation names on this unit's SpriteFrames. Empty means the sheet does not
+# have that pose yet, and battle keeps the current fallback.
+# Idle falls back to "Idle", then the first animation found.
+# Walk falls back to "SheriffWalk", then "Walk", then idle.
 @export var idle_animation: String = ""
+@export var walk_animation: String = ""
+@export var damage_animation: String = ""
+@export var death_animation: String = ""
+## Friendlies only. Loops in place of idle while Bravery is 0.
+## The sheet draws the shake and the slightly blue color. Battle does not add either.
+@export var scared_animation: String = ""
 @export var base_damage: int = 10
 @export var defense: int = 0
 

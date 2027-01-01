@@ -371,6 +371,8 @@ func _restore_revived_player(actor: BattleActor) -> void:
 	if last_fallen_player == actor:
 		last_fallen_player = null
 	actor.visible = true
+	actor.clear_death_hold()
+	actor.play_idle()
 	actor.refresh_health_bar()
 
 
@@ -787,12 +789,22 @@ func _resolve_defeated_actor(target: BattleActor) -> void:
 			target,
 			int(rewards.get("gold", 0))
 		)
-	await get_tree().create_timer(0.45, false).timeout
+	var played_death: bool = await target.play_death()
+	if played_death:
+		target.hold_death_frame()
+	else:
+		await get_tree().create_timer(0.45, false).timeout
 	if target.is_in_group("battle_players"):
 		last_fallen_player = target
 	player_actors.erase(target)
 	enemy_actors.erase(target)
 	turn_times.erase(target)
+	_hide_defeated_actor(target)
+
+
+func _hide_defeated_actor(target: BattleActor) -> void:
+	if target == null:
+		return
 	target.visible = false
 
 	if enemy_actors.is_empty():

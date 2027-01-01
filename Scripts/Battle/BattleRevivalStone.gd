@@ -33,6 +33,7 @@ static func apply(target: BattleActor) -> Dictionary:
 	target.current_hp = target.unit_data.max_hp
 	BattleBravery.fill(target)
 	target.visible = true
+	target.clear_death_hold()
 	target.play_idle()
 	target.refresh_health_bar()
 	return {"used": true, "speed_changed": false, "reason": "", "revived": target}

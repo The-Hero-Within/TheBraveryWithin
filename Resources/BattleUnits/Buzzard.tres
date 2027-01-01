@@ -12,6 +12,7 @@ unit_type = "Avian"
 tier = 2
 max_hp = 42
 speed = 4
+idle_animation = "BuzzardIdle"
 base_damage = 6
 defense = 3
 crit_chance = 0.15

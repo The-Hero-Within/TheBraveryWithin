@@ -19,16 +19,24 @@ var speed_bonus_fresh: bool = false
 var _move_cooldowns: Dictionary = {}
 var _combo_blocked_moves: Array = []
 var _status_display: BattleStatusDisplay
+var _pose_token: int = 0
+var _death_holding: bool = false
+var _paused_sprite: bool = false
 
 
 func _ready() -> void:
 	_apply_battle_sprite_scale()
+	_ensure_animation_hooks()
 	if unit_data == null:
 		push_warning(name + " has no BattleUnitData assigned.")
 		return
 	current_hp = unit_data.max_hp
 	current_bp = unit_data.max_bp
 	refresh_health_bar()
+
+
+func _process(_delta: float) -> void:
+	_sync_animation_pause()
 
 
 func _apply_battle_sprite_scale() -> void:
@@ -124,21 +132,21 @@ func get_sprite() -> AnimatedSprite2D:
 
 
 func play_idle() -> void:
-	var sprite := get_sprite()
-	if sprite == null:
+	if _death_holding:
 		return
-	var idle: StringName = get_idle_animation_name()
-	if idle != StringName(""):
-		sprite.play(idle)
+	_play_rest_pose()
 
 
 func play_walk() -> void:
 	var sprite := get_sprite()
 	if sprite == null or sprite.sprite_frames == null:
 		return
+	if _death_holding:
+		return
 	sprite.flip_h = false
 	var walk: StringName = get_walk_animation_name()
 	if walk != StringName(""):
+		_pose_token += 1
 		sprite.play(walk)
 		return
 	play_idle()
@@ -148,12 +156,8 @@ func get_walk_animation_name() -> StringName:
 	var sprite := get_sprite()
 	if sprite == null or sprite.sprite_frames == null:
 		return StringName("")
-	if unit_data != null and unit_data.display_name == "Sheriff" and sprite.sprite_frames.has_animation("SheriffWalkRight"):
-		return StringName("SheriffWalkRight")
-	if unit_data != null:
-		var named_walk := StringName(unit_data.display_name + "Walk")
-		if sprite.sprite_frames.has_animation(named_walk):
-			return named_walk
+	if unit_data != null and unit_data.walk_animation != "" and sprite.sprite_frames.has_animation(unit_data.walk_animation):
+		return StringName(unit_data.walk_animation)
 	if sprite.sprite_frames.has_animation("SheriffWalk"):
 		return StringName("SheriffWalk")
 	if sprite.sprite_frames.has_animation("Walk"):
@@ -170,18 +174,232 @@ func is_walking() -> bool:
 
 
 # Plays the move's animation once, waits for it to finish, then returns to
-# idle. Falls back to a short pause when the animation is missing.
+# idle or scared. Falls back to a short pause when the animation is missing.
 func play_move_animation(move: BattleMoveData) -> void:
 	var sprite := get_sprite()
 	if sprite == null or move == null or move.animation_name == "" or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(move.animation_name):
-		await get_tree().create_timer(0.35, false).timeout
+		await wait_battle_seconds(0.35)
 		return
 
 	var frame_count: int = sprite.sprite_frames.get_frame_count(move.animation_name)
 	var speed: float = max(sprite.sprite_frames.get_animation_speed(move.animation_name), 8.0)
+	_pose_token += 1
 	sprite.play(move.animation_name)
-	await get_tree().create_timer(float(frame_count) / speed, false).timeout
+	await wait_battle_seconds(float(frame_count) / speed)
 	play_idle()
+
+
+## Starts the damage pose once. Does not wait, so turn flow stays the same.
+## A later hit restarts it. Missing damage art leaves the current pose alone.
+func play_damage() -> void:
+	if _death_holding:
+		return
+	var sprite := get_sprite()
+	var damage: StringName = _named_animation(unit_data.damage_animation if unit_data != null else "")
+	if sprite == null or damage == StringName(""):
+		return
+	_ensure_animation_hooks()
+	_pose_token += 1
+	var token: int = _pose_token
+	sprite.play(damage)
+	sprite.frame = 0
+	_finish_damage_when_done(token, damage)
+
+
+## Plays death once. The sheet's last frame is the collapsed pose. Returns false
+## when death art is missing, so the caller keeps today's wait, then hides.
+## The body does not stay: the caller hides the actor after this returns.
+func play_death() -> bool:
+	var sprite := get_sprite()
+	var death: StringName = _named_animation(unit_data.death_animation if unit_data != null else "")
+	if sprite == null or death == StringName(""):
+		return false
+	_ensure_animation_hooks()
+	_death_holding = true
+	_pose_token += 1
+	var frame_count: int = sprite.sprite_frames.get_frame_count(death)
+	var speed: float = max(sprite.sprite_frames.get_animation_speed(death), 0.01)
+	sprite.play(death)
+	sprite.frame = 0
+	await wait_battle_seconds(float(frame_count) / speed)
+	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(death) and frame_count > 0:
+		sprite.animation = death
+		sprite.frame = frame_count - 1
+		sprite.pause()
+	return true
+
+
+func hold_death_frame() -> void:
+	var sprite := get_sprite()
+	if sprite == null or not _death_holding:
+		return
+	var death: StringName = _named_animation(unit_data.death_animation if unit_data != null else "")
+	if death == StringName("") or sprite.sprite_frames == null:
+		return
+	var frame_count: int = sprite.sprite_frames.get_frame_count(death)
+	if frame_count <= 0:
+		return
+	sprite.animation = death
+	sprite.frame = frame_count - 1
+	sprite.pause()
+
+
+func clear_death_hold() -> void:
+	_death_holding = false
+
+
+func refresh_rest_pose() -> void:
+	if _death_holding or is_defeated():
+		return
+	var sprite := get_sprite()
+	if sprite == null:
+		return
+	if _pose_is_busy(sprite):
+		return
+	_play_rest_pose()
+
+
+func wait_battle_seconds(seconds: float) -> void:
+	if not is_inside_tree():
+		return
+	await GamePause.wait(get_tree(), seconds)
+
+
+func get_idle_animation_name() -> StringName:
+	var sprite := get_sprite()
+	if sprite == null or sprite.sprite_frames == null:
+		return StringName("")
+
+	if unit_data != null and unit_data.idle_animation != "" and sprite.sprite_frames.has_animation(unit_data.idle_animation):
+		return StringName(unit_data.idle_animation)
+
+	if sprite.sprite_frames.has_animation("Idle"):
+		return StringName("Idle")
+
+	var names := sprite.sprite_frames.get_animation_names()
+	if names.size() > 0:
+		return StringName(names[0])
+
+	return StringName("")
+
+
+func _play_rest_pose() -> void:
+	var sprite := get_sprite()
+	if sprite == null:
+		return
+	_pose_token += 1
+	var rest: StringName = _rest_animation_name()
+	if rest != StringName(""):
+		sprite.play(rest)
+
+
+func _rest_animation_name() -> StringName:
+	var scared: StringName = _scared_animation_name()
+	if scared != StringName(""):
+		return scared
+	return get_idle_animation_name()
+
+
+func _scared_animation_name() -> StringName:
+	if unit_data == null or not BattleBravery.is_friendly(self) or current_bp > 0:
+		return StringName("")
+	return _named_animation(unit_data.scared_animation)
+
+
+func _named_animation(animation_name: String) -> StringName:
+	var sprite := get_sprite()
+	if sprite == null or sprite.sprite_frames == null or animation_name.strip_edges() == "":
+		return StringName("")
+	if sprite.sprite_frames.has_animation(animation_name):
+		return StringName(animation_name)
+	return StringName("")
+
+
+func _pose_is_busy(sprite: AnimatedSprite2D) -> bool:
+	if sprite == null:
+		return false
+	var current: StringName = sprite.animation
+	var damage: StringName = _named_animation(unit_data.damage_animation if unit_data != null else "")
+	if damage != StringName("") and current == damage and sprite.is_playing():
+		return true
+	var death: StringName = _named_animation(unit_data.death_animation if unit_data != null else "")
+	if death != StringName("") and current == death:
+		return true
+	if is_walking():
+		return true
+	return false
+
+
+func _finish_damage_when_done(token: int, damage: StringName) -> void:
+	var sprite := get_sprite()
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	var frame_count: int = sprite.sprite_frames.get_frame_count(damage)
+	var speed: float = max(sprite.sprite_frames.get_animation_speed(damage), 0.01)
+	await wait_battle_seconds(float(frame_count) / speed)
+	if token != _pose_token or _death_holding:
+		return
+	if is_defeated() and _named_animation(unit_data.death_animation if unit_data != null else "") != StringName(""):
+		return
+	play_idle()
+
+
+func _ensure_animation_hooks() -> void:
+	var sprite := get_sprite()
+	if sprite == null:
+		return
+	if not sprite.animation_finished.is_connected(_on_sprite_animation_finished):
+		sprite.animation_finished.connect(_on_sprite_animation_finished)
+
+
+func _on_sprite_animation_finished() -> void:
+	var sprite := get_sprite()
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	if _death_holding:
+		hold_death_frame()
+		return
+	var current: StringName = sprite.animation
+	if current == get_idle_animation_name() or current == _scared_animation_name() or current == get_walk_animation_name():
+		if current != StringName(""):
+			sprite.play(current)
+
+
+func _battle_paused() -> bool:
+	if not is_inside_tree():
+		return false
+	if get_tree().paused:
+		return true
+	var node: Node = self
+	while node != null:
+		if node.has_method("is_battle_paused") and bool(node.call("is_battle_paused")):
+			return true
+		node = node.get_parent()
+	var parent_node: Node = get_parent()
+	if parent_node != null:
+		var settings: Node = parent_node.get_node_or_null("SettingsMenu")
+		if settings != null and settings.has_method("is_battle_paused") and bool(settings.call("is_battle_paused")):
+			return true
+	return false
+
+
+func _sync_animation_pause() -> void:
+	var sprite := get_sprite()
+	if sprite == null:
+		return
+	if _battle_paused():
+		if sprite.is_playing():
+			sprite.pause()
+			_paused_sprite = true
+		return
+	if _paused_sprite:
+		_paused_sprite = false
+		if _death_holding:
+			hold_death_frame()
+		elif not sprite.is_playing() and sprite.animation != StringName(""):
+			var resume_frame: int = sprite.frame
+			sprite.play()
+			sprite.frame = resume_frame
 
 
 func has_status(status: String) -> bool:
@@ -297,26 +515,3 @@ func tick_cooldowns() -> void:
 		if _move_cooldowns[move] <= 0:
 			_move_cooldowns.erase(move)
 			_combo_blocked_moves.erase(move)
-
-
-func get_idle_animation_name() -> StringName:
-	var sprite := get_sprite()
-	if sprite == null or sprite.sprite_frames == null:
-		return StringName("")
-
-	if unit_data != null:
-		if unit_data.idle_animation != "" and sprite.sprite_frames.has_animation(unit_data.idle_animation):
-			return StringName(unit_data.idle_animation)
-
-		var named_idle := StringName(unit_data.display_name + "Idle")
-		if sprite.sprite_frames.has_animation(named_idle):
-			return named_idle
-
-	if sprite.sprite_frames.has_animation("Idle"):
-		return StringName("Idle")
-
-	var names := sprite.sprite_frames.get_animation_names()
-	if names.size() > 0:
-		return StringName(names[0])
-
-	return StringName("")

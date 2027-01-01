@@ -49,6 +49,7 @@ func apply_move(
 
 		var damage: int = int(result.get("damage", 0))
 		target.current_hp = max(target.current_hp - damage, 0)
+		target.play_damage()
 		target.refresh_health_bar()
 		var combat_sounds: BattleCombatSounds = get_parent().get_node_or_null("BattleCombatSounds") as BattleCombatSounds
 		if combat_sounds != null:
