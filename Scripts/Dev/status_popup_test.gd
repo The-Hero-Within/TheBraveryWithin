@@ -123,6 +123,8 @@ func _check_popup_draw_order(game: Node, battle: BattleController, actor: Battle
 		errors.append("The %s status popup must draw in front of every character sprite and name" % title)
 	if popup.z_index < 20:
 		errors.append("The %s status popup must keep a front draw order through the pop" % title)
+	if popup.get_theme_color("font_color") != Color(0.75, 0.9, 1.0, 1.0):
+		errors.append("The %s status popup must keep its status word color" % title)
 	var start: Vector2 = actor.get_global_transform_with_canvas().origin
 	if popup.position.distance_to(start) > 180.0:
 		errors.append("The %s status popup must start at the character" % title)

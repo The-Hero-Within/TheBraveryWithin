@@ -103,8 +103,9 @@ func _spawn_popup() -> void:
 	var label := Label.new()
 	label.name = "StatusPopup"
 	label.text = word
-	label.modulate = STATUS_COLOR
+	label.modulate = Color.WHITE
 	label.add_theme_font_size_override("font_size", FLOAT_FONT_SIZE)
+	label.add_theme_color_override("font_color", STATUS_COLOR)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.z_index = POP_Z_INDEX
 	label.z_as_relative = false
