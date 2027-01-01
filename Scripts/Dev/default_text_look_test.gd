@@ -33,8 +33,11 @@ func _check_main_menu(errors: PackedStringArray) -> void:
 	if marker != null and marker.has_method("marker_label"):
 		version_label = marker.marker_label()
 	_expect_menu_look(version_label, "The version marker", errors)
-	var coming_soon: Label = menu.get_node_or_null("%ComingSoonLabel") as Label
-	_expect_menu_look(coming_soon, "Campaign coming soon", errors)
+	if menu.get_node_or_null("%ComingSoonLabel") != null or _scene_has_text(menu, "Campaign coming soon."):
+		errors.append("The main menu must not show Campaign coming soon")
+	var play_btn: BaseButton = menu.get_node_or_null("%PlayButton") as BaseButton
+	if play_btn == null or not play_btn.disabled:
+		errors.append("PLAY must stay greyed out")
 	menu.queue_free()
 	await process_frame
 
@@ -132,6 +135,17 @@ func _expect_default_look(label: Label, title: String, errors: PackedStringArray
 		errors.append("%s must keep shadow #594235 and outline 0" % title)
 	elif label.modulate.r < 0.61 or label.modulate.r > 0.63:
 		errors.append("%s must not be darkened twice" % title)
+
+
+func _scene_has_text(node: Node, text: String) -> bool:
+	if node == null:
+		return false
+	if node is Label and (node as Label).text == text:
+		return true
+	for child in node.get_children():
+		if _scene_has_text(child, text):
+			return true
+	return false
 
 
 func _finish(errors: PackedStringArray) -> void:

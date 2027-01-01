@@ -94,13 +94,6 @@ texture_pressed = ExtResource("5_arcade_p")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="ComingSoonLabel" type="Label" parent="ScreenMargin/ScreenVBox/MenuCenter/MenuVBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "Campaign coming soon."
-horizontal_alignment = 1
-
 [node name="FooterMargin" type="MarginContainer" parent="ScreenMargin/ScreenVBox"]
 layout_mode = 2
 theme_override_constants/margin_right = 8
