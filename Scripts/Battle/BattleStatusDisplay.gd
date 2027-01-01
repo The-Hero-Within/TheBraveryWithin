@@ -104,8 +104,7 @@ func _spawn_popup() -> void:
 	label.name = "StatusPopup"
 	label.text = word
 	label.modulate = Color.WHITE
-	label.add_theme_font_size_override("font_size", FLOAT_FONT_SIZE)
-	label.add_theme_color_override("font_color", STATUS_COLOR)
+	_apply_popup_look(label)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.z_index = POP_Z_INDEX
 	label.z_as_relative = false
@@ -157,7 +156,7 @@ func _follow_popup() -> void:
 func _popup_anchor() -> Vector2:
 	var canvas: Transform2D = _actor.get_global_transform_with_canvas()
 	var scale: Vector2 = canvas.get_scale()
-	return canvas.origin + Vector2(-10.0, -_head_offset(_actor)) * scale
+	return canvas.origin + Vector2(-10.0, -_head_offset(_actor) - 8.0) * scale
 
 
 func _rise_in_canvas() -> Vector2:
@@ -180,6 +179,22 @@ func _ensure_popup_layer() -> CanvasLayer:
 	layer.layer = POP_LAYER
 	battle.add_child(layer)
 	return layer
+
+
+func _apply_popup_look(label: Label) -> void:
+	if label == null:
+		return
+	var theme: Theme = load(BraveryUITypography.THEME_PATH) as Theme
+	var font: Font = theme.get_font(&"font", &"Label") if theme != null else null
+	var settings := LabelSettings.new()
+	if font != null:
+		settings.font = font
+	settings.font_size = FLOAT_FONT_SIZE
+	settings.font_color = STATUS_COLOR
+	settings.outline_size = 0
+	settings.shadow_color = Color(0.12, 0.16, 0.22, 1.0)
+	settings.shadow_offset = Vector2(1, 1)
+	label.label_settings = settings
 
 
 func _head_offset(actor: BattleActor) -> float:
