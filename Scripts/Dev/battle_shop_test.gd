@@ -142,7 +142,9 @@ func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
 	var listed: PackedStringArray = battle.battle_ui.listed_shop_texts()
 	if listed.size() < 3 or listed.size() > 5:
 		errors.append("The open shop must show 3 to 5 shop listings")
-	elif listed[0].split(" ").size() < 2:
+	elif not listed[0].begins_with("1. "):
+		errors.append("Shop listings must be numbered")
+	elif listed[0].split(" ").size() < 3:
 		errors.append("Each shop listing must show its price")
 	if battle.battle_ui.shop_gold_text() != BattleShopList.gold_text_for(battle.party_gold.amount):
 		errors.append("The open shop must keep showing gold earned so far")
