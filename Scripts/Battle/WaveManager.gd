@@ -70,27 +70,10 @@ func spawn_wave_number(parent: Node, wave_number: int, place_on_markers: bool = 
 	var enemy_scenes: Array[PackedScene] = wave.get_enemy_scenes()
 	var spawn_points: BattleSpawnPoints = parent.get_node_or_null("BattleSpawnPoints") as BattleSpawnPoints
 
-	if wave_number == 1 and not _is_endless():
-		var placed: Array[BattleActor] = _scene_placed_enemies(parent)
-		if placed.size() > 0:
-			_place_enemies_on_points(placed, spawn_points)
-			for actor in placed:
-				if actor.unit_data != null:
-					actor.current_hp = actor.unit_data.max_hp
-					actor.current_bp = actor.unit_data.max_bp
-			if placed.size() >= enemy_scenes.size() and enemy_scenes.size() > 0:
-				_apply_enemy_display_labels(parent)
-				_apply_terror(parent)
-				return
-			_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, placed.size(), wave_number, place_on_markers)
-			_apply_enemy_display_labels(parent)
-			_apply_terror(parent)
-			return
-
 	if remove_scene_enemies_on_spawn:
 		clear_all_enemies()
 
-	_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, 0, wave_number, place_on_markers)
+	_spawn_enemy_scenes(parent, enemy_scenes, spawn_points, wave_number, place_on_markers)
 	_apply_enemy_display_labels(parent)
 	_apply_terror(parent)
 
@@ -99,12 +82,11 @@ func _spawn_enemy_scenes(
 	parent: Node,
 	enemy_scenes: Array[PackedScene],
 	spawn_points: BattleSpawnPoints,
-	start_index: int,
 	wave_number: int,
 	place_on_markers: bool
 ) -> void:
-	var i: int = start_index
-	for packed in enemy_scenes.slice(start_index):
+	var i: int = 0
+	for packed in enemy_scenes:
 		i += 1
 		var scene := packed as PackedScene
 		if scene == null:
@@ -125,14 +107,6 @@ func _spawn_enemy_scenes(
 				actor.current_hp = actor.unit_data.max_hp
 				actor.current_bp = actor.unit_data.max_bp
 				actor.refresh_health_bar()
-
-
-func _place_enemies_on_points(actors: Array[BattleActor], spawn_points: BattleSpawnPoints) -> void:
-	if spawn_points != null:
-		spawn_points.place_enemies(actors)
-		return
-	for i in range(actors.size()):
-		_place_enemy_instance(actors[i], null, i)
 
 
 func _place_enemy_instance(actor: Node2D, spawn_points: BattleSpawnPoints, index: int) -> void:
@@ -194,16 +168,3 @@ func _apply_terror(parent: Node) -> void:
 
 func _is_endless() -> bool:
 	return _encounter != null and _encounter.has_method("is_endless") and _encounter.call("is_endless")
-
-
-func _scene_placed_enemies(parent: Node) -> Array[BattleActor]:
-	var result: Array[BattleActor] = []
-	for node in get_tree().get_nodes_in_group("battle_enemies"):
-		if node == null or node.is_queued_for_deletion():
-			continue
-		if not node is BattleActor or not parent.is_ancestor_of(node):
-			continue
-		if String(node.name).begins_with("Wave"):
-			continue
-		result.append(node as BattleActor)
-	return result
