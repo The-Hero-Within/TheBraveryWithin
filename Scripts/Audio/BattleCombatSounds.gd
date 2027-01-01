@@ -233,9 +233,7 @@ func _play_shoot_after_delay() -> void:
 	if tree == null:
 		_play_path(SHERIFF_SHOOT_PATH)
 		return
-	var started_msec: int = Time.get_ticks_msec()
-	while float(Time.get_ticks_msec() - started_msec) < SHOOT_DELAY_SECONDS * 1000.0:
-		await tree.process_frame
+	await GamePause.wait(tree, SHOOT_DELAY_SECONDS)
 	if is_inside_tree():
 		_play_path(SHERIFF_SHOOT_PATH)
 

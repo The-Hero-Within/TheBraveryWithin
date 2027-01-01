@@ -311,7 +311,7 @@ func _auto_advance_next_wave() -> void:
 		await transition.play(wave_manager.current_wave_number + 1)
 		return
 	battle_ui.show_message("Wave " + str(wave_manager.current_wave_number) + " cleared! Next wave incoming...")
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(2.5, false).timeout
 	if wave_manager.waiting_for_wave_start:
 		start_next_wave()
 
@@ -529,7 +529,7 @@ func run_enemy_turn(actor: BattleActor) -> void:
 	var dodge_ready: bool = _defense_minigame != null and _defense_minigame.should_trigger(target, battle_logic)
 	if dodge_ready:
 		_defense_minigame.begin_dodge_sequence()
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
 
 	if not battle_active:
 		if dodge_ready:
@@ -543,14 +543,14 @@ func run_enemy_turn(actor: BattleActor) -> void:
 			battle_ui.show_message(target.get_display_name() + " dodged!")
 			battle_ui.show_damage(target, {"missed": true, "dodged": true})
 			BattleBraveryCombat.friendly_dodge(target, battle_ui)
-			await get_tree().create_timer(0.4).timeout
+			await get_tree().create_timer(0.4, false).timeout
 			if battle_active:
 				next_turn()
 			return
 		defense_scale = BattleDefenseMinigame.FAIL_DAMAGE_SCALE
 
 	battle_ui.show_message(actor.get_display_name() + " used " + move.display_name + "!")
-	await get_tree().create_timer(battle_ui.enemy_turn_pause_seconds).timeout
+	await get_tree().create_timer(battle_ui.enemy_turn_pause_seconds, false).timeout
 	var hit_modifiers: Dictionary = {"damage_scale": defense_scale}
 	if dodge_ready:
 		hit_modifiers["guaranteed_hit"] = true
@@ -616,7 +616,7 @@ func use_move(
 		if performance.get("timed_out", false) and not move.is_buff():
 			battle_ui.show_damage(target, {"missed": true})
 			BattleBraveryCombat.friendly_timeout_miss(attacker, battle_ui)
-			await get_tree().create_timer(0.25).timeout
+			await get_tree().create_timer(0.25, false).timeout
 			_record_combo_attack(false, {"landed_hit": false, "any_crit": false}, false)
 			_start_move_cooldown_if_manual(attacker, move, is_combo)
 			if battle_active:
@@ -725,7 +725,7 @@ func _resolve_defeated_actor(target: BattleActor) -> void:
 			target,
 			int(rewards.get("gold", 0))
 		)
-	await get_tree().create_timer(0.45).timeout
+	await get_tree().create_timer(0.45, false).timeout
 	if target.is_in_group("battle_players"):
 		last_fallen_player = target
 	player_actors.erase(target)

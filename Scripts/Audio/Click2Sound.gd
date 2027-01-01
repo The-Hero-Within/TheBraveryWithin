@@ -2,6 +2,7 @@ extends Node
 class_name Click2Sound
 
 ## Plays Click2 on battle and settings-menu buttons.
+## Settings pauses the game, so this keeps running during a pause.
 ## Empty-screen clicks stay silent. A new click restarts the sound.
 
 const CLICK_PATH := "res://Assets/Audio/Click2.wav"
@@ -13,6 +14,7 @@ var _player: AudioStreamPlayer
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_player = AudioStreamPlayer.new()
 	_player.name = "ClickPlayer"
 	_player.stream = load(CLICK_PATH) as AudioStream

@@ -179,6 +179,6 @@ func _resolve(timed_out: bool) -> void:
 		"grade": grade,
 		"timed_out": timed_out,
 	})
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.4, false).timeout
 	visible = false
 	_cursor.color = Color(1.0, 0.9, 0.1)

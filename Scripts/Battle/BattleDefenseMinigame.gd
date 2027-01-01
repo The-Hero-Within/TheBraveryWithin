@@ -121,7 +121,8 @@ func run(target: BattleActor = null) -> bool:
 	var elapsed: float = 0.0
 	while elapsed < WINDOW_SECONDS and _window_active:
 		await get_tree().process_frame
-		elapsed += get_process_delta_time()
+		if not get_tree().paused:
+			elapsed += get_process_delta_time()
 
 	if _window_active:
 		_timed_out = true

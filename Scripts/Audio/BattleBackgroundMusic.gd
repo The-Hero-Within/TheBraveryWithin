@@ -3,6 +3,7 @@ class_name BattleBackgroundMusic
 
 ## Loops Battle1.wav while combat is happening.
 ## Stops on game over, battle win, or leaving the battle scene.
+## Keeps playing while Settings pauses the game, so volume changes can be heard.
 
 const MUSIC_PATH := "res://Assets/Audio/Battle1.wav"
 
@@ -13,6 +14,7 @@ var _combat_ended: bool = false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_player = AudioStreamPlayer.new()
 	_player.name = "BattleMusicPlayer"
 	_player.stream = _load_looping_stream()

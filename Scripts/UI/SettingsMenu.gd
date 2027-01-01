@@ -2,8 +2,11 @@ extends CanvasLayer
 class_name SettingsMenu
 
 ## Settings overlay opened from the home screen and battle Settings buttons.
+## Opening it anywhere except the home screen pauses the game until it closes.
 
 const MAIN_MENU_SCENE := "res://Scenes/MainMenu.tscn"
+## Above the timing bar (200), which stays on screen while paused.
+const LAYER := 210
 const PANEL_FILL := Color("#6e5442")
 const PANEL_BORDER := Color("#361d19")
 
@@ -20,10 +23,12 @@ const PANEL_BORDER := Color("#361d19")
 @onready var _panel: PanelContainer = %Panel
 
 var _syncing: bool = false
+var _paused_game: bool = false
 
 
 func _ready() -> void:
-	layer = 180
+	layer = LAYER
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	GameAudioSettings.apply()
 	_apply_placeholder_look()
@@ -39,12 +44,26 @@ func _ready() -> void:
 func show_menu() -> void:
 	_sync_from_settings()
 	visible = true
+	if not _is_home_screen():
+		_set_game_paused(true)
 	if _close_button != null:
 		_close_button.grab_focus()
 
 
 func hide_menu() -> void:
 	visible = false
+	_set_game_paused(false)
+
+
+func _exit_tree() -> void:
+	_set_game_paused(false)
+
+
+func _set_game_paused(paused: bool) -> void:
+	if paused == _paused_game:
+		return
+	_paused_game = paused
+	get_tree().paused = paused
 
 
 func is_menu_visible() -> bool:
@@ -116,11 +135,14 @@ func _on_quit_pressed() -> void:
 
 
 func _on_main_menu_pressed() -> void:
-	hide_menu()
 	var scene: Node = get_tree().current_scene
 	if scene != null and scene.scene_file_path == MAIN_MENU_SCENE:
+		hide_menu()
 		return
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	# Stay paused until the scene is gone, so the battle cannot act on the way out.
+	visible = false
+	if get_tree().change_scene_to_file(MAIN_MENU_SCENE) != OK:
+		_set_game_paused(false)
 
 
 func _apply_placeholder_look() -> void:

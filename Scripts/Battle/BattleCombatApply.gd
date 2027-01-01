@@ -34,7 +34,7 @@ func apply_move(
 			if battle_ui != null:
 				battle_ui.show_damage(target, result)
 			BattleBraveryCombat.after_hit(attacker, target, result, battle_ui, -1, move, modifiers)
-			await get_tree().create_timer(0.25).timeout
+			await get_tree().create_timer(0.25, false).timeout
 			continue
 
 		landed_hit = true

@@ -174,13 +174,13 @@ func is_walking() -> bool:
 func play_move_animation(move: BattleMoveData) -> void:
 	var sprite := get_sprite()
 	if sprite == null or move == null or move.animation_name == "" or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(move.animation_name):
-		await get_tree().create_timer(0.35).timeout
+		await get_tree().create_timer(0.35, false).timeout
 		return
 
 	var frame_count: int = sprite.sprite_frames.get_frame_count(move.animation_name)
 	var speed: float = max(sprite.sprite_frames.get_animation_speed(move.animation_name), 8.0)
 	sprite.play(move.animation_name)
-	await get_tree().create_timer(float(frame_count) / speed).timeout
+	await get_tree().create_timer(float(frame_count) / speed, false).timeout
 	play_idle()
 
 

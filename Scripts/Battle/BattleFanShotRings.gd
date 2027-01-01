@@ -59,7 +59,7 @@ func run(root: Node, shot_target: BattleActor, ring_count: int, interval_seconds
 	set_process_unhandled_input(true)
 	for index in range(_count):
 		if index > 0 and interval_seconds > 0.0:
-			await get_tree().create_timer(interval_seconds).timeout
+			await get_tree().create_timer(interval_seconds, false).timeout
 		if not _running:
 			return
 		_spawn_ring(index)

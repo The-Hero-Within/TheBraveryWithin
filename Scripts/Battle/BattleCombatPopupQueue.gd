@@ -23,9 +23,7 @@ static func applied_status_words(move: BattleMoveData, result: Dictionary) -> Pa
 
 
 static func wait_step() -> void:
-	var started_msec: int = Time.get_ticks_msec()
-	while float(Time.get_ticks_msec() - started_msec) < STEP_SECONDS * 1000.0:
-		await Engine.get_main_loop().process_frame
+	await GamePause.wait(Engine.get_main_loop() as SceneTree, STEP_SECONDS)
 
 
 static func show_status_words(battle_ui: BattleUI, target: BattleActor, words: PackedStringArray) -> void:

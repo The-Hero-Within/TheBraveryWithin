@@ -12,8 +12,4 @@ const DECLARE_PAUSE_SECONDS := 0.15
 
 
 static func wait_declare_pause(tree: SceneTree) -> void:
-	if tree == null:
-		return
-	var started_msec: int = Time.get_ticks_msec()
-	while float(Time.get_ticks_msec() - started_msec) < DECLARE_PAUSE_SECONDS * 1000.0:
-		await tree.process_frame
+	await GamePause.wait(tree, DECLARE_PAUSE_SECONDS)
