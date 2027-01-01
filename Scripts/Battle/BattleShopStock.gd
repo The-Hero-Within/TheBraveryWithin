@@ -1,7 +1,7 @@
 class_name BattleShopStock
 extends RefCounted
 
-## Random shop listings. Revival Stone is always sold for 240 gold.
+## Random shop listings. Each shop lists exactly one Revival Stone for 240 gold.
 
 const MIN_LISTINGS := 3
 const MAX_LISTINGS := 5
@@ -17,7 +17,7 @@ const FIXED_PRICES := {
 
 static func roll_listings() -> Array[Dictionary]:
 	var listings: Array[Dictionary] = []
-	var items: Array[BattleItemData] = BattleItemCatalog.shop_items()
+	var items: Array[BattleItemData] = BattleItemCatalog.all_items()
 	if items.is_empty():
 		return listings
 	var count: int = randi_range(MIN_LISTINGS, MAX_LISTINGS)
@@ -27,7 +27,7 @@ static func roll_listings() -> Array[Dictionary]:
 			"item": item,
 			"price": price_for(item),
 		})
-	_ensure_revival_stone(listings)
+	_place_one_revival_stone(listings)
 	return listings
 
 
@@ -42,16 +42,12 @@ static func price_for(item: BattleItemData) -> int:
 	return randi_range(price_range.x, price_range.y)
 
 
-static func _ensure_revival_stone(listings: Array[Dictionary]) -> void:
+static func _place_one_revival_stone(listings: Array[Dictionary]) -> void:
 	var revival: BattleItemData = BattleItemCatalog.revival_stone()
 	if revival == null or listings.is_empty():
 		return
-	for listing in listings:
-		var item: BattleItemData = listing.get("item") as BattleItemData
-		if item != null and item.id == revival.id:
-			listing["price"] = price_for(revival)
-			return
-	listings[listings.size() - 1] = {
+	var slot: int = randi() % listings.size()
+	listings[slot] = {
 		"item": revival,
 		"price": price_for(revival),
 	}

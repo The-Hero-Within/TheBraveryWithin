@@ -44,15 +44,15 @@ func _check_schedule_and_prices(errors: PackedStringArray) -> void:
 	var listings: Array[Dictionary] = BattleShopStock.roll_listings()
 	if listings.size() < 3 or listings.size() > 5:
 		errors.append("The shop must show a random 3 to 5 items")
-	var saw_revival := false
+	var revival_count := 0
 	for listing in listings:
 		var listed: BattleItemData = listing.get("item") as BattleItemData
 		if listed != null and listed.id == "revival_stone":
-			saw_revival = true
+			revival_count += 1
 			if int(listing.get("price", 0)) != 240:
 				errors.append("Revival Stone shop price must stay 240")
-	if not saw_revival:
-		errors.append("The shop must sell Revival Stone")
+	if revival_count != 1:
+		errors.append("The shop must list exactly one Revival Stone")
 
 
 func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
