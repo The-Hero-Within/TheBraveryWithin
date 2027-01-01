@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cwi30qtwed17" path="res://Assets/Characters/FarmersBoy/farmers boy standing.png" id="1_stand"]
 [ext_resource type="Texture2D" uid="uid://duaqbma6o744k" path="res://Assets/Characters/FarmersBoy/farmers boy idle.png" id="2_idle"]
 [ext_resource type="Texture2D" uid="uid://krxwsk4uph20" path="res://Assets/Characters/FarmersBoy/farmers boy damage.png" id="3_dmg"]
+[ext_resource type="Texture2D" uid="uid://bxwikn0mx8x3j" path="res://Assets/Characters/FarmersBoy/farmers boy death.png" id="4_death"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_stand0"]
 atlas = ExtResource("1_stand")
@@ -47,6 +48,42 @@ region = Rect2(128, 0, 64, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_dmg3"]
 atlas = ExtResource("3_dmg")
 region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death0"]
+atlas = ExtResource("4_death")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death1"]
+atlas = ExtResource("4_death")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death2"]
+atlas = ExtResource("4_death")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death3"]
+atlas = ExtResource("4_death")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death4"]
+atlas = ExtResource("4_death")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death5"]
+atlas = ExtResource("4_death")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death6"]
+atlas = ExtResource("4_death")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death7"]
+atlas = ExtResource("4_death")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_death8"]
+atlas = ExtResource("4_death")
+region = Rect2(512, 0, 64, 64)
 
 [resource]
 animations = [{
@@ -97,4 +134,36 @@ animations = [{
 "loop": true,
 "name": &"FarmersBoyStanding",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_death8")
+}],
+"loop": false,
+"name": &"FarmersBoyDeath",
+"speed": 10.0
 }]
