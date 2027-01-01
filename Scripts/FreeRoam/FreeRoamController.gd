@@ -7,8 +7,20 @@ class_name FreeRoamController
 
 @export var move_speed: float = 80.0
 
+var _controls_locked: bool = false
+
+
+## While locked, the player, camera and player animation belong to whoever locked them.
+func set_controls_locked(locked: bool) -> void:
+	_controls_locked = locked
+	if locked:
+		player.velocity = Vector2.ZERO
+		sprite.play("idle")
+
 
 func _physics_process(_delta: float) -> void:
+	if _controls_locked:
+		return
 	var direction := Vector2(
 		Input.get_axis("move_left", "move_right"),
 		Input.get_axis("move_up", "move_down")

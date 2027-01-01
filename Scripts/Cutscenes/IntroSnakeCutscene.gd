@@ -20,6 +20,8 @@ class_name IntroSnakeCutscene
 @export var intro_camera_offset: Vector2 = UILayoutConstants.BATTLE_CAMERA_OFFSET
 ## When true, keep actor and camera transforms from `game.tscn` (fade only, no walk).
 @export var respect_scene_layout: bool = true
+## Turn off in a battle scene that something else starts, such as a CutscenePlayer.
+@export var auto_start: bool = true
 
 var walking_to_snake: bool = false
 var cutscene_started: bool = false
@@ -41,7 +43,8 @@ func _ready() -> void:
 	play_animation_if_available(snake_sprite, "SnakeIdle")
 	connect_battle_signals()
 
-	_begin_intro_sequence()
+	if auto_start:
+		_begin_intro_sequence()
 
 
 func _hide_legacy_dialogue() -> void:
