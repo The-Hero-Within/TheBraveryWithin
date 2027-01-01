@@ -1,0 +1,100 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://cwi30qtwed17" path="res://Assets/Characters/FarmersBoy/farmers boy standing.png" id="1_stand"]
+[ext_resource type="Texture2D" uid="uid://duaqbma6o744k" path="res://Assets/Characters/FarmersBoy/farmers boy idle.png" id="2_idle"]
+[ext_resource type="Texture2D" uid="uid://krxwsk4uph20" path="res://Assets/Characters/FarmersBoy/farmers boy damage.png" id="3_dmg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stand0"]
+atlas = ExtResource("1_stand")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
+atlas = ExtResource("2_idle")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
+atlas = ExtResource("2_idle")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle3"]
+atlas = ExtResource("2_idle")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle4"]
+atlas = ExtResource("2_idle")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle5"]
+atlas = ExtResource("2_idle")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmg0"]
+atlas = ExtResource("3_dmg")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmg1"]
+atlas = ExtResource("3_dmg")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmg2"]
+atlas = ExtResource("3_dmg")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dmg3"]
+atlas = ExtResource("3_dmg")
+region = Rect2(192, 0, 64, 64)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle5")
+}],
+"loop": true,
+"name": &"FarmersBoyIdle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmg0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmg1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmg2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dmg3")
+}],
+"loop": false,
+"name": &"FarmersBoyDamage",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stand0")
+}],
+"loop": true,
+"name": &"FarmersBoyStanding",
+"speed": 5.0
+}]

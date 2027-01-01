@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://de34hn5hyokm0" path="res://Scripts/Battle/BattleActor.gd" id="1_boy"]
+[ext_resource type="SpriteFrames" path="res://Resources/FarmersBoyFrames.tres" id="2_boy"]
+
+[node name="FarmersBoy" type="Node2D"]
+script = ExtResource("1_boy")
+
+[node name="FarmersBoySprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(-1, -19)
+sprite_frames = ExtResource("2_boy")
+animation = &"FarmersBoyIdle"
+autoplay = "FarmersBoyIdle"
