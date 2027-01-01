@@ -59,13 +59,7 @@ func _check_status_popups(errors: PackedStringArray) -> void:
 	var first: String = display.active_popup_text()
 	if first != "Bleeding" and first != "Dazed":
 		errors.append("The first status popup must show one active status word")
-	var popup: Label = enemy.get_node_or_null("StatusPopup") as Label
-	if popup == null:
-		errors.append("The status word must pop out of the character model")
-	elif popup.z_index < 20:
-		errors.append("The status popup must draw in front of the character and the name")
-	elif popup.get_parent() != enemy:
-		errors.append("The status popup must come out of the character")
+	_check_popup_draw_order(game, battle, enemy, display, "enemy", errors)
 
 	display.pop_now()
 	await process_frame
@@ -101,6 +95,7 @@ func _check_status_popups(errors: PackedStringArray) -> void:
 		await process_frame
 		if deputy_display.active_popup_text() != "Feels Safe":
 			errors.append("Feels Safe must pop out of the character")
+		_check_popup_draw_order(game, battle, deputy, deputy_display, "friendly", errors)
 
 	BattleStatusApply.apply(enemy, "bleeding", 2)
 	enemy.refresh_status_display()
@@ -112,6 +107,38 @@ func _check_status_popups(errors: PackedStringArray) -> void:
 		errors.append("Status popups must stop when the unit dies")
 
 	game.queue_free()
+
+
+func _check_popup_draw_order(game: Node, battle: BattleController, actor: BattleActor, display: BattleStatusDisplay, title: String, errors: PackedStringArray) -> void:
+	var popup: Label = display.active_popup()
+	var layer: CanvasLayer = game.get_node_or_null("BattleStatusPopupLayer") as CanvasLayer
+	var battle_ui: CanvasLayer = battle.battle_ui as CanvasLayer
+	if popup == null:
+		errors.append("The %s status word must pop out of the character" % title)
+		return
+	if layer == null or popup.get_parent() != layer:
+		errors.append("The %s status popup must sit on the shared status popup layer" % title)
+		return
+	if battle_ui == null or layer.layer <= battle_ui.layer:
+		errors.append("The %s status popup must draw in front of every character sprite and name" % title)
+	if popup.z_index < 20:
+		errors.append("The %s status popup must keep a front draw order through the pop" % title)
+	var start: Vector2 = actor.get_global_transform_with_canvas().origin
+	if popup.position.distance_to(start) > 180.0:
+		errors.append("The %s status popup must start at the character" % title)
+	var start_y: float = popup.position.y
+	var rise_started: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - rise_started) / 1000.0 < 0.2:
+		await process_frame
+		if display.active_popup() == null:
+			break
+	var risen: Label = display.active_popup()
+	if risen == null:
+		errors.append("The %s status popup must stay visible while it rises" % title)
+	elif risen.position.y >= start_y - 4.0:
+		errors.append("The %s status popup must rise clear of the character" % title)
+	elif risen.get_parent() != layer or layer.layer <= battle_ui.layer:
+		errors.append("The %s status popup must stay in front through the rise" % title)
 
 
 func _finish(errors: PackedStringArray) -> void:

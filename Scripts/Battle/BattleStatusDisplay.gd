@@ -3,18 +3,23 @@ class_name BattleStatusDisplay
 
 ## Periodic status words that pop out of a battlefield unit.
 ## The static label on the character is gone; inspect still lists statuses.
+## Popups draw on a canvas above every sprite and world name.
 
 const POP_INTERVAL_MIN := 2.0
 const POP_INTERVAL_MAX := 2.25
+const POP_LAYER := 120
 const POP_Z_INDEX := 24
 const FLOAT_FONT_SIZE := 10
 const STATUS_COLOR := Color(0.75, 0.9, 1.0, 1.0)
+const RISE_DISTANCE := 38.0
 
 var _actor: BattleActor
 var _names: PackedStringArray = PackedStringArray()
 var _next_index: int = 0
 var _wait_left: float = 0.0
 var _popup: Label
+var _rise: Vector2 = Vector2.ZERO
+var _popup_tween: Tween
 
 
 func _ready() -> void:
@@ -57,6 +62,16 @@ func active_popup_text() -> String:
 	return _popup.text
 
 
+func active_popup() -> Label:
+	if _popup == null or not is_instance_valid(_popup):
+		return null
+	return _popup
+
+
+func popup_layer() -> CanvasLayer:
+	return _ensure_popup_layer()
+
+
 func pop_now() -> void:
 	_spawn_popup()
 	_wait_left = _next_interval()
@@ -66,6 +81,7 @@ func _process(delta: float) -> void:
 	if _actor == null or not is_instance_valid(_actor) or _actor.is_defeated() or _names.is_empty():
 		_stop()
 		return
+	_follow_popup()
 	_wait_left -= delta
 	if _wait_left > 0.0:
 		return
@@ -81,6 +97,9 @@ func _spawn_popup() -> void:
 	var word: String = _names[_next_index]
 	_next_index = (_next_index + 1) % _names.size()
 	_clear_popup()
+	var layer: CanvasLayer = _ensure_popup_layer()
+	if layer == null:
+		return
 	var label := Label.new()
 	label.name = "StatusPopup"
 	label.text = word
@@ -89,16 +108,17 @@ func _spawn_popup() -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.z_index = POP_Z_INDEX
 	label.z_as_relative = false
-	label.position = Vector2(-10, -_head_offset(_actor))
-	_actor.add_child(label)
+	_rise = Vector2.ZERO
+	layer.add_child(label)
 	_popup = label
+	_follow_popup()
 
-	var tween := label.create_tween()
-	tween.tween_property(label, "position", label.position + Vector2(0, -14), 0.16)
-	tween.tween_property(label, "position", label.position + Vector2(0, -8), 0.12)
-	tween.tween_property(label, "position", label.position + Vector2(0, -16), 0.28)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.28)
-	tween.tween_callback(_on_popup_finished.bind(label))
+	_popup_tween = label.create_tween()
+	_popup_tween.tween_property(self, "_rise", Vector2(0, -14), 0.16)
+	_popup_tween.tween_property(self, "_rise", Vector2(0, -22), 0.12)
+	_popup_tween.tween_property(self, "_rise", Vector2(0, -RISE_DISTANCE), 0.28)
+	_popup_tween.parallel().tween_property(label, "modulate:a", 0.0, 0.28)
+	_popup_tween.tween_callback(_on_popup_finished.bind(label))
 
 
 func _on_popup_finished(label: Label) -> void:
@@ -109,9 +129,13 @@ func _on_popup_finished(label: Label) -> void:
 
 
 func _clear_popup() -> void:
+	if _popup_tween != null and is_instance_valid(_popup_tween):
+		_popup_tween.kill()
+	_popup_tween = null
 	if _popup != null and is_instance_valid(_popup):
 		_popup.queue_free()
 	_popup = null
+	_rise = Vector2.ZERO
 
 
 func _stop() -> void:
@@ -121,6 +145,40 @@ func _stop() -> void:
 	_clear_popup()
 	visible = false
 	set_process(false)
+
+
+func _follow_popup() -> void:
+	if _popup == null or not is_instance_valid(_popup) or _actor == null or not is_instance_valid(_actor):
+		return
+	_popup.position = _popup_anchor() + _rise_in_canvas()
+
+
+func _popup_anchor() -> Vector2:
+	var canvas: Transform2D = _actor.get_global_transform_with_canvas()
+	var scale: Vector2 = canvas.get_scale()
+	return canvas.origin + Vector2(-10.0, -_head_offset(_actor)) * scale
+
+
+func _rise_in_canvas() -> Vector2:
+	if _actor == null or not is_instance_valid(_actor):
+		return _rise
+	return _rise * _actor.get_global_transform_with_canvas().get_scale()
+
+
+func _ensure_popup_layer() -> CanvasLayer:
+	if _actor == null or not is_instance_valid(_actor):
+		return null
+	var battle: Node = _actor.get_parent()
+	if battle == null:
+		return null
+	var layer: CanvasLayer = battle.get_node_or_null("BattleStatusPopupLayer") as CanvasLayer
+	if layer != null:
+		return layer
+	layer = CanvasLayer.new()
+	layer.name = "BattleStatusPopupLayer"
+	layer.layer = POP_LAYER
+	battle.add_child(layer)
+	return layer
 
 
 func _head_offset(actor: BattleActor) -> float:
