@@ -32,9 +32,9 @@ func _check_main_menu(errors: PackedStringArray) -> void:
 	var version_label: Label = null
 	if marker != null and marker.has_method("marker_label"):
 		version_label = marker.marker_label()
-	_expect_default_look(version_label, "The version marker", errors)
+	_expect_menu_look(version_label, "The version marker", errors)
 	var coming_soon: Label = menu.get_node_or_null("%ComingSoonLabel") as Label
-	_expect_default_look(coming_soon, "Campaign coming soon", errors)
+	_expect_menu_look(coming_soon, "Campaign coming soon", errors)
 	menu.queue_free()
 	await process_frame
 
@@ -106,6 +106,18 @@ func _check_battle_text(errors: PackedStringArray) -> void:
 		_expect_default_look(done, "Shop Done", errors)
 		_expect_default_look(listing, "Shop listings", errors)
 	game.queue_free()
+
+
+func _expect_menu_look(label: Label, title: String, errors: PackedStringArray) -> void:
+	if label == null or label.label_settings == null:
+		errors.append("%s must use the shared menu label settings" % title)
+		return
+	if not label.label_settings.font_color.is_equal_approx(FILL):
+		errors.append("%s must use fill #b4947d" % title)
+	elif not label.modulate.is_equal_approx(Color.WHITE):
+		errors.append("%s must keep the lighter 1.13.2 look with no grey modulate" % title)
+	elif label.label_settings.shadow_color != SHADOW or label.label_settings.outline_size != 0:
+		errors.append("%s must keep shadow #594235 and outline 0" % title)
 
 
 func _expect_default_look(label: Label, title: String, errors: PackedStringArray) -> void:

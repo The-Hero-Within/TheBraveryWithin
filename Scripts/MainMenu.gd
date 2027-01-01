@@ -4,7 +4,7 @@ extends Control
 
 
 func _ready() -> void:
-	BraveryUITypography.apply_name_label(%ComingSoonLabel, BraveryUITypography.DESCRIPTION_FONT_SIZE)
+	BraveryUITypography.apply_menu_label(%ComingSoonLabel, BraveryUITypography.DESCRIPTION_FONT_SIZE)
 	%PlayButton.disabled = true
 	%PlayButton.pressed.connect(_on_play_pressed)
 	%ArcadeButton.pressed.connect(_on_arcade_pressed)

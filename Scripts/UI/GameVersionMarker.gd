@@ -18,7 +18,7 @@ func _ready() -> void:
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	BraveryUITypography.apply_name_label(_label, BraveryUITypography.PLACEHOLDER_FONT_SIZE)
+	BraveryUITypography.apply_menu_label(_label, BraveryUITypography.PLACEHOLDER_FONT_SIZE)
 	add_child(_label)
 	call_deferred("_place_with_links")
 	var viewport: Viewport = get_viewport()
