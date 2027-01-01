@@ -6,6 +6,10 @@ signal battle_lost
 signal wave_won(wave_number: int, total_waves: int)
 signal waiting_for_next_wave(next_wave_number: int, total_waves: int)
 signal next_wave_revealed(next_wave_number: int, total_waves: int)
+signal turn_started(actor: BattleActor, is_player: bool)
+## `result` keys: landed_hit, any_crit, is_combo, and minigame ("none", "missed", "hit" or "perfect").
+signal move_finished(attacker: BattleActor, target: BattleActor, move: BattleMoveData, result: Dictionary)
+signal dodge_finished(target: BattleActor, dodged: bool)
 
 @onready var turn_ring: Node2D = $TurnRing
 @onready var camera: Camera2D = $Camera2D
@@ -25,6 +29,7 @@ var _combo_chain: BattleComboChain
 var _defense_minigame: BattleDefenseMinigame
 var _combat_apply: BattleCombatApply
 var _animation_speed: BattleAnimationSpeed
+var wait_point: BattleWaitPoint
 var party_inventory: BattlePartyInventory
 var party_gold: BattlePartyGold
 
@@ -42,6 +47,7 @@ var enemy_actors: Array[BattleActor] = []
 var turn_times: Dictionary = {}
 var turn_order: Array[BattleActor] = []
 var turn_index: int = 0
+var _turn_serial: int = 0
 var _turn_random_ranks: Dictionary = {}
 var current_actor: BattleActor = null
 var menu_mode: String = "main"
@@ -100,6 +106,10 @@ func _ready() -> void:
 	_defense_minigame.name = "BattleDefenseMinigame"
 	add_child(_defense_minigame)
 	_defense_minigame.setup(camera_pan, _animation_speed, self)
+
+	wait_point = BattleWaitPoint.new()
+	wait_point.name = "BattleWaitPoint"
+	add_child(wait_point)
 
 	party_inventory = BattlePartyInventory.new()
 	party_gold = BattlePartyGold.new()
@@ -450,6 +460,7 @@ func _refresh_turn_times() -> void:
 
 
 func begin_turn() -> void:
+	_turn_serial += 1
 	current_actor = _actor_at_turn_index()
 	var actor: BattleActor = current_actor
 	if actor == null:
@@ -486,6 +497,13 @@ func begin_turn() -> void:
 	else:
 		_ease_camera_toward_actor(actor)
 
+	turn_started.emit(actor, player_actors.has(actor))
+	if wait_point.is_held():
+		menu_mode = "busy"
+		battle_ui.hide_ui()
+		if not await _pass_wait_point():
+			return
+
 	if player_actors.has(actor):
 		menu_mode = "main"
 		pending_attacker = actor
@@ -494,6 +512,15 @@ func begin_turn() -> void:
 	else:
 		battle_ui.hide_ui()
 		call_deferred("run_enemy_turn", actor)
+
+
+## Stops here while the wait point is held. Returns false if the battle moved on meanwhile.
+func _pass_wait_point() -> bool:
+	if not wait_point.is_held():
+		return true
+	var turn: int = _turn_serial
+	await wait_point.pass_through()
+	return battle_active and turn == _turn_serial
 
 
 func next_turn() -> void:
@@ -543,11 +570,15 @@ func run_enemy_turn(actor: BattleActor) -> void:
 			battle_ui.show_message(target.get_display_name() + " dodged!")
 			battle_ui.show_damage(target, {"missed": true, "dodged": true})
 			BattleBraveryCombat.friendly_dodge(target, battle_ui)
+			dodge_finished.emit(target, true)
 			await get_tree().create_timer(0.4, false).timeout
-			if battle_active:
+			if await _pass_wait_point() and battle_active:
 				next_turn()
 			return
 		defense_scale = BattleDefenseMinigame.FAIL_DAMAGE_SCALE
+		dodge_finished.emit(target, false)
+		if not await _pass_wait_point():
+			return
 
 	battle_ui.show_message(actor.get_display_name() + " used " + move.display_name + "!")
 	await get_tree().create_timer(battle_ui.enemy_turn_pause_seconds, false).timeout
@@ -609,6 +640,8 @@ func use_move(
 		perfect_minigame = bool(applied.get("perfect", false))
 		_record_combo_attack(minigame_success, applied, perfect_minigame)
 		_start_move_cooldown_if_manual(attacker, move, is_combo)
+		if not await _announce_move_finished(attacker, target, move, applied, is_combo, _minigame_result(true, minigame_success, perfect_minigame)):
+			return
 		await _finish_move(attacker, target, move, applied)
 		return
 	if player_attack_minigame:
@@ -619,6 +652,8 @@ func use_move(
 			await get_tree().create_timer(0.25, false).timeout
 			_record_combo_attack(false, {"landed_hit": false, "any_crit": false}, false)
 			_start_move_cooldown_if_manual(attacker, move, is_combo)
+			if not await _announce_move_finished(attacker, target, move, applied, is_combo, "missed"):
+				return
 			if battle_active:
 				next_turn()
 			return
@@ -657,7 +692,34 @@ func use_move(
 	_record_combo_attack(minigame_success, applied, perfect_minigame)
 
 	_start_move_cooldown_if_manual(attacker, move, is_combo)
+	if not await _announce_move_finished(attacker, target, move, applied, is_combo, _minigame_result(player_attack_minigame, minigame_success, perfect_minigame)):
+		return
 	await _finish_move(attacker, target, move, applied)
+
+
+func _minigame_result(played: bool, success: bool, perfect: bool) -> String:
+	if not played:
+		return "none"
+	if perfect:
+		return "perfect"
+	return "hit" if success else "missed"
+
+
+func _announce_move_finished(
+	attacker: BattleActor,
+	target: BattleActor,
+	move: BattleMoveData,
+	applied: Dictionary,
+	is_combo: bool,
+	minigame: String
+) -> bool:
+	move_finished.emit(attacker, target, move, {
+		"landed_hit": bool(applied.get("landed_hit", false)),
+		"any_crit": bool(applied.get("any_crit", false)),
+		"is_combo": is_combo,
+		"minigame": minigame,
+	})
+	return await _pass_wait_point()
 
 
 func _start_move_cooldown_if_manual(attacker: BattleActor, move: BattleMoveData, is_combo: bool) -> void:
