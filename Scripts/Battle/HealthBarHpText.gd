@@ -51,6 +51,7 @@ func _apply_white_name_style() -> void:
 	_label.add_theme_font_override(&"font", ThemeDB.fallback_font)
 	_label.add_theme_font_size_override(&"font_size", BraveryUITypography.PLACEHOLDER_FONT_SIZE)
 	_label.add_theme_color_override(&"font_color", name_color)
+	_label.modulate = Color.WHITE
 	_label.self_modulate = Color.WHITE
 
 

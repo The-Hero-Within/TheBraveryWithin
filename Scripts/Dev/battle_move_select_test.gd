@@ -102,6 +102,10 @@ func _check_description_list(errors: PackedStringArray) -> void:
 		errors.append("A ready move must use fill #b4947d")
 	elif not ready_line.modulate.is_equal_approx(Color(0.62, 0.62, 0.62, 1.0)):
 		errors.append("A ready move must use the old cooldown grey modulate 0.62")
+	elif desc_label.label_settings == null or not desc_label.label_settings.font_color.is_equal_approx(Color("#b4947d")):
+		errors.append("The description box must use the same fill as ready moves")
+	elif not desc_label.modulate.is_equal_approx(Color(0.62, 0.62, 0.62, 1.0)):
+		errors.append("The description box must use the same grey modulate as ready moves")
 	elif ready_line.label_settings.shadow_color != Color("#594235") or ready_line.label_settings.outline_size != 0:
 		errors.append("A ready move must keep shadow #594235 and outline 0")
 	if cooled_line == null or cooled_line.label_settings == null or not cooled_line.label_settings.font_color.is_equal_approx(Color("#b4947d")):

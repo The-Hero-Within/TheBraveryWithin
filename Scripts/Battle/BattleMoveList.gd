@@ -8,8 +8,7 @@ signal move_clicked(move: BattleMoveData)
 
 const LINE_HEIGHT: float = 16.0
 const LINE_SEPARATION: int = 2
-## Old cooldown look: default cream fill with this grey modulate on the whole line.
-const READY_MODULATE := Color(0.62, 0.62, 0.62, 1.0)
+## Ready moves use the shared default look. Cooldown moves keep the lighter fill.
 
 var _listed_moves: Array[BattleMoveData] = []
 var _attacker: BattleActor
@@ -93,12 +92,8 @@ func _make_line(number: int, move: BattleMoveData) -> Label:
 		label.gui_input.connect(_on_line_gui_input.bind(move))
 	label.custom_minimum_size = Vector2(0.0, LINE_HEIGHT)
 	BraveryUITypography.apply_description_label(label)
-	if label.label_settings != null:
-		label.label_settings.font_color = BraveryUITypography.COOLDOWN_FILL
 	if remaining > 0:
 		label.modulate = Color.WHITE
-	else:
-		label.modulate = READY_MODULATE
 	return label
 
 

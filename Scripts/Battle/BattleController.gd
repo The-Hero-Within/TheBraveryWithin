@@ -120,6 +120,9 @@ func _ready() -> void:
 	battle_ui.move_chosen.connect(_on_move_chosen)
 	battle_ui.item_chosen.connect(_on_item_chosen)
 	battle_ui.set_battle_hud_visible(false)
+	var dialogue_text: Label = get_node_or_null("DialogueBox/Panel/DialogueText") as Label
+	if dialogue_text != null:
+		BraveryUITypography.apply_description_label(dialogue_text)
 	_set_flow_battle_active(false)
 	_place_party_on_spawn_points()
 
