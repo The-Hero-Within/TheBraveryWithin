@@ -23,12 +23,12 @@ func _run() -> void:
 
 
 func _check_chain_rules(errors: PackedStringArray) -> void:
-	var deputy_data: BattleUnitData = (load("res://Resources/BattleUnits/Deputy.tres") as BattleUnitData).duplicate() as BattleUnitData
-	var quick_draw: BattleMoveData = deputy_data.moves[0]
-	var from_hip: BattleMoveData = deputy_data.moves[1]
-	var fan: BattleMoveData = deputy_data.moves[2]
+	var sheriff_data: BattleUnitData = (load("res://Resources/BattleUnits/Sheriff.tres") as BattleUnitData).duplicate() as BattleUnitData
+	var quick_draw: BattleMoveData = sheriff_data.moves[0]
+	var from_hip: BattleMoveData = sheriff_data.moves[1]
+	var fan: BattleMoveData = sheriff_data.moves[2]
 	var attacker := BattleActor.new()
-	attacker.unit_data = deputy_data
+	attacker.unit_data = sheriff_data
 	var chain := BattleComboChain.new()
 
 	chain.record_attack(true, true, false, false)
@@ -99,23 +99,23 @@ func _check_live_combo(errors: PackedStringArray) -> void:
 		errors.append("Combo test must reach a player turn")
 		game.queue_free()
 		return
-	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
+	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
 	var enemy: BattleActor = battle.enemy_actors[0] if battle.enemy_actors.size() > 0 else null
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
 	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
-	if deputy == null or enemy == null or shot_ring == null or fan_rings == null or quick_draw == null:
-		errors.append("Combo test must find Deputy, an enemy, and the shot rings")
+	if sheriff == null or enemy == null or shot_ring == null or fan_rings == null or quick_draw == null:
+		errors.append("Combo test must find Sheriff, an enemy, and the shot rings")
 		game.queue_free()
 		return
 
-	deputy.unit_data.crit_chance = -1.0
-	deputy.unit_data.weak_chance = -1.0
+	sheriff.unit_data.crit_chance = -1.0
+	sheriff.unit_data.weak_chance = -1.0
 	enemy.unit_data.dodge_chance = 0.0
 	enemy.unit_data.defense = 0
 	enemy.unit_data.max_hp = 200
 	enemy.current_hp = 200
-	battle.use_move(deputy, enemy, quick_draw, false)
+	battle.use_move(sheriff, enemy, quick_draw, false)
 	if not await _complete_single_ring(shot_ring):
 		errors.append("Quick Draw must open its own shot ring")
 		game.queue_free()
@@ -123,7 +123,7 @@ func _check_live_combo(errors: PackedStringArray) -> void:
 	var combo_seen: bool = false
 	var from_hip_started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - from_hip_started) / 1000.0 < 4.0:
-		if _has_combo_floater(deputy):
+		if _has_combo_floater(sheriff):
 			combo_seen = true
 		if shot_ring.is_running() and enemy.current_hp < 200:
 			break

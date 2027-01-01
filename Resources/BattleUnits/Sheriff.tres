@@ -2,27 +2,27 @@
 
 [ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_biefp"]
 [ext_resource type="Script" uid="uid://ci3p28lx80p7r" path="res://Scripts/Battle/BattleUnitData.gd" id="2_akq3l"]
-[ext_resource type="Resource" uid="uid://b03ypq2myu4x7" path="res://Resources/BattleMoves/Shoot.tres" id="2_hgk27"]
-[ext_resource type="Resource" path="res://Resources/BattleMoves/AimForTheHead.tres" id="3_aimhd"]
-[ext_resource type="Resource" path="res://Resources/BattleMoves/Encourage.tres" id="4_encrg"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/Quickdraw.tres" id="3_shqd"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/FromTheHip.tres" id="4_ship"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/FanTheHammer.tres" id="5_sfan"]
 
 [resource]
 script = ExtResource("2_akq3l")
 id = "sheriff"
 display_name = "Sheriff"
-unit_type = "Deadeye"
-max_hp = 80
+unit_type = "Gunslinger"
+max_hp = 100
 max_bp = 100
 speed = 6
-base_damage = 15
+base_damage = 12
 defense = 2
 crit_chance = 0.15
 weak_chance = 0.1
 crit_multiplier = 1.25
 weak_hit_multiplier = 0.5
 resistance = 0.0
-dodge_chance = 25.0
+dodge_chance = 50.0
 luck = 0.0
 save = 20.0
-moves = Array[ExtResource("1_biefp")]([ExtResource("2_hgk27"), ExtResource("3_aimhd"), ExtResource("4_encrg")])
+moves = Array[ExtResource("1_biefp")]([ExtResource("3_shqd"), ExtResource("4_ship"), ExtResource("5_sfan")])
 metadata/_custom_type_script = "uid://ci3p28lx80p7r"

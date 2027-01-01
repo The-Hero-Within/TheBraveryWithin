@@ -170,17 +170,17 @@ func _run() -> void:
 			if snake_data == null or snake_data.hidden_role != "Burst":
 				errors.append("Snake hidden role must be Burst")
 			if deputy != null and (deputy as BattleActor).unit_data.moves.size() > 0 and not is_equal_approx((deputy as BattleActor).unit_data.moves[0].accuracy, 0.9):
-				errors.append("Deputy Quick Draw accuracy must be the 90% move default")
+				errors.append("Deputy Steady Shot accuracy must be the 90% move default")
 			if snake_data == null or snake_data.moves.is_empty() or not is_equal_approx(snake_data.moves[0].accuracy, 0.9):
 				errors.append("Snake Bite accuracy must be the 90% move default")
 			if sheriff != null:
 				var sheriff_data: BattleUnitData = (sheriff as BattleActor).unit_data
-				if sheriff_data.max_hp != 80 or sheriff_data.defense != 2 or sheriff_data.speed != 6 or sheriff_data.base_damage != 15 or sheriff_data.max_bp != 100:
-					errors.append("Sheriff must use HP 80 and base damage 15")
+				if sheriff_data.max_hp != 100 or sheriff_data.defense != 2 or sheriff_data.speed != 6 or sheriff_data.base_damage != 12 or sheriff_data.max_bp != 100:
+					errors.append("Sheriff must use HP 100 and base damage 12")
 			if deputy != null:
 				var deputy_data: BattleUnitData = (deputy as BattleActor).unit_data
-				if deputy_data.max_hp != 100 or deputy_data.defense != 2 or deputy_data.speed != 6 or deputy_data.base_damage != 12 or deputy_data.max_bp != 100:
-					errors.append("Deputy must use base damage 12 and the other player default stats")
+				if deputy_data.max_hp != 80 or deputy_data.defense != 2 or deputy_data.speed != 6 or deputy_data.base_damage != 15 or deputy_data.max_bp != 100:
+					errors.append("Deputy must use HP 80 and base damage 15")
 			if missy != null:
 				var missy_data: BattleUnitData = (missy as BattleActor).unit_data
 				if missy_data.max_hp != 75 or missy_data.defense != 1 or missy_data.speed != 8 or missy_data.base_damage != 8 or missy_data.max_bp != 100:
@@ -197,10 +197,10 @@ func _run() -> void:
 				errors.append("Missy must use hidden Save 20 and Luck 0")
 			if snake_data == null or not is_equal_approx(snake_data.save, 0.0) or not is_equal_approx(snake_data.luck, 0.0):
 				errors.append("Snake must use hidden Save 0 and Luck 0")
-			if sheriff != null and not is_equal_approx((sheriff as BattleActor).unit_data.dodge_chance, 25.0):
-				errors.append("Sheriff must use temporary Dodge 25")
-			if deputy != null and not is_equal_approx((deputy as BattleActor).unit_data.dodge_chance, 50.0):
-				errors.append("Deputy must use temporary Dodge 50")
+			if sheriff != null and not is_equal_approx((sheriff as BattleActor).unit_data.dodge_chance, 50.0):
+				errors.append("Sheriff must use temporary Dodge 50")
+			if deputy != null and not is_equal_approx((deputy as BattleActor).unit_data.dodge_chance, 25.0):
+				errors.append("Deputy must use temporary Dodge 25")
 			if snake_data == null or not is_equal_approx(snake_data.dodge_chance, 25.0):
 				errors.append("Snake must use temporary Dodge 25")
 			var first_enemy: BattleActor = bc.enemy_actors[0] if bc.enemy_actors.size() > 0 else null
@@ -291,18 +291,18 @@ func _run() -> void:
 				errors.append("Friendly HUD must show a Bravery current/max number")
 			if desc_label != null and (desc_label.text.contains("Type:") or (bc.current_actor != null and desc_label.text.contains(BattleUnitTypes.type_display(bc.current_actor)))):
 				errors.append("Combat description must hide Type during normal combat")
-			if sheriff != null and BattleUnitTypes.type_display(sheriff as BattleActor) != "Type: Deadeye":
-				errors.append("Sheriff must display Type: Deadeye")
-			if deputy != null and BattleUnitTypes.type_display(deputy as BattleActor) != "Type: Gunslinger":
-				errors.append("Deputy must display Type: Gunslinger")
+			if sheriff != null and BattleUnitTypes.type_display(sheriff as BattleActor) != "Type: Gunslinger":
+				errors.append("Sheriff must display Type: Gunslinger")
+			if deputy != null and BattleUnitTypes.type_display(deputy as BattleActor) != "Type: Deadeye":
+				errors.append("Deputy must display Type: Deadeye")
 			if missy != null and BattleUnitTypes.type_display(missy as BattleActor) != "Type: Support":
 				errors.append("Missy must display Type: Support")
 			if snake_data == null or snake_data.unit_type != "Reptile":
 				errors.append("Snake must display Type: Reptile")
 			bc.menu_mode = "inspect"
 			bc.battle_ui.show_inspect(sheriff as BattleActor)
-			if desc_label == null or not desc_label.text.contains("Type: Deadeye"):
-				errors.append("Friendly inspect must show Type: Deadeye")
+			if desc_label == null or not desc_label.text.contains("Type: Gunslinger"):
+				errors.append("Friendly inspect must show Type: Gunslinger")
 			if desc_label == null or not desc_label.text.contains("Fear: ---"):
 				errors.append("Friendly character page must show Fear: ---")
 			if bp_bar != null and not bp_bar.visible:

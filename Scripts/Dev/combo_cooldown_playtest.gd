@@ -31,24 +31,24 @@ func _run() -> void:
 		errors.append("Playtest must reach a player turn")
 		_finish(errors)
 		return
-	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
+	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
 	var enemy: BattleActor = battle.enemy_actors[0] if battle.enemy_actors.size() > 0 else null
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
 	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
 	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/FromTheHip.tres") as BattleMoveData
-	if deputy == null or enemy == null or shot_ring == null or quick_draw == null or from_hip == null:
-		errors.append("Playtest must find Deputy, an enemy, and Deputy's shots")
+	if sheriff == null or enemy == null or shot_ring == null or quick_draw == null or from_hip == null:
+		errors.append("Playtest must find Sheriff, an enemy, and Sheriff's shots")
 		_finish(errors)
 		return
-	deputy.unit_data.crit_chance = -1.0
-	deputy.unit_data.weak_chance = -1.0
+	sheriff.unit_data.crit_chance = -1.0
+	sheriff.unit_data.weak_chance = -1.0
 	enemy.unit_data.dodge_chance = 0.0
 	enemy.unit_data.max_hp = 400
 	enemy.current_hp = 400
-	battle.battle_ui.show_move_buttons(deputy.unit_data.moves, deputy)
+	battle.battle_ui.show_move_buttons(sheriff.unit_data.moves, sheriff)
 	await process_frame
-	battle.use_move(deputy, enemy, quick_draw, false)
+	battle.use_move(sheriff, enemy, quick_draw, false)
 	if not await _complete_single_ring(shot_ring):
 		errors.append("Playtest Quick Draw must open the shot ring")
 		_finish(errors)
@@ -57,7 +57,7 @@ func _run() -> void:
 	var saw_from_hip: bool = false
 	var started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - started) / 1000.0 < 5.0:
-		if _has_combo_floater(deputy):
+		if _has_combo_floater(sheriff):
 			combo_seen = true
 		if fan_rings != null and fan_rings.spawned_count() > 0:
 			errors.append("Fan The Hammer must not combo without a crit")
@@ -76,7 +76,7 @@ func _run() -> void:
 	var finished: int = Time.get_ticks_msec()
 	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 6.0:
 		await process_frame
-	if deputy.is_move_on_cooldown(from_hip):
+	if sheriff.is_move_on_cooldown(from_hip):
 		errors.append("Playtest combo From The Hip must not start its cooldown")
 	_finish(errors)
 

@@ -31,21 +31,21 @@ func _check_resources(errors: PackedStringArray) -> void:
 	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
 	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/FromTheHip.tres") as BattleMoveData
 	var fan: BattleMoveData = load("res://Resources/BattleMoves/FanTheHammer.tres") as BattleMoveData
-	if sheriff == null or sheriff.unit_type != "Deadeye":
-		errors.append("Sheriff type must be Deadeye")
-	if deputy == null or deputy.unit_type != "Gunslinger":
-		errors.append("Deputy type must be Gunslinger")
-	if sheriff == null or sheriff.moves.size() != 3 or sheriff.moves[0] == null or sheriff.moves[0].display_name != "Steady Shot":
-		errors.append("Sheriff must open with Steady Shot")
-	if deputy == null or deputy.moves.size() != 3:
-		errors.append("Deputy must have Quick Draw, From The Hip, and Fan The Hammer")
+	if sheriff == null or sheriff.unit_type != "Gunslinger":
+		errors.append("Sheriff type must be Gunslinger")
+	if deputy == null or deputy.unit_type != "Deadeye":
+		errors.append("Deputy type must be Deadeye")
+	if deputy == null or deputy.moves.size() != 3 or deputy.moves[0] == null or deputy.moves[0].display_name != "Steady Shot":
+		errors.append("Deputy must open with Steady Shot")
+	if sheriff == null or sheriff.moves.size() != 3:
+		errors.append("Sheriff must have Quick Draw, From The Hip, and Fan The Hammer")
 		return
-	if deputy.moves[0] == null or deputy.moves[0].display_name != "Quick Draw":
-		errors.append("Deputy's first move must be Quick Draw")
-	if deputy.moves[1] == null or deputy.moves[1].display_name != "From The Hip":
-		errors.append("Deputy's second move must be From The Hip")
-	if deputy.moves[2] == null or deputy.moves[2].display_name != "Fan The Hammer":
-		errors.append("Deputy's third move must be Fan The Hammer")
+	if sheriff.moves[0] == null or sheriff.moves[0].display_name != "Quick Draw":
+		errors.append("Sheriff's first move must be Quick Draw")
+	if sheriff.moves[1] == null or sheriff.moves[1].display_name != "From The Hip":
+		errors.append("Sheriff's second move must be From The Hip")
+	if sheriff.moves[2] == null or sheriff.moves[2].display_name != "Fan The Hammer":
+		errors.append("Sheriff's third move must be Fan The Hammer")
 	if shoot == null or quick_draw == null or from_hip == null or fan == null:
 		errors.append("Deputy and Sheriff move resources must load")
 		return
@@ -56,9 +56,9 @@ func _check_resources(errors: PackedStringArray) -> void:
 	if fan == null or not is_equal_approx(fan.damage_multiplier, 0.85):
 		errors.append("Fan The Hammer must use a 0.85 damage multiplier per shot")
 	if quick_draw.animation_name != "SheriffShoot" or from_hip.animation_name != "SheriffShoot" or fan.animation_name != "SheriffShoot":
-		errors.append("All three Deputy moves must play the shoot animation")
+		errors.append("All three Sheriff moves must play the shoot animation")
 	if quick_draw.minigame_type != "shot_ring" or from_hip.minigame_type != "shot_ring" or fan.minigame_type != "shot_ring":
-		errors.append("All three Deputy moves must use the shot ring")
+		errors.append("All three Sheriff moves must use the shot ring")
 	if from_hip.cooldown != 1:
 		errors.append("From The Hip must have a 1-turn cooldown")
 	if fan.cooldown != 3 or fan.shot_ring_count != 4 or not is_equal_approx(fan.shot_ring_interval, 0.15):
@@ -80,7 +80,7 @@ func _check_cooldowns(errors: PackedStringArray) -> void:
 	actor.start_move_cooldown(from_hip, true)
 	actor.tick_cooldowns()
 	if not actor.is_move_on_cooldown(from_hip) or actor.move_cooldown_remaining(from_hip) != 1:
-		errors.append("From The Hip must stay on cooldown for the Deputy's next turn")
+		errors.append("From The Hip must stay on cooldown for the Sheriff's next turn")
 	actor.tick_cooldowns()
 	if actor.is_move_on_cooldown(from_hip):
 		errors.append("From The Hip must be ready on the turn after that next turn")
@@ -88,22 +88,22 @@ func _check_cooldowns(errors: PackedStringArray) -> void:
 	for remaining in [3, 2, 1]:
 		actor.tick_cooldowns()
 		if actor.move_cooldown_remaining(fan) != remaining:
-			errors.append("Fan The Hammer must stay on cooldown for 3 Deputy turns")
+			errors.append("Fan The Hammer must stay on cooldown for 3 Sheriff turns")
 			break
 	actor.tick_cooldowns()
 	if actor.is_move_on_cooldown(fan):
-		errors.append("Fan The Hammer must be ready after 3 Deputy turns")
+		errors.append("Fan The Hammer must be ready after 3 Sheriff turns")
 	actor.free()
 
 
 func _check_damage(errors: PackedStringArray) -> void:
 	var logic := BattleLogic.new()
-	var deputy_data: BattleUnitData = (load("res://Resources/BattleUnits/Deputy.tres") as BattleUnitData).duplicate() as BattleUnitData
+	var sheriff_data: BattleUnitData = (load("res://Resources/BattleUnits/Sheriff.tres") as BattleUnitData).duplicate() as BattleUnitData
 	var snake_data: BattleUnitData = (load("res://Resources/BattleUnits/Snake.tres") as BattleUnitData).duplicate() as BattleUnitData
 	snake_data.defense = 0
 	snake_data.dodge_chance = 0.0
 	var attacker := BattleActor.new()
-	attacker.unit_data = deputy_data
+	attacker.unit_data = sheriff_data
 	attacker.add_to_group("battle_players")
 	var target := BattleActor.new()
 	target.unit_data = snake_data
@@ -116,9 +116,9 @@ func _check_damage(errors: PackedStringArray) -> void:
 	var hip_hit: Dictionary = logic.resolve_hit(attacker, target, from_hip, 0.0, 0.99, 0.99, 1.0, hit)
 	var fan_hit: Dictionary = logic.resolve_hit(attacker, target, fan, 0.0, 0.99, 0.99, 1.0, hit)
 	if int(quick_hit.get("damage", 0)) != 12:
-		errors.append("Quick Draw must deal Deputy base damage 12 before Defense")
+		errors.append("Quick Draw must deal Sheriff base damage 12 before Defense")
 	if int(hip_hit.get("damage", 0)) != 12:
-		errors.append("From The Hip must deal Deputy base damage 12 before Defense")
+		errors.append("From The Hip must deal Sheriff base damage 12 before Defense")
 	if int(fan_hit.get("damage", 0)) != 11:
 		errors.append("Each Fan The Hammer shot must deal 12 x 0.85, rounded up to 11, before Defense")
 	var perfect_fan: Dictionary = logic.resolve_hit(attacker, target, fan, 0.0, 0.99, 0.99, 1.0, {"guaranteed_hit": true, "base_damage_bonus": 3.0})
@@ -150,23 +150,23 @@ func _check_fan_rings(errors: PackedStringArray) -> void:
 		errors.append("Fan The Hammer test must reach a player turn")
 		game.queue_free()
 		return
-	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
+	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
 	var enemy: BattleActor = battle.enemy_actors[0] if battle.enemy_actors.size() > 0 else null
 	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
 	var fan: BattleMoveData = load("res://Resources/BattleMoves/FanTheHammer.tres") as BattleMoveData
-	if deputy == null or enemy == null or fan_rings == null or fan == null:
-		errors.append("Fan The Hammer test must find Deputy, an enemy, and the fan rings")
+	if sheriff == null or enemy == null or fan_rings == null or fan == null:
+		errors.append("Fan The Hammer test must find Sheriff, an enemy, and the fan rings")
 		game.queue_free()
 		return
-	deputy.unit_data.crit_chance = -1.0
-	deputy.unit_data.weak_chance = -1.0
+	sheriff.unit_data.crit_chance = -1.0
+	sheriff.unit_data.weak_chance = -1.0
 	enemy.unit_data.dodge_chance = 0.0
 	enemy.unit_data.defense = 0
 	enemy.unit_data.max_hp = 200
 	enemy.current_hp = 200
 	enemy.refresh_health_bar()
 	var start_hp: int = enemy.current_hp
-	battle.use_move(deputy, enemy, fan, false)
+	battle.use_move(sheriff, enemy, fan, false)
 	var started: int = Time.get_ticks_msec()
 	while fan_rings.spawned_count() < 4 and float(Time.get_ticks_msec() - started) / 1000.0 < 2.0:
 		await process_frame
@@ -197,7 +197,7 @@ func _check_fan_rings(errors: PackedStringArray) -> void:
 		await process_frame
 	if enemy.current_hp != start_hp - 56:
 		errors.append("Four perfect Fan The Hammer shots must deal 14 damage each")
-	if not deputy.is_move_on_cooldown(fan):
+	if not sheriff.is_move_on_cooldown(fan):
 		errors.append("Fan The Hammer must start its cooldown after the four shots")
 	game.queue_free()
 
@@ -223,21 +223,21 @@ func _check_quick_draw_starts_combo(errors: PackedStringArray) -> void:
 		errors.append("Combo check must reach a player turn")
 		game.queue_free()
 		return
-	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
+	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
 	var enemy: BattleActor = battle.enemy_actors[0] if battle.enemy_actors.size() > 0 else null
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
 	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
-	if deputy == null or enemy == null or shot_ring == null or fan_rings == null or quick_draw == null:
-		errors.append("Combo check must find Deputy, an enemy, and the shot rings")
+	if sheriff == null or enemy == null or shot_ring == null or fan_rings == null or quick_draw == null:
+		errors.append("Combo check must find Sheriff, an enemy, and the shot rings")
 		game.queue_free()
 		return
-	deputy.unit_data.crit_chance = -1.0
-	deputy.unit_data.weak_chance = -1.0
+	sheriff.unit_data.crit_chance = -1.0
+	sheriff.unit_data.weak_chance = -1.0
 	enemy.unit_data.dodge_chance = 0.0
 	enemy.unit_data.max_hp = 200
 	enemy.current_hp = 200
-	battle.use_move(deputy, enemy, quick_draw, false)
+	battle.use_move(sheriff, enemy, quick_draw, false)
 	var started: int = Time.get_ticks_msec()
 	while not shot_ring.is_running() and float(Time.get_ticks_msec() - started) / 1000.0 < 1.5:
 		await process_frame

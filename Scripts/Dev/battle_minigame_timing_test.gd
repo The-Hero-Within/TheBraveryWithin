@@ -129,6 +129,8 @@ func _run() -> void:
 			shot_ring.complete_perfect()
 		if fan_rings != null and fan_rings.is_running():
 			fan_rings.complete_oldest_perfect()
+		if minigame.visible:
+			minigame.complete_perfect()
 		await process_frame
 	if speed.is_slowed() or not is_equal_approx(sprite.speed_scale, 1.0):
 		errors.append("Animations must return to normal speed after a completed attack minigame")

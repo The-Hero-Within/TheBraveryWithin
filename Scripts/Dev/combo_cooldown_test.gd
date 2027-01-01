@@ -41,24 +41,24 @@ func _check_live_combo_cooldown(errors: PackedStringArray) -> void:
 		errors.append("Combo cooldown test must reach a player turn")
 		game.queue_free()
 		return
-	var deputy: BattleActor = game.get_node_or_null("Deputy") as BattleActor
+	var sheriff: BattleActor = game.get_node_or_null("Sheriff") as BattleActor
 	var enemy: BattleActor = battle.enemy_actors[0] if battle.enemy_actors.size() > 0 else null
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
 	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
 	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/FromTheHip.tres") as BattleMoveData
-	if deputy == null or enemy == null or shot_ring == null or fan_rings == null or quick_draw == null or from_hip == null:
-		errors.append("Combo cooldown test must find Deputy, an enemy, and Deputy's shots")
+	if sheriff == null or enemy == null or shot_ring == null or fan_rings == null or quick_draw == null or from_hip == null:
+		errors.append("Combo cooldown test must find Sheriff, an enemy, and Sheriff's shots")
 		game.queue_free()
 		return
 
-	deputy.unit_data.crit_chance = -1.0
-	deputy.unit_data.weak_chance = -1.0
+	sheriff.unit_data.crit_chance = -1.0
+	sheriff.unit_data.weak_chance = -1.0
 	enemy.unit_data.dodge_chance = 0.0
 	enemy.unit_data.defense = 0
 	enemy.unit_data.max_hp = 400
 	enemy.current_hp = 400
-	battle.use_move(deputy, enemy, quick_draw, false)
+	battle.use_move(sheriff, enemy, quick_draw, false)
 	if not await _complete_single_ring(shot_ring):
 		errors.append("Quick Draw must open its own shot ring")
 		game.queue_free()
@@ -67,16 +67,16 @@ func _check_live_combo_cooldown(errors: PackedStringArray) -> void:
 		errors.append("A landed Quick Draw must combo into From The Hip")
 		game.queue_free()
 		return
-	if deputy.is_move_on_cooldown(from_hip):
+	if sheriff.is_move_on_cooldown(from_hip):
 		errors.append("From The Hip used through a combo activation must not start its cooldown")
-	if deputy.is_move_on_cooldown(quick_draw):
+	if sheriff.is_move_on_cooldown(quick_draw):
 		errors.append("Quick Draw must stay off cooldown")
 
 	if not await _wait_until_idle(battle):
 		errors.append("Combo cooldown test must leave the combo turn")
 		game.queue_free()
 		return
-	battle.use_move(deputy, enemy, from_hip, false)
+	battle.use_move(sheriff, enemy, from_hip, false)
 	if not await _complete_single_ring(shot_ring):
 		errors.append("A manual From The Hip must open its own shot ring")
 		game.queue_free()
@@ -85,7 +85,7 @@ func _check_live_combo_cooldown(errors: PackedStringArray) -> void:
 		errors.append("A manual From The Hip must finish")
 		game.queue_free()
 		return
-	if not deputy.is_move_on_cooldown(from_hip):
+	if not sheriff.is_move_on_cooldown(from_hip):
 		errors.append("From The Hip used on its own must start its cooldown")
 	game.queue_free()
 

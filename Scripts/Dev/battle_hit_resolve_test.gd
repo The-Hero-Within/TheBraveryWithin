@@ -12,12 +12,13 @@ func _run() -> void:
 	var errors: PackedStringArray = []
 	var logic: BattleLogic = BattleLogic.new()
 	var sheriff_data: BattleUnitData = load("res://Resources/BattleUnits/Sheriff.tres") as BattleUnitData
+	var deputy_data: BattleUnitData = load("res://Resources/BattleUnits/Deputy.tres") as BattleUnitData
 	var snake_data: BattleUnitData = load("res://Resources/BattleUnits/Snake.tres") as BattleUnitData
 	var shoot: BattleMoveData = load("res://Resources/BattleMoves/Shoot.tres") as BattleMoveData
 	var quickdraw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
 
 	var attacker := BattleActor.new()
-	attacker.unit_data = sheriff_data.duplicate() as BattleUnitData
+	attacker.unit_data = deputy_data.duplicate() as BattleUnitData
 	attacker.add_to_group("battle_players")
 	var target := BattleActor.new()
 	target.unit_data = snake_data.duplicate() as BattleUnitData
@@ -32,15 +33,14 @@ func _run() -> void:
 	var bite_move: BattleMoveData = load("res://Resources/BattleMoves/SnakeBite.tres") as BattleMoveData
 	if bite_move == null or bite_move.hit_count != 1:
 		errors.append("Bite must stay a single-hit move")
-	if not is_equal_approx(sheriff_data.dodge_chance, 25.0) or not is_equal_approx(snake_data.dodge_chance, 25.0):
-		errors.append("Sheriff and Snake must use the temporary Dodge 25 test value")
-	var deputy_data: BattleUnitData = load("res://Resources/BattleUnits/Deputy.tres") as BattleUnitData
-	if deputy_data == null or not is_equal_approx(deputy_data.dodge_chance, 50.0):
-		errors.append("Deputy must use the temporary Dodge 50 test value")
+	if not is_equal_approx(deputy_data.dodge_chance, 25.0) or not is_equal_approx(snake_data.dodge_chance, 25.0):
+		errors.append("Deputy and Snake must use the temporary Dodge 25 test value")
+	if sheriff_data == null or not is_equal_approx(sheriff_data.dodge_chance, 50.0):
+		errors.append("Sheriff must use the temporary Dodge 50 test value")
 	if not is_equal_approx(logic.true_hit_chance(attacker, target, 0.0, shoot), 0.9):
 		errors.append("True hit chance must be the move's 90% base accuracy")
 	if shoot.display_name != "Steady Shot":
-		errors.append("Sheriff's first move must be Steady Shot")
+		errors.append("Deputy's first move must be Steady Shot")
 
 	var slash_miss: Dictionary = logic.resolve_hit(attacker, target, slash, 0.91, 0.0, 0.0, 0.0)
 	var slash_land: Dictionary = logic.resolve_hit(attacker, target, slash, 0.0, 0.99, 0.99, 1.0)
@@ -81,7 +81,7 @@ func _run() -> void:
 	if standard.get("missed", true) or standard.get("was_crit", true) or standard.get("was_weak", true):
 		errors.append("A landed hit with failed crit and weak rolls must be standard damage")
 	if int(standard.get("damage", 0)) != 15:
-		errors.append("Standard Steady Shot damage must be Sheriff base damage 15 minus Defense 0")
+		errors.append("Standard Steady Shot damage must be Deputy base damage 15 minus Defense 0")
 
 	var crit: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.0, 0.0)
 	if not crit.get("was_crit", false) or crit.get("was_weak", false):
@@ -183,7 +183,7 @@ func _run() -> void:
 		errors.append("A guaranteed miss must ignore a successful hit roll")
 	var forced_hit: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.99, 0.99, 0.99, 1.0, perfect)
 	if forced_hit.get("missed", true) or int(forced_hit.get("damage", 0)) != 18:
-		errors.append("A perfect hit must land for Sheriff base damage 15 + 3")
+		errors.append("A perfect hit must land for Deputy base damage 15 + 3")
 	var reduced: Dictionary = logic.resolve_hit(attacker, target, shoot, 0.0, 0.99, 0.99, 1.0, {"damage_scale": 0.65})
 	if int(reduced.get("damage", 0)) != 10:
 		errors.append("Player attack damage must round up after the 35% defense reduction")
