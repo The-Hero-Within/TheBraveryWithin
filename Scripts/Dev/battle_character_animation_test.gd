@@ -23,8 +23,10 @@ func _check_live_names(errors: PackedStringArray) -> void:
 	var coyote: BattleUnitData = load("res://Resources/BattleUnits/Coyote.tres") as BattleUnitData
 	if sheriff == null or sheriff.idle_animation != "SheriffIdle" or sheriff.walk_animation != "SheriffWalkRight":
 		errors.append("Sheriff idle and walk names must come from Sheriff.tres")
-	if deputy == null or deputy.idle_animation != "SheriffIdle":
-		errors.append("Deputy idle name must stay on Deputy.tres")
+	if deputy == null or deputy.idle_animation != "DeputyIdle" or deputy.damage_animation != "DeputyDamage":
+		errors.append("Deputy idle and damage names must come from Deputy.tres")
+	if deputy != null and (deputy.death_animation != "" or deputy.scared_animation != "" or deputy.walk_animation != ""):
+		errors.append("Deputy must keep walk, death, and scared empty until those sheets exist")
 	if coyote == null or coyote.idle_animation != "CoyoteIdle":
 		errors.append("Coyote idle name must come from Coyote.tres")
 	if sheriff != null and (sheriff.damage_animation != "" or sheriff.death_animation != "" or sheriff.scared_animation != ""):

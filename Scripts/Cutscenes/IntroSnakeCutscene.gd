@@ -39,7 +39,7 @@ func _ready() -> void:
 		camera.global_position = sheriff.global_position + intro_camera_offset
 
 	play_animation_if_available(sheriff_sprite, "SheriffIdle")
-	play_animation_if_available(deputy_sprite, "SheriffIdle")
+	play_animation_if_available(deputy_sprite, "DeputyStanding")
 	play_animation_if_available(snake_sprite, "SnakeIdle")
 	connect_battle_signals()
 
@@ -106,7 +106,7 @@ func start_intro() -> void:
 	camera.zoom = intro_camera_zoom
 	if respect_scene_layout:
 		play_animation_if_available(sheriff_sprite, "SheriffIdle")
-		play_animation_if_available(deputy_sprite, "SheriffIdle")
+		play_animation_if_available(deputy_sprite, "DeputyStanding")
 		play_animation_if_available(snake_sprite, "SnakeIdle")
 		_finish_intro_and_start_battle()
 		return
@@ -141,7 +141,7 @@ func stop_sheriff() -> void:
 		return
 	walking_to_snake = false
 	play_animation_if_available(sheriff_sprite, "SheriffIdle")
-	play_animation_if_available(deputy_sprite, "SheriffIdle")
+	play_animation_if_available(deputy_sprite, "DeputyStanding")
 	play_animation_if_available(snake_sprite, "SnakeIdle")
 	camera.zoom = intro_camera_zoom
 	camera.global_position = sheriff.global_position + intro_camera_offset
@@ -168,7 +168,7 @@ func _snap_to_stop_pose() -> void:
 	camera.zoom = intro_camera_zoom
 	camera.global_position = sheriff.global_position + intro_camera_offset
 	play_animation_if_available(sheriff_sprite, "SheriffIdle")
-	play_animation_if_available(deputy_sprite, "SheriffIdle")
+	play_animation_if_available(deputy_sprite, "DeputyStanding")
 	play_animation_if_available(snake_sprite, "SnakeIdle")
 
 

@@ -22,9 +22,9 @@ func _run() -> void:
 	_check_actor_scene("res://Scenes/BattleActors/BuzzardBattleActor.tscn", "BuzzardSprite", "BuzzardIdle", "res://Assets/Characters/Buzzard/buzzard.png", errors)
 	_check_actor_scene("res://Scenes/BattleActors/SkeletonBattleActor.tscn", "SkeletonSprite", "SkeletonIdle", "res://Assets/Characters/Skeleton/skeleton.png", errors)
 	_check_snake_scene(errors)
-	_check_player_scene("res://Scenes/BattleActors/SheriffBattleActor.tscn", "SheriffSprite", errors)
-	_check_player_scene("res://Scenes/BattleActors/DeputyBattleActor.tscn", "DeputySprite", errors)
-	_check_player_scene("res://Scenes/BattleActors/MissyBattleActor.tscn", "MissySprite", errors)
+	_check_player_scene("res://Scenes/BattleActors/SheriffBattleActor.tscn", "SheriffSprite", "SheriffIdle", errors)
+	_check_player_scene("res://Scenes/BattleActors/DeputyBattleActor.tscn", "DeputySprite", "DeputyIdle", errors)
+	_check_player_scene("res://Scenes/BattleActors/MissyBattleActor.tscn", "MissySprite", "SheriffIdle", errors)
 
 	if UILayoutConstants.BATTLE_SPRITE_SCALE != 1.0:
 		errors.append("Sheriff and Deputy must stay at native size so camera zoom supplies the 2x art scale")
@@ -105,15 +105,17 @@ func _check_snake_scene(errors: PackedStringArray) -> void:
 	actor.free()
 
 
-func _check_player_scene(scene_path: String, sprite_name: String, errors: PackedStringArray) -> void:
+func _check_player_scene(scene_path: String, sprite_name: String, idle_name: String, errors: PackedStringArray) -> void:
 	var packed: PackedScene = load(scene_path) as PackedScene
 	if packed == null:
 		errors.append("Failed to load " + scene_path)
 		return
 	var actor: Node = packed.instantiate()
 	var sprite: AnimatedSprite2D = actor.get_node_or_null(sprite_name) as AnimatedSprite2D
-	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation("SheriffIdle"):
-		errors.append(sprite_name + " must keep SheriffIdle")
+	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(idle_name):
+		errors.append(sprite_name + " must keep " + idle_name)
+	if sprite_name == "DeputySprite" and sprite != null and sprite.modulate != Color(1, 1, 1, 1):
+		errors.append("DeputySprite must show his own art with no blue tint")
 	actor.free()
 
 
@@ -136,7 +138,7 @@ func _check_live_actors(errors: PackedStringArray) -> void:
 
 	_check_live_sprite(game.get_node_or_null("Snake") as BattleActor, "SnakeIdle", 32, 2.0, errors, "Intro Snake")
 	_check_live_sprite(game.get_node_or_null("Sheriff") as BattleActor, "SheriffIdle", 64, 1.0, errors, "Sheriff")
-	_check_live_sprite(game.get_node_or_null("Deputy") as BattleActor, "SheriffIdle", 64, 1.0, errors, "Deputy")
+	_check_live_sprite(game.get_node_or_null("Deputy") as BattleActor, "DeputyIdle", 64, 1.0, errors, "Deputy")
 	_check_live_sprite(game.get_node_or_null("Missy") as BattleActor, "SheriffIdle", 64, 1.0, errors, "Missy")
 	var missy_actor: BattleActor = game.get_node_or_null("Missy") as BattleActor
 	var missy_sprite: AnimatedSprite2D = missy_actor.get_sprite() if missy_actor != null else null
