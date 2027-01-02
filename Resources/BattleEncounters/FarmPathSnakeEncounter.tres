@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BattleEncounterData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleEncounterData.gd" id="1"]
+[ext_resource type="Resource" path="res://Resources/BattleWaves/OneRattlesnakeWave.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+terrors_enabled = false
+bravery_loss_enabled = false
+status_effects_enabled = false
+dodging_enabled = false
+wave_1 = ExtResource("2")

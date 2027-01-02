@@ -1,20 +1,26 @@
 extends Node2D
 class_name BattleShotRingMinigame
 
-## Osu-style shot prompt. One ring per shot. A circle appears near the enemies,
-## then an outer ring closes quickly. Click when the rings meet.
+## Timed shot prompt. One crosshair per shot. It appears on its target red,
+## glows brighter until it turns orange, then fades. Click it when it is orange.
 
 signal completed(result: Dictionary)
+## The crosshair reached orange and is waiting for its click (see freeze_at_perfect).
+signal frozen
 
 const INNER_RADIUS := 16.0
 const START_RADIUS := 52.0
 const CLOSE_SECONDS := 0.9
 const LATE_SECONDS := 0.15
 const CLICK_RADIUS := 20.0
-const MIN_SPAWN_OFFSET := 32.0
-const MAX_SPAWN_OFFSET := 64.0
+## How far from the middle of its target a crosshair can appear.
+const SPAWN_REACH := 14.0
 const PERFECT_GAP := 0.4
-const RING_WIDTH := 2.0
+const CROSSHAIR: Texture2D = preload("res://Assets/UI/Dusty/crosshair.png")
+const CROSSHAIR_GLOW: Texture2D = preload("res://Assets/UI/Dusty/crosshair_glow.png")
+const START_COLOR := Color(0.72, 0.1, 0.08)
+const PERFECT_COLOR := Color(1.0, 0.62, 0.16)
+const GLOW_ALPHA := 0.7
 
 var battle_root: Node
 var target: BattleActor
@@ -24,6 +30,8 @@ var _elapsed: float = 0.0
 var _outer_radius: float = START_RADIUS
 var _resolved: bool = false
 var _managed_input: bool = false
+## For the tutorial: the next crosshair stops when it turns orange and stays until it is clicked.
+var freeze_at_perfect: bool = false
 
 
 func set_managed_input(managed: bool) -> void:
@@ -90,6 +98,13 @@ func _process(delta: float) -> void:
 	if not _running:
 		return
 	_elapsed += delta
+	if freeze_at_perfect and _elapsed >= CLOSE_SECONDS:
+		_elapsed = CLOSE_SECONDS
+		_outer_radius = INNER_RADIUS
+		set_process(false)
+		queue_redraw()
+		frozen.emit()
+		return
 	var close_t: float = clampf(_elapsed / CLOSE_SECONDS, 0.0, 1.0)
 	_outer_radius = lerpf(START_RADIUS, INNER_RADIUS, close_t)
 	if _elapsed > CLOSE_SECONDS:
@@ -109,7 +124,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mouse.button_index != MOUSE_BUTTON_LEFT or not mouse.pressed:
 		return
 	get_viewport().set_input_as_handled()
-	_resolve_click(get_global_mouse_position())
+	var at: Vector2 = get_global_mouse_position()
+	# Only a click on the waiting crosshair counts while it is being taught.
+	if freeze_at_perfect and (is_processing() or at.distance_to(global_position) > CLICK_RADIUS):
+		return
+	_resolve_click(at)
 
 
 func _resolve_click(world_position: Vector2) -> void:
@@ -129,6 +148,7 @@ func _finish(success: bool, quality: float, timed_out: bool) -> void:
 		return
 	_resolved = true
 	_running = false
+	freeze_at_perfect = false
 	visible = false
 	set_process(false)
 	set_process_unhandled_input(false)
@@ -149,62 +169,23 @@ func _finish(success: bool, quality: float, timed_out: bool) -> void:
 func _draw() -> void:
 	if not _running:
 		return
-	draw_circle(Vector2.ZERO, INNER_RADIUS, Color(0.95, 0.82, 0.35, 0.28))
-	draw_arc(Vector2.ZERO, INNER_RADIUS, 0.0, TAU, 48, Color(0.95, 0.86, 0.45, 1.0), RING_WIDTH, true)
-	draw_arc(Vector2.ZERO, maxf(_outer_radius, 1.0), 0.0, TAU, 64, Color(0.98, 0.95, 0.82, 1.0), RING_WIDTH, true)
+	var glow: float = clampf(_elapsed / CLOSE_SECONDS, 0.0, 1.0)
+	var fade: float = 1.0 - clampf((_elapsed - CLOSE_SECONDS) / LATE_SECONDS, 0.0, 1.0)
+	var color: Color = START_COLOR.lerp(PERFECT_COLOR, glow)
+	color.a = fade
+	draw_texture(CROSSHAIR_GLOW, -CROSSHAIR_GLOW.get_size() * 0.5, Color(color, glow * GLOW_ALPHA * fade))
+	draw_texture(CROSSHAIR, -CROSSHAIR.get_size() * 0.5, color)
 
 
 func _pick_spawn() -> Vector2:
-	var anchors: Array[BattleActor] = _living_enemies()
-	if target != null and is_instance_valid(target) and target.is_in_group("battle_players"):
-		anchors = _living_players()
-	if anchors.is_empty() and target != null and is_instance_valid(target):
-		anchors.append(target)
-	if anchors.is_empty():
+	if target == null or not is_instance_valid(target):
 		return Vector2(400, 240)
-	var anchor: BattleActor = anchors[randi() % anchors.size()]
-	if target != null and is_instance_valid(target) and not target.is_defeated() and randf() < 0.65:
-		anchor = target
-	var angle: float = randf() * TAU
-	var distance: float = randf_range(MIN_SPAWN_OFFSET, MAX_SPAWN_OFFSET)
-	var spawn: Vector2 = anchor.global_position + Vector2.from_angle(angle) * distance
+	var sprite: AnimatedSprite2D = target.get_sprite()
+	var body: Vector2 = sprite.global_position if sprite != null else target.global_position
+	var spawn: Vector2 = body + Vector2(randf_range(-SPAWN_REACH, SPAWN_REACH), randf_range(-SPAWN_REACH, SPAWN_REACH))
 	if battle_root != null:
 		spawn = BattleArenaBounds.clamp_camera_position(
 			spawn,
 			BattleArenaBounds.rect_from_scene(battle_root)
 		)
-	if spawn.distance_to(anchor.global_position) < MIN_SPAWN_OFFSET * 0.5:
-		spawn = anchor.global_position + Vector2(MIN_SPAWN_OFFSET, -MIN_SPAWN_OFFSET * 0.5)
 	return spawn
-
-
-func _living_players() -> Array[BattleActor]:
-	var living: Array[BattleActor] = []
-	if battle_root == null:
-		return living
-	var battle: BattleController = battle_root as BattleController
-	if battle == null:
-		return living
-	for player in battle.player_actors:
-		if player == null or not is_instance_valid(player):
-			continue
-		if player.is_defeated() or player.is_queued_for_deletion() or not player.visible:
-			continue
-		living.append(player)
-	return living
-
-
-func _living_enemies() -> Array[BattleActor]:
-	var living: Array[BattleActor] = []
-	if battle_root == null:
-		return living
-	var battle: BattleController = battle_root as BattleController
-	if battle == null:
-		return living
-	for enemy in battle.enemy_actors:
-		if enemy == null or not is_instance_valid(enemy):
-			continue
-		if enemy.is_defeated() or enemy.is_queued_for_deletion() or not enemy.visible:
-			continue
-		living.append(enemy)
-	return living

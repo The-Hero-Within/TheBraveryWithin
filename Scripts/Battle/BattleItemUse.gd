@@ -1,14 +1,17 @@
 class_name BattleItemUse
 extends RefCounted
 
-## Applies the first three battle items to a living friendly target.
+## Applies battle items to a living friendly target.
 ## A refused use does not consume the item.
 
 const HEALING_POTION := "healing_potion"
 const BRAVE_JUICE := "brave_juice"
 const SUGAR_CUBE := "sugar_cube"
+const LAMB_STUFFIE := "lamb_stuffie"
 const HEAL_AMOUNT := 25
 const BRAVERY_AMOUNT := 40
+const STUFFIE_BRAVERY_AMOUNT := 15
+const SUGAR_BUFF_NAME := "Sugar Rush"
 const SUGAR_SPEED_BONUS := 7
 const SUGAR_TURNS := 3
 
@@ -26,7 +29,7 @@ static func refuse_reason(item: BattleItemData, target: BattleActor) -> String:
 		HEALING_POTION:
 			if target.current_hp >= target.unit_data.max_hp:
 				return "Already at max health."
-		BRAVE_JUICE:
+		BRAVE_JUICE, LAMB_STUFFIE:
 			if target.current_bp >= target.unit_data.max_bp:
 				return "Already at max Bravery."
 		SUGAR_CUBE:
@@ -48,6 +51,8 @@ static func apply(item: BattleItemData, target: BattleActor) -> Dictionary:
 			target.refresh_health_bar()
 		BRAVE_JUICE:
 			BattleBravery.gain(target, BRAVERY_AMOUNT)
+		LAMB_STUFFIE:
+			BattleBravery.gain(target, STUFFIE_BRAVERY_AMOUNT)
 		SUGAR_CUBE:
 			target.apply_speed_bonus(SUGAR_SPEED_BONUS, SUGAR_TURNS)
 			return {"used": true, "speed_changed": true, "reason": ""}

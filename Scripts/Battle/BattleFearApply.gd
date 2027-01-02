@@ -69,8 +69,6 @@ static func _sync_status(target: BattleActor, battle_ui: BattleUI) -> void:
 	if target == null:
 		return
 	var count: int = target.afraid_sources.size()
-	var had_afraid: bool = target.has_status(BattleStatusCatalog.AFRAID)
-	var had_terrified: bool = target.has_status(BattleStatusCatalog.TERRIFIED)
 	if count <= 0:
 		target.clear_status(BattleStatusCatalog.AFRAID)
 		target.clear_status(BattleStatusCatalog.TERRIFIED)
@@ -81,9 +79,5 @@ static func _sync_status(target: BattleActor, battle_ui: BattleUI) -> void:
 		target.clear_status(BattleStatusCatalog.TERRIFIED)
 		target.set_status_turns(BattleStatusCatalog.AFRAID, 99)
 	if battle_ui != null:
-		if not had_terrified and target.has_status(BattleStatusCatalog.TERRIFIED):
-			battle_ui.show_status_word(target, "Terrified")
-		elif not had_afraid and target.has_status(BattleStatusCatalog.AFRAID):
-			battle_ui.show_status_word(target, "Afraid")
 		battle_ui.refresh_actor_status(target)
 	target.refresh_status_display()

@@ -38,6 +38,11 @@ func point(path: NodePath, fallback: Vector2) -> Vector2:
 	return node.global_position
 
 
+## Shows something over the scene. It goes away with the cutscene player at the latest.
+func add_overlay(overlay: CanvasLayer) -> void:
+	_sound_parent.add_child(overlay)
+
+
 ## Stops the battle's own camera easing first, so the two don't pull against each other.
 func take_camera() -> Camera2D:
 	if _root is BattleController:

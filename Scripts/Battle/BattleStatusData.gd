@@ -7,6 +7,8 @@ class_name BattleStatusData
 @export var display_name: String = ""
 ## "buff" or "debuff"
 @export var kind: String = "debuff"
+## What the status does, shown when its icon is hovered.
+@export var description: String = ""
 @export var default_turns: int = 1
 @export var tick_damage_min: int = 0
 @export var tick_damage_max: int = 0

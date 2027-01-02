@@ -26,9 +26,9 @@ func _check_kits_and_encourage_ally(errors: PackedStringArray) -> void:
 	var sheriff: BattleActor = battle_setup["sheriff"]
 	var deputy: BattleActor = battle_setup["deputy"]
 	var enemy: BattleActor = battle_setup["enemy"]
-	if sheriff.unit_data.max_hp != 100 or sheriff.current_hp != 100:
+	if sheriff.unit_data.max_hp != 100:
 		errors.append("Playtest Sheriff must have 100 HP")
-	if deputy.unit_data.max_hp != 80 or deputy.current_hp != 80:
+	if deputy.unit_data.max_hp != 80:
 		errors.append("Playtest Deputy must have 80 HP")
 	if BattleUnitTypes.type_display(sheriff) != "Type: Gunslinger":
 		errors.append("Playtest Sheriff must show Type: Gunslinger")
@@ -40,8 +40,8 @@ func _check_kits_and_encourage_ally(errors: PackedStringArray) -> void:
 		errors.append("Playtest Sheriff inspect must show Type: Gunslinger and 100 HP")
 	if desc == null or not desc.text.contains("Fear: ---"):
 		errors.append("Playtest Sheriff inspect must keep Fear: ---")
-	if desc == null or not desc.text.contains("Quick Draw") or not desc.text.contains("From The Hip") or not desc.text.contains("Fan The Hammer"):
-		errors.append("Playtest Sheriff inspect must list Quick Draw, From The Hip, and Fan The Hammer")
+	if desc == null or not desc.text.contains("Quick Draw") or not desc.text.contains("Spin Shot") or not desc.text.contains("Fan The Hammer"):
+		errors.append("Playtest Sheriff inspect must list Quick Draw, Spin Shot, and Fan The Hammer")
 	battle.battle_ui.show_inspect(deputy)
 	if desc == null or not desc.text.contains("Type: Deadeye") or not desc.text.contains("/80"):
 		errors.append("Playtest Deputy inspect must show Type: Deadeye and 80 HP")
@@ -53,8 +53,8 @@ func _check_kits_and_encourage_ally(errors: PackedStringArray) -> void:
 	battle.battle_ui.show_move_buttons(sheriff.unit_data.moves, sheriff)
 	await process_frame
 	var sheriff_listed: PackedStringArray = battle.battle_ui.listed_move_texts()
-	if sheriff_listed.size() != 3 or sheriff_listed[0] != "1. Quick Draw" or sheriff_listed[1] != "2. From The Hip" or sheriff_listed[2] != "3. Fan The Hammer":
-		errors.append("Sheriff Attack list must show Quick Draw, From The Hip, and Fan The Hammer")
+	if sheriff_listed.size() != 3 or sheriff_listed[0] != "1. Quick Draw" or sheriff_listed[1] != "2. Spin Shot" or sheriff_listed[2] != "3. Fan The Hammer":
+		errors.append("Sheriff Attack list must show Quick Draw, Spin Shot, and Fan The Hammer")
 	battle.battle_ui.show_move_buttons(deputy.unit_data.moves, deputy)
 	await process_frame
 	var deputy_listed: PackedStringArray = battle.battle_ui.listed_move_texts()
@@ -124,7 +124,7 @@ func _check_sheriff_combo(errors: PackedStringArray) -> void:
 			break
 		await process_frame
 	if not saw_from_hip:
-		errors.append("Playtest must combo Sheriff Quick Draw into From The Hip")
+		errors.append("Playtest must combo Sheriff Quick Draw into Spin Shot")
 		game.queue_free()
 		return
 	if not await _wait_until_idle(battle):

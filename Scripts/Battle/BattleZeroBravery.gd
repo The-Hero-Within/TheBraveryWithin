@@ -3,6 +3,8 @@ extends RefCounted
 
 ## At 0 Bravery a friendly unit can only use items.
 
+const DISPLAY_NAME := "Too Afraid"
+const DESCRIPTION := "Can't use attacks or skills at 0 Bravery."
 const LINES: PackedStringArray = ["Too afraid to move", "Scared still"]
 
 

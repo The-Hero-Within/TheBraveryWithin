@@ -73,7 +73,9 @@ func _check_live_gold_and_drop(errors: PackedStringArray) -> void:
 		game.queue_free()
 		return
 
-	var encounter: Resource = load("res://Resources/BattleEncounters/FirstSnakeEncounter.tres")
+	var encounter: BattleEncounterData = load("res://Resources/BattleEncounters/FirstSnakeEncounter.tres").duplicate()
+	# A Terror pays more than a tier 1 Snake.
+	encounter.terrors_enabled = false
 	battle.start_battle(1, encounter)
 	await process_frame
 	await process_frame

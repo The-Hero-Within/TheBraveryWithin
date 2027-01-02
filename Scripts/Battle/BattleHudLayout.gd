@@ -1,30 +1,35 @@
 class_name BattleHudLayout
 extends RefCounted
 
-## Locked geometry from `Scenes/BattleUI.tscn` on disk (960×540 viewport).
-## Update when Bryson saves layout changes in the editor.
-## Node scale (e.g. TurnHolsterDecor, AttackButton, ItemButton, SettingsButton 2×) stays from the scene; locks set position + size only.
+## Locked geometry for `Scenes/BattleUI.tscn` (960×540 viewport).
+## Node scale stays from the scene; locks set position + size only.
 
 const TURN_SLOT_MARKER_NAMES: Array[String] = ["TurnPlayer", "NextTurn", "LastTurn"]
 
-const TURN_HOLSTER_DECOR: Rect2 = Rect2(0, 0, 69, 144)
-const TURN_ORDER_STRIP: Rect2 = Rect2(0, 10, 70, 308)
-const TURN_PLAYER: Rect2 = Rect2(46, 36, 44, 42)
-const NEXT_TURN: Rect2 = Rect2(30, 124, 30, 30)
-const LAST_TURN: Rect2 = Rect2(10, 196, 30, 30)
-const PORTRAIT: Rect2 = Rect2(56, 409, 44, 42)
-const DESCRIPTION_LABEL: Rect2 = Rect2(287, 418, 658, 109)
-const HP_BAR: Rect2 = Rect2(8, 467, 140, 15)
-const HP_VALUE_LABEL: Rect2 = Rect2(8, 468, 140, 13)
-const BP_BAR: Rect2 = Rect2(8, 484, 140, 14)
-const BP_VALUE_LABEL: Rect2 = Rect2(8, 484, 140, 14)
-const TYPE_LABEL: Rect2 = Rect2(8, 484, 140, 14)
-const BOTTOM_BAR_DECOR: Rect2 = Rect2(0, 388, 960, 152)
-const NAME_LABEL: Rect2 = Rect2(8, 511, 142, 27)
-const NAME_LABEL_FONT_SIZE: int = 12
-const ITEM_BUTTON: Rect2 = Rect2(156, 485, 58, 23)
-const ATTACK_BUTTON: Rect2 = Rect2(156, 440, 58, 23)
-const FLEE_BUTTON: Rect2 = Rect2(197, 510, 120, 20)
+## Every piece sits on the 480x270 art grid at 2x scale. Position is in screen pixels, size in art pixels.
+const TURN_HOLSTER_DECOR: Rect2 = Rect2(6, 6, 30, 90)
+const TURN_ORDER_STRIP: Rect2 = Rect2(6, 6, 30, 90)
+const TURN_PLAYER: Rect2 = Rect2(5, 7, 20, 20)
+const NEXT_TURN: Rect2 = Rect2(5, 35, 20, 20)
+const LAST_TURN: Rect2 = Rect2(5, 63, 20, 20)
+## The quarter-circle corner: base art, both arc bars and both ring buttons share this rect.
+const CORNER: Rect2 = Rect2(0, 324, 108, 108)
+## Attack and Items scale about the screen's bottom-left corner when they tuck away, so they pivot there.
+const ATTACK_BUTTON: Rect2 = Rect2(0, 432, 108, 108)
+const ITEM_BUTTON: Rect2 = Rect2(0, 432, 108, 108)
+const PORTRAIT_CLIP: Rect2 = Rect2(10, 436, 28, 28)
+const PORTRAIT_DIAMETER: float = 28.0
+## Arc radii in art pixels from the screen's bottom-left corner.
+const BP_ARC: Vector2 = Vector2(62, 68)
+const HP_ARC: Vector2 = Vector2(70, 78)
+const DESCRIPTION_LABEL: Rect2 = Rect2(240, 10, 240, 24)
+const MOVE_LIST: Rect2 = Rect2(188, 318, 170, 107)
+## The shop list keeps 1x text, so its size is in screen pixels.
+const SHOP_LIST: Rect2 = Rect2(260, 412, 440, 112)
+## Two lines, so a long name like FARMER'S BOY fits inside the corner.
+const NAME_LABEL: Rect2 = Rect2(2, 500, 57, 20)
+const NAME_LABEL_FONT_SIZE: int = 8
+const FLEE_BUTTON: Rect2 = Rect2(224, 498, 58, 17)
 const SETTINGS_BUTTON: Rect2 = Rect2(909, 14, 16, 16)
 
 
@@ -36,20 +41,15 @@ static func apply(hud_root: Control) -> void:
 		_lock_if_present(strip, "TurnPlayer", TURN_PLAYER)
 		_lock_if_present(strip, "NextTurn", NEXT_TURN)
 		_lock_if_present(strip, "LastTurn", LAST_TURN)
-	_lock_if_present(hud_root, "Portrait", PORTRAIT)
+	_lock_if_present(hud_root, "PortraitClip", PORTRAIT_CLIP)
 	_lock_if_present(hud_root, "DescriptionLabel", DESCRIPTION_LABEL)
-	_lock_if_present(hud_root, "MoveList", DESCRIPTION_LABEL)
-	_lock_if_present(hud_root, "ItemList", DESCRIPTION_LABEL)
-	_lock_if_present(hud_root, "ShopList", DESCRIPTION_LABEL)
-	_lock_if_present(hud_root, "BottomBarDecor", BOTTOM_BAR_DECOR)
-	_lock_if_present(hud_root, "HpBar", HP_BAR)
-	_lock_if_present(hud_root, "HpValueLabel", HP_VALUE_LABEL)
-	_lock_if_present(hud_root, "BpBar", BP_BAR)
-	_lock_if_present(hud_root, "BpValueLabel", BP_VALUE_LABEL)
-	_lock_if_present(hud_root, "TypeLabel", TYPE_LABEL)
-	_lock_if_present(hud_root, "NameLabel", NAME_LABEL)
-	_lock_if_present(hud_root, "ItemButton", ITEM_BUTTON)
+	_lock_if_present(hud_root, "MoveList", MOVE_LIST)
+	_lock_if_present(hud_root, "ShopList", SHOP_LIST)
+	for corner_piece in ["BottomBarDecor", "HpBar", "BpBar"]:
+		_lock_if_present(hud_root, corner_piece, CORNER)
 	_lock_if_present(hud_root, "AttackButton", ATTACK_BUTTON)
+	_lock_if_present(hud_root, "ItemButton", ITEM_BUTTON)
+	_lock_if_present(hud_root, "NameLabel", NAME_LABEL)
 	_lock_if_present(hud_root, "FleeButton", FLEE_BUTTON)
 	_lock_if_present(hud_root, "SettingsButton", SETTINGS_BUTTON)
 	_apply_input_filters(hud_root)
@@ -83,7 +83,8 @@ static func _apply_input_filters(hud_root: Control) -> void:
 		"TurnOrderStrip/NextTurn",
 		"TurnOrderStrip/LastTurn",
 		"DescriptionLabel",
-		"Portrait",
+		"PortraitClip",
+		"PortraitClip/Portrait",
 		"BottomBarDecor",
 		"HpBar",
 		"HpValueLabel",

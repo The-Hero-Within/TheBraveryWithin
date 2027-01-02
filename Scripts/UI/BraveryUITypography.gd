@@ -7,14 +7,11 @@ const THEME_PATH: String = "res://Assets/UI/bravery_ui_theme.tres"
 
 ## Sampled from UI_buttons_Attack.png / UI_buttons_items.png (58×23).
 ## Box border #361d19 @(0,0); box bg #6e5442 @(25,5); outline #4a2e22 @(20,9).
-## Battle generated text matches available Attack-menu moves: fill #b4947d with
-## grey modulate 0.62 over the whole line, including shadow #594235.
-## Main-menu generated text keeps the lighter 1.13.2 look: same fill and shadow,
-## no grey modulate. Cooldown-move text keeps the same fill with white modulate.
+## All generated text: fill #b4947d over dark brown shadow #594235.
+## Moves on cooldown use COOLDOWN_MODULATE, which dims the whole line.
 ## Outline size is 0 so a 1 px outline cannot cover the 7 px Aseprite glyphs.
 const FILL: Color = Color("#b4947d")
-const COOLDOWN_FILL: Color = Color("#b4947d")
-const DEFAULT_MODULATE: Color = Color(0.62, 0.62, 0.62, 1.0)
+const COOLDOWN_MODULATE: Color = Color(0.62, 0.62, 0.62, 1.0)
 const OUTLINE: Color = Color("#4a2e22")
 const SHADOW: Color = Color("#594235")
 
@@ -28,13 +25,13 @@ const SHADOW_OFFSET: Vector2i = Vector2i(1, 1)
 
 
 static func apply_name_label(label: Label, font_size: int = BattleHudLayout.NAME_LABEL_FONT_SIZE) -> void:
-	## Battle generated text: Attack-menu ready look, dark brown shadow, no covering outline.
+	## Battle generated text: light fill, dark brown shadow, no covering outline.
 	_apply_label_settings(label, font_size, FILL, OUTLINE, OUTLINE_SIZE, SHADOW)
-	_apply_default_modulate(label)
+	_clear_modulate(label)
 
 
 static func apply_menu_label(label: Label, font_size: int = PLACEHOLDER_FONT_SIZE) -> void:
-	## Main-menu generated text: 1.13.2 light fill, dark brown shadow, no grey modulate.
+	## Main-menu generated text: light fill, dark brown shadow.
 	_apply_label_settings(label, font_size, FILL, OUTLINE, OUTLINE_SIZE, SHADOW)
 	if label == null:
 		return
@@ -63,7 +60,7 @@ static func apply_hp_value_label(label: Label, font_size: int = HUD_HP_VALUE_FON
 
 static func apply_description_label(label: Label) -> void:
 	_apply_label_settings(label, DESCRIPTION_FONT_SIZE, FILL, OUTLINE, OUTLINE_SIZE, SHADOW)
-	_apply_default_modulate(label)
+	_clear_modulate(label)
 
 
 static func apply_white_label(label: Label, font_size: int = DESCRIPTION_FONT_SIZE) -> void:
@@ -125,8 +122,8 @@ static func _apply_label_settings(
 	label.label_settings = settings
 
 
-static func _apply_default_modulate(label: Label) -> void:
+static func _clear_modulate(label: Label) -> void:
 	if label == null:
 		return
-	label.modulate = DEFAULT_MODULATE
+	label.modulate = Color.WHITE
 	label.self_modulate = Color.WHITE

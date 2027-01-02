@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="BattleItemData" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Battle/BattleItemData.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/Items/revival_stone.png" id="icon"]
 
 [resource]
 script = ExtResource("1_item")
 id = "revival_stone"
+icon = ExtResource("icon")
 display_name = "Revival Stone"
 metadata/_custom_type_script = "res://Scripts/Battle/BattleItemData.gd"

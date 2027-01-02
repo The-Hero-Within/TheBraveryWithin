@@ -7,6 +7,8 @@ class_name BattleDefenseMinigame
 ## Battle animations slow to 0.2 before the prompt, then restore when it ends.
 
 signal finished(success: bool)
+## The taught prompt is up and waiting for its key (see teach_next).
+signal waiting_for_key(target: BattleActor)
 
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 const LABELS: Array[String] = ["A", "D", "W", "S"]
@@ -15,6 +17,11 @@ const FAIL_DAMAGE_SCALE := 0.65
 const PULSE_YELLOW := Color(1.0, 0.92, 0.18)
 const PULSE_ORANGE := Color(1.0, 0.52, 0.08)
 const PULSE_HZ := 2.4
+
+## Off for fights that come before dodging is taught.
+var enabled: bool = true
+## For the tutorial: the next attack on a teammate always prompts, and the prompt waits for its key.
+var teach_next: bool = false
 
 var camera_pan: BattleCameraPan
 var animation_speed: BattleAnimationSpeed
@@ -70,7 +77,7 @@ func _input(event: InputEvent) -> void:
 		_close_window()
 		get_viewport().set_input_as_handled()
 		return
-	if _is_dodge_key(event):
+	if _is_dodge_key(event) and not teach_next:
 		_wrong_key = true
 		_succeeded = false
 		_close_window()
@@ -78,8 +85,10 @@ func _input(event: InputEvent) -> void:
 
 
 func should_trigger(target: BattleActor, logic: BattleLogic, dodge_roll: float = -1.0) -> bool:
-	if target == null or logic == null or not target.is_in_group("battle_players"):
+	if not enabled or target == null or logic == null or not target.is_in_group("battle_players"):
 		return false
+	if teach_next:
+		return true
 	var roll: float = dodge_roll if dodge_roll >= 0.0 else randf()
 	return roll < logic.dodge_trigger_chance(target)
 
@@ -117,15 +126,18 @@ func run(target: BattleActor = null) -> bool:
 	if camera_pan != null:
 		camera_pan.set_dodge_blocking(true)
 	_show_key_above(target, LABELS[pick])
+	if teach_next:
+		waiting_for_key.emit(target)
 
 	var elapsed: float = 0.0
-	while elapsed < WINDOW_SECONDS and _window_active:
+	while (elapsed < WINDOW_SECONDS or teach_next) and _window_active:
 		await get_tree().process_frame
 		if not get_tree().paused:
 			elapsed += get_process_delta_time()
 
 	if _window_active:
 		_timed_out = true
+	teach_next = false
 	_close_window()
 	if animation_speed != null:
 		animation_speed.restore()
@@ -142,6 +154,7 @@ func _show_key_above(target: BattleActor, key_label: String) -> void:
 	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	BraveryUITypography.apply_name_label(_prompt_label, BraveryUITypography.DESCRIPTION_FONT_SIZE)
 	_prompt_label.modulate = PULSE_YELLOW
+	_prompt_label.z_index = 2
 	if target != null and is_instance_valid(target):
 		target.add_child(_prompt_label)
 		_prompt_host = target

@@ -1,0 +1,150 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneData.gd" id="data"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneHandoff.gd" id="handoff"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneStep.gd" id="step"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneFadeStep.gd" id="fade"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneMoveStep.gd" id="move"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneFaceStep.gd" id="face"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneDialogueStep.gd" id="dialogue"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneCameraStep.gd" id="camera"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneAnimationStep.gd" id="animation"]
+
+[sub_resource type="Resource" id="step_01"]
+script = ExtResource("fade")
+seconds = 0.8
+with_next = true
+
+[sub_resource type="Resource" id="step_02"]
+script = ExtResource("move")
+actor = NodePath("FarmersBoy")
+point = Vector2(345, 308)
+speed = 80.0
+with_next = true
+
+[sub_resource type="Resource" id="step_03"]
+script = ExtResource("move")
+actor = NodePath("Sheriff")
+point = Vector2(275, 312)
+speed = 76.0
+with_next = true
+
+[sub_resource type="Resource" id="step_04"]
+script = ExtResource("move")
+actor = NodePath("Deputy")
+point = Vector2(220, 318)
+speed = 76.0
+
+[sub_resource type="Resource" id="step_05"]
+script = ExtResource("face")
+actor = NodePath("FarmersBoy")
+direction = 0
+
+[sub_resource type="Resource" id="step_06"]
+script = ExtResource("dialogue")
+speaker = "Farmer's Boy"
+text = "The farm's just up ahead!"
+
+[sub_resource type="Resource" id="step_07"]
+script = ExtResource("camera")
+point = Vector2(780, 180)
+seconds = 5.4
+with_next = true
+
+[sub_resource type="Resource" id="step_08"]
+script = ExtResource("move")
+actor = NodePath("FarmersBoy")
+point = Vector2(735, 308)
+speed = 80.0
+with_next = true
+
+[sub_resource type="Resource" id="step_09"]
+script = ExtResource("move")
+actor = NodePath("Sheriff")
+point = Vector2(650, 312)
+speed = 76.0
+with_next = true
+
+[sub_resource type="Resource" id="step_10"]
+script = ExtResource("move")
+actor = NodePath("Deputy")
+point = Vector2(595, 318)
+speed = 76.0
+
+[sub_resource type="Resource" id="step_11"]
+script = ExtResource("move")
+actor = NodePath("Snake")
+point = Vector2(870, 312)
+speed = 190.0
+
+[sub_resource type="Resource" id="step_12"]
+script = ExtResource("animation")
+actor = NodePath("FarmersBoy")
+animation = &"scared"
+seconds = 1.0
+with_next = true
+
+[sub_resource type="Resource" id="step_13"]
+script = ExtResource("move")
+actor = NodePath("Sheriff")
+point = Vector2(705, 316)
+speed = 45.0
+
+[sub_resource type="Resource" id="step_14"]
+script = ExtResource("animation")
+actor = NodePath("FarmersBoy")
+animation = &"scared"
+seconds = 99.0
+with_next = true
+
+[sub_resource type="Resource" id="step_15"]
+script = ExtResource("dialogue")
+speaker = "Farmer's Boy"
+text = "Look, a snake!"
+
+[sub_resource type="Resource" id="step_16"]
+script = ExtResource("move")
+actor = NodePath("FarmersBoy")
+point = Vector2(690, 336)
+speed = 70.0
+with_next = true
+
+[sub_resource type="Resource" id="step_17"]
+script = ExtResource("move")
+actor = NodePath("Sheriff")
+point = Vector2(750, 310)
+speed = 60.0
+with_next = true
+
+[sub_resource type="Resource" id="step_18"]
+script = ExtResource("move")
+actor = NodePath("Deputy")
+point = Vector2(690, 284)
+speed = 80.0
+
+[sub_resource type="Resource" id="step_19"]
+script = ExtResource("face")
+actor = NodePath("FarmersBoy")
+direction = 1
+with_next = true
+
+[sub_resource type="Resource" id="step_20"]
+script = ExtResource("animation")
+actor = NodePath("FarmersBoy")
+animation = &"scared"
+seconds = 0.7
+
+[sub_resource type="Resource" id="step_21"]
+script = ExtResource("fade")
+direction = 1
+seconds = 0.6
+
+[sub_resource type="Resource" id="next_scene"]
+script = ExtResource("handoff")
+kind = 1
+scene_path = "res://Scenes/FarmPathBattle.tscn"
+
+[resource]
+script = ExtResource("data")
+steps = Array[ExtResource("step")]([SubResource("step_01"), SubResource("step_02"), SubResource("step_03"), SubResource("step_04"), SubResource("step_05"), SubResource("step_06"), SubResource("step_07"), SubResource("step_08"), SubResource("step_09"), SubResource("step_10"), SubResource("step_11"), SubResource("step_12"), SubResource("step_13"), SubResource("step_14"), SubResource("step_15"), SubResource("step_16"), SubResource("step_17"), SubResource("step_18"), SubResource("step_19"), SubResource("step_20"), SubResource("step_21")])
+handoff = SubResource("next_scene")

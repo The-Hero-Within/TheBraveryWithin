@@ -25,6 +25,13 @@ func _run() -> void:
 		quit(1)
 		return
 
+	# The sheet's letters are black, which no tint can change. The .fnt must import them as white.
+	var bitmap: FontFile = font as FontFile
+	var sheet: Image = bitmap.get_texture_image(0, bitmap.get_size_cache_list(0)[0], 0)
+	var letter: Color = sheet.get_pixel(13, 23)
+	if letter != Color.WHITE:
+		errors.append("Letters must import as solid white so label colors show, got %s" % letter)
+
 	var fnt_rects: Dictionary = _parse_fnt_rects()
 	for word: String in TEST_WORDS:
 		var expected_width: int = 0

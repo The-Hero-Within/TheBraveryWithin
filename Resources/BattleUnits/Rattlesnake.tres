@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BattleUnitData" format=3]
+
+[ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_2qate"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/RattlesnakeBite.tres" id="2_gm1r1"]
+[ext_resource type="Script" uid="uid://ci3p28lx80p7r" path="res://Scripts/Battle/BattleUnitData.gd" id="2_n1er4"]
+
+[resource]
+script = ExtResource("2_n1er4")
+id = "rattlesnake"
+display_name = "Rattlesnake"
+unit_type = "Reptile"
+hidden_role = "Burst"
+tier = 1
+max_hp = 60
+speed = 4
+idle_animation = "SnakeIdle"
+damage_animation = "SnakeDamage"
+death_animation = "SnakeDeath"
+base_damage = 9
+defense = 0
+crit_chance = 0.15
+weak_chance = 0.1
+crit_multiplier = 1.25
+weak_hit_multiplier = 0.5
+resistance = 0.0
+dodge_chance = 25.0
+luck = 0.0
+save = 0.0
+moves = Array[ExtResource("1_2qate")]([ExtResource("2_gm1r1")])
+metadata/_custom_type_script = "uid://ci3p28lx80p7r"

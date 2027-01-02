@@ -3,7 +3,6 @@ extends SceneTree
 ## Headless default-text look test — run:
 ## Godot --path . --headless -s res://Scripts/Dev/default_text_look_test.gd
 
-const READY_MODULATE := Color(0.62, 0.62, 0.62, 1.0)
 const FILL := Color("#b4947d")
 const SHADOW := Color("#594235")
 
@@ -36,8 +35,8 @@ func _check_main_menu(errors: PackedStringArray) -> void:
 	if menu.get_node_or_null("%ComingSoonLabel") != null or _scene_has_text(menu, "Campaign coming soon."):
 		errors.append("The main menu must not show Campaign coming soon")
 	var play_btn: BaseButton = menu.get_node_or_null("%PlayButton") as BaseButton
-	if play_btn == null or not play_btn.disabled:
-		errors.append("PLAY must stay greyed out")
+	if play_btn == null or play_btn.disabled:
+		errors.append("PLAY must be available")
 	menu.queue_free()
 	await process_frame
 
@@ -129,12 +128,10 @@ func _expect_default_look(label: Label, title: String, errors: PackedStringArray
 		return
 	if not label.label_settings.font_color.is_equal_approx(FILL):
 		errors.append("%s must use fill #b4947d" % title)
-	elif not label.modulate.is_equal_approx(READY_MODULATE):
-		errors.append("%s must use grey modulate 0.62 over the whole line" % title)
+	elif not label.modulate.is_equal_approx(Color.WHITE):
+		errors.append("%s must not be dimmed" % title)
 	elif label.label_settings.shadow_color != SHADOW or label.label_settings.outline_size != 0:
 		errors.append("%s must keep shadow #594235 and outline 0" % title)
-	elif label.modulate.r < 0.61 or label.modulate.r > 0.63:
-		errors.append("%s must not be darkened twice" % title)
 
 
 func _scene_has_text(node: Node, text: String) -> bool:

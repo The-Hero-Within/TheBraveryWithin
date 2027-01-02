@@ -1,213 +1,102 @@
 extends Node2D
 class_name BattleStatusDisplay
 
-## Periodic status words that pop out of a battlefield unit.
-## The static label on the character is gone; inspect still lists statuses.
-## Popups draw on a canvas above every sprite and world name.
+## Small squares under a battlefield unit, one per kind of effect it has.
+## Hovering one shows what the unit is under.
 
-const POP_INTERVAL_MIN := 2.0
-const POP_INTERVAL_MAX := 2.25
-const POP_LAYER := 120
-const POP_Z_INDEX := 24
-const FLOAT_FONT_SIZE := 10
-const STATUS_COLOR := Color(0.75, 0.9, 1.0, 1.0)
-const RISE_DISTANCE := 38.0
+## In the order they are drawn, left to right.
+enum Icon { STATUS, INABILITY, BUFF, IMMUNITY, PASSIVE }
 
-var _actor: BattleActor
-var _names: PackedStringArray = PackedStringArray()
-var _next_index: int = 0
-var _wait_left: float = 0.0
-var _popup: Label
-var _rise: Vector2 = Vector2.ZERO
-var _popup_tween: Tween
+const GROUP := &"battle_status_icons"
+const ICON_SIZE := 6.0
+const ICON_GAP := 2.0
+const EDGE_COLOR := Color("#241611")
+const COLORS := {
+	Icon.STATUS: Color("#a8382a"),
+	Icon.INABILITY: Color("#70458a"),
+	Icon.BUFF: Color("#3f6f9c"),
+	Icon.IMMUNITY: Color("#5f8a3c"),
+	Icon.PASSIVE: Color("#d9a02c"),
+}
+## Below the Health and Bravery bars.
+const BELOW_BARS := 5.0
+const UNTIL_REMOVED_TURNS := 99
+
+var _names: PackedStringArray = []
+## Icon -> the lines its description box shows. Only icons with something to show are in here.
+var _lines: Dictionary = {}
 
 
 func _ready() -> void:
-	z_index = POP_Z_INDEX
-	z_as_relative = true
-	set_process(false)
-	refresh(null)
+	add_to_group(GROUP)
 
 
 func refresh(actor: BattleActor) -> void:
-	_actor = actor
-	if actor == null or actor.is_defeated():
-		_stop()
-		return
-	var names: PackedStringArray = actor.status_display_names()
-	if names.is_empty():
-		_stop()
-		return
-	var was_idle: bool = _names.is_empty()
-	_names = names
-	if _next_index >= _names.size():
-		_next_index = 0
-	visible = true
-	if was_idle:
-		_wait_left = _next_interval()
-	set_process(true)
+	_names.clear()
+	_lines.clear()
+	if actor != null and not actor.is_defeated():
+		for status in actor.active_statuses:
+			var data: BattleStatusData = BattleStatusCatalog.get_status(status)
+			if data != null:
+				_add(_icon_for(data), data.shown_name(), data.description, actor.status_remaining(status))
+		if BattleZeroBravery.is_blocked(actor):
+			_add(Icon.INABILITY, BattleZeroBravery.DISPLAY_NAME, BattleZeroBravery.DESCRIPTION, UNTIL_REMOVED_TURNS)
+		if actor.speed_bonus_turns > 0:
+			_add(Icon.BUFF, BattleItemUse.SUGAR_BUFF_NAME, "Speed is %d higher." % actor.speed_bonus, actor.speed_bonus_turns)
+		if actor.unit_data != null:
+			for move in actor.unit_data.moves:
+				if BattlePassive.is_passive_move(move):
+					_add(Icon.PASSIVE, move.display_name, BattlePassive.description_for(move), UNTIL_REMOVED_TURNS)
+		if actor.health_bar != null:
+			position = actor.health_bar.position + Vector2(0, BELOW_BARS)
+	visible = not _lines.is_empty()
+	queue_redraw()
 
 
 func shown_text() -> String:
 	return " ".join(_names)
 
 
-func has_static_label() -> bool:
-	return get_node_or_null("StatusLabel") != null
+## Empty when that icon is not showing.
+func icon_rect(icon: Icon) -> Rect2:
+	if not _lines.has(icon):
+		return Rect2()
+	var shown: Array = Icon.values().filter(func(each: Icon) -> bool: return _lines.has(each))
+	var step: float = ICON_SIZE + ICON_GAP
+	var left: float = -(shown.size() * step - ICON_GAP) * 0.5
+	return Rect2(left + shown.find(icon) * step, 0, ICON_SIZE, ICON_SIZE)
 
 
-func active_popup_text() -> String:
-	if _popup == null or not is_instance_valid(_popup):
+## What is behind the icon at this spot, or nothing.
+func hover_text(spot: Vector2) -> String:
+	if not is_visible_in_tree():
 		return ""
-	return _popup.text
+	for icon: Icon in _lines:
+		if icon_rect(icon).has_point(spot):
+			return "\n".join(_lines[icon])
+	return ""
 
 
-func active_popup() -> Label:
-	if _popup == null or not is_instance_valid(_popup):
-		return null
-	return _popup
+func _icon_for(data: BattleStatusData) -> Icon:
+	if not data.blocks.is_empty():
+		return Icon.IMMUNITY
+	return Icon.BUFF if data.is_buff() else Icon.STATUS
 
 
-func popup_layer() -> CanvasLayer:
-	return _ensure_popup_layer()
+func _add(icon: Icon, title: String, description: String, turns: int) -> void:
+	_names.append(title)
+	var line: String = title
+	if turns < UNTIL_REMOVED_TURNS:
+		line += " (%d %s)" % [turns, "turn" if turns == 1 else "turns"]
+	if description != "":
+		line += ": " + description
+	_lines.get_or_add(icon, []).append(line)
 
 
-func pop_now() -> void:
-	_spawn_popup()
-	_wait_left = _next_interval()
-
-
-func _process(delta: float) -> void:
-	if _actor == null or not is_instance_valid(_actor) or _actor.is_defeated() or _names.is_empty():
-		_stop()
-		return
-	_follow_popup()
-	_wait_left -= delta
-	if _wait_left > 0.0:
-		return
-	_spawn_popup()
-	_wait_left = _next_interval()
-
-
-func _spawn_popup() -> void:
-	if _actor == null or not is_instance_valid(_actor) or _actor.is_defeated() or _names.is_empty():
-		return
-	if _next_index >= _names.size():
-		_next_index = 0
-	var word: String = _names[_next_index]
-	_next_index = (_next_index + 1) % _names.size()
-	_clear_popup()
-	var layer: CanvasLayer = _ensure_popup_layer()
-	if layer == null:
-		return
-	var label := Label.new()
-	label.name = "StatusPopup"
-	label.text = word
-	label.modulate = Color.WHITE
-	_apply_popup_look(label)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.z_index = POP_Z_INDEX
-	label.z_as_relative = false
-	_rise = Vector2.ZERO
-	layer.add_child(label)
-	_popup = label
-	_follow_popup()
-
-	_popup_tween = label.create_tween()
-	_popup_tween.tween_property(self, "_rise", Vector2(0, -14), 0.16)
-	_popup_tween.tween_property(self, "_rise", Vector2(0, -22), 0.12)
-	_popup_tween.tween_property(self, "_rise", Vector2(0, -RISE_DISTANCE), 0.28)
-	_popup_tween.parallel().tween_property(label, "modulate:a", 0.0, 0.28)
-	_popup_tween.tween_callback(_on_popup_finished.bind(label))
-
-
-func _on_popup_finished(label: Label) -> void:
-	if _popup == label:
-		_popup = null
-	if label != null and is_instance_valid(label):
-		label.queue_free()
-
-
-func _clear_popup() -> void:
-	if _popup_tween != null and is_instance_valid(_popup_tween):
-		_popup_tween.kill()
-	_popup_tween = null
-	if _popup != null and is_instance_valid(_popup):
-		_popup.queue_free()
-	_popup = null
-	_rise = Vector2.ZERO
-
-
-func _stop() -> void:
-	_names = PackedStringArray()
-	_next_index = 0
-	_wait_left = 0.0
-	_clear_popup()
-	visible = false
-	set_process(false)
-
-
-func _follow_popup() -> void:
-	if _popup == null or not is_instance_valid(_popup) or _actor == null or not is_instance_valid(_actor):
-		return
-	_popup.position = _popup_anchor() + _rise_in_canvas()
-
-
-func _popup_anchor() -> Vector2:
-	var canvas: Transform2D = _actor.get_global_transform_with_canvas()
-	var scale: Vector2 = canvas.get_scale()
-	return canvas.origin + Vector2(-10.0, -_head_offset(_actor) - 8.0) * scale
-
-
-func _rise_in_canvas() -> Vector2:
-	if _actor == null or not is_instance_valid(_actor):
-		return _rise
-	return _rise * _actor.get_global_transform_with_canvas().get_scale()
-
-
-func _ensure_popup_layer() -> CanvasLayer:
-	if _actor == null or not is_instance_valid(_actor):
-		return null
-	var battle: Node = _actor.get_parent()
-	if battle == null:
-		return null
-	var layer: CanvasLayer = battle.get_node_or_null("BattleStatusPopupLayer") as CanvasLayer
-	if layer != null:
-		return layer
-	layer = CanvasLayer.new()
-	layer.name = "BattleStatusPopupLayer"
-	layer.layer = POP_LAYER
-	battle.add_child(layer)
-	return layer
-
-
-func _apply_popup_look(label: Label) -> void:
-	if label == null:
-		return
-	var theme: Theme = load(BraveryUITypography.THEME_PATH) as Theme
-	var font: Font = theme.get_font(&"font", &"Label") if theme != null else null
-	var settings := LabelSettings.new()
-	if font != null:
-		settings.font = font
-	settings.font_size = FLOAT_FONT_SIZE
-	settings.font_color = STATUS_COLOR
-	settings.outline_size = 0
-	settings.shadow_color = Color(0.12, 0.16, 0.22, 1.0)
-	settings.shadow_offset = Vector2(1, 1)
-	label.label_settings = settings
-
-
-func _head_offset(actor: BattleActor) -> float:
-	var sprite: AnimatedSprite2D = actor.get_sprite() if actor != null else null
-	if sprite == null:
-		return 36.0
-	var frame_height: float = 32.0
-	if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(sprite.animation):
-		var frame: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
-		if frame != null:
-			frame_height = float(frame.get_height())
-	return maxf(28.0, frame_height * absf(sprite.scale.y) * 0.5 + 10.0)
-
-
-func _next_interval() -> float:
-	return randf_range(POP_INTERVAL_MIN, POP_INTERVAL_MAX)
+func _draw() -> void:
+	for icon: Icon in _lines:
+		var rect: Rect2 = icon_rect(icon)
+		var color: Color = COLORS[icon]
+		draw_rect(rect, EDGE_COLOR)
+		draw_rect(rect.grow(-1), color)
+		draw_rect(Rect2(rect.position + Vector2.ONE, Vector2(2, 1)), color.lightened(0.35))

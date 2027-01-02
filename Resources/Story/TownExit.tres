@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneData.gd" id="data"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneHandoff.gd" id="handoff"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneStep.gd" id="step"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneFadeStep.gd" id="fade"]
+
+[sub_resource type="Resource" id="step_01"]
+script = ExtResource("fade")
+direction = 1
+seconds = 0.8
+
+[sub_resource type="Resource" id="next_scene"]
+script = ExtResource("handoff")
+kind = 1
+scene_path = "res://Scenes/FarmPath.tscn"
+
+[resource]
+script = ExtResource("data")
+steps = Array[ExtResource("step")]([SubResource("step_01")])
+handoff = SubResource("next_scene")

@@ -7,6 +7,9 @@ class_name BattleBackgroundMusic
 
 const MUSIC_PATH := "res://Assets/Audio/Battle1.wav"
 
+## The battle music is for Arcade mode. Story fights turn this off.
+@export var enabled: bool = true
+
 var _player: AudioStreamPlayer
 var _battle: BattleController
 var _combat_started: bool = false
@@ -40,7 +43,7 @@ func _process(_delta: float) -> void:
 
 
 func start_music() -> void:
-	if _combat_ended or _player == null or _player.stream == null:
+	if not enabled or _combat_ended or _player == null or _player.stream == null:
 		return
 	_combat_started = true
 	if not _player.playing:

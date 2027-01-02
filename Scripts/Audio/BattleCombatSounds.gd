@@ -19,7 +19,8 @@ const SNAKE_INTERACT_PATH := "res://Assets/Audio/Snake-Interact.wav"
 const PLAYER_COUNT := 4
 const COMBAT_VOLUME_LINEAR := 1.0
 const SNAKE_VOLUME_LINEAR := 0.9
-const SHOOT_VOLUME_LINEAR := 0.9
+## 30% under the other Sheriff sounds: the gunshot is a loud recording.
+const SHOOT_VOLUME_LINEAR := 0.63
 const SHOOT_DELAY_SECONDS := 0.6
 
 var _battle: BattleController
@@ -69,11 +70,17 @@ func play_interact(actor: BattleActor) -> void:
 		_play_interact_path(SNAKE_INTERACT_PATH)
 
 
-func on_attack(attacker: BattleActor) -> void:
+func on_attack(attacker: BattleActor, move: BattleMoveData = null) -> void:
 	if _uses_sheriff_sounds(attacker):
-		_play_shoot_after_delay()
+		_play_shoot_after_delay(move.fire_seconds if move != null else SHOOT_DELAY_SECONDS)
 	elif _is_snake(attacker):
 		_play_path(SNAKE_DAMAGE_PATH)
+
+
+## One gunshot right now, for moves that time their own shots.
+func on_shot(attacker: BattleActor) -> void:
+	if _uses_sheriff_sounds(attacker):
+		_play_path(SHERIFF_SHOOT_PATH)
 
 
 func on_damage(target: BattleActor, damage: int) -> void:
@@ -228,12 +235,12 @@ func _play_interact_path(path: String) -> void:
 	_played_paths.append(path)
 
 
-func _play_shoot_after_delay() -> void:
+func _play_shoot_after_delay(delay: float) -> void:
 	var tree: SceneTree = get_tree()
 	if tree == null:
 		_play_path(SHERIFF_SHOOT_PATH)
 		return
-	await GamePause.wait(tree, SHOOT_DELAY_SECONDS)
+	await GamePause.wait(tree, delay)
 	if is_inside_tree():
 		_play_path(SHERIFF_SHOOT_PATH)
 

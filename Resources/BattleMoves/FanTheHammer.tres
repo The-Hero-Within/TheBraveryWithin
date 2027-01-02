@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1_fanhm")
 display_name = "Fan The Hammer"
-animation_name = "SheriffShoot"
+animation_name = "SheriffFanHammer"
+fire_seconds = 0.33
 accuracy = 0.9
 damage_multiplier = 0.85
 cooldown = 3

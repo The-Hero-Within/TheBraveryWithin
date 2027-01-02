@@ -36,7 +36,7 @@ func _run() -> void:
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
 	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
-	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/FromTheHip.tres") as BattleMoveData
+	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/SpinShot.tres") as BattleMoveData
 	if sheriff == null or enemy == null or shot_ring == null or quick_draw == null or from_hip == null:
 		errors.append("Playtest must find Sheriff, an enemy, and Sheriff's shots")
 		_finish(errors)
@@ -70,14 +70,14 @@ func _run() -> void:
 	if not combo_seen:
 		errors.append("Playtest combo must show Combo Activated")
 	if not saw_from_hip:
-		errors.append("Playtest must combo Quick Draw into From The Hip")
+		errors.append("Playtest must combo Quick Draw into Spin Shot")
 		_finish(errors)
 		return
 	var finished: int = Time.get_ticks_msec()
 	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 6.0:
 		await process_frame
 	if sheriff.is_move_on_cooldown(from_hip):
-		errors.append("Playtest combo From The Hip must not start its cooldown")
+		errors.append("Playtest combo Spin Shot must not start its cooldown")
 	_finish(errors)
 
 

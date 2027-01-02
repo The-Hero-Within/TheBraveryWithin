@@ -25,6 +25,10 @@ var _paused_sprite: bool = false
 
 
 func _ready() -> void:
+	# Unit art draws over every unit's bars and status symbols, not just its own.
+	var sprite: AnimatedSprite2D = get_sprite()
+	if sprite != null:
+		sprite.z_index = 1
 	_apply_battle_sprite_scale()
 	_ensure_animation_hooks()
 	if unit_data == null:
@@ -47,28 +51,30 @@ func _apply_battle_sprite_scale() -> void:
 	if sprite == null:
 		return
 	if is_in_group("battle_enemies"):
-		var frame_size: float = _idle_frame_size(sprite)
+		var frame: Vector2 = _idle_frame_size(sprite)
+		var frame_size: float = maxf(frame.x, frame.y)
 		if frame_size > 0.0 and frame_size < UILayoutConstants.SHERIFF_FRAME_SIZE:
 			s = UILayoutConstants.SHERIFF_FRAME_SIZE / frame_size
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_place_health_bar_under_sprite(sprite, frame_size * s)
+		# By height, so a wide sprite like a cow keeps its bars at its feet.
+		_place_health_bar_under_sprite(sprite, frame.y * s)
 	sprite.scale = Vector2(s, s)
 
 
-func _idle_frame_size(sprite: AnimatedSprite2D) -> float:
+func _idle_frame_size(sprite: AnimatedSprite2D) -> Vector2:
 	if sprite == null or sprite.sprite_frames == null:
-		return 0.0
+		return Vector2.ZERO
 	var idle: StringName = sprite.animation
 	if idle == StringName("") or not sprite.sprite_frames.has_animation(idle):
 		if sprite.sprite_frames.get_animation_names().is_empty():
-			return 0.0
+			return Vector2.ZERO
 		idle = sprite.sprite_frames.get_animation_names()[0]
 	if sprite.sprite_frames.get_frame_count(idle) <= 0:
-		return 0.0
+		return Vector2.ZERO
 	var frame: Texture2D = sprite.sprite_frames.get_frame_texture(idle, 0)
 	if frame == null:
-		return 0.0
-	return float(max(frame.get_width(), frame.get_height()))
+		return Vector2.ZERO
+	return frame.get_size()
 
 
 func _place_health_bar_under_sprite(sprite: AnimatedSprite2D, drawn_size: float) -> void:
@@ -100,6 +106,7 @@ func apply_speed_bonus(bonus: int, turns: int) -> void:
 	speed_bonus = bonus
 	speed_bonus_turns = turns
 	speed_bonus_fresh = true
+	refresh_status_display()
 
 
 func tick_speed_bonus() -> bool:
@@ -181,12 +188,19 @@ func play_move_animation(move: BattleMoveData) -> void:
 		await wait_battle_seconds(0.35)
 		return
 
-	var frame_count: int = sprite.sprite_frames.get_frame_count(move.animation_name)
-	var speed: float = max(sprite.sprite_frames.get_animation_speed(move.animation_name), 8.0)
 	_pose_token += 1
 	sprite.play(move.animation_name)
-	await wait_battle_seconds(float(frame_count) / speed)
+	await wait_battle_seconds(move_animation_seconds(move))
 	play_idle()
+
+
+## How long the move's animation runs. 0 when the unit has no art for it.
+func move_animation_seconds(move: BattleMoveData) -> float:
+	var sprite := get_sprite()
+	if sprite == null or move == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(move.animation_name):
+		return 0.0
+	var speed: float = max(sprite.sprite_frames.get_animation_speed(move.animation_name), 8.0)
+	return float(sprite.sprite_frames.get_frame_count(move.animation_name)) / speed
 
 
 ## Starts the damage pose once. Does not wait, so turn flow stays the same.
@@ -415,7 +429,7 @@ func apply_status(status: String, turns: int = 0) -> void:
 
 
 func set_status_turns(status: String, turns: int) -> void:
-	if status.strip_edges() == "":
+	if status.strip_edges() == "" or BattleStatusCatalog.is_blocked(status):
 		return
 	var remaining: int = max(turns, 1)
 	if has_status(status):

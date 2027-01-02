@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="JournalEntry" format=3]
+
+[ext_resource type="Script" path="res://Scripts/FreeRoam/JournalEntry.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Crazed Cows"
+text = "The cows have gone mad. Put a stop to it!"

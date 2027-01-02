@@ -47,8 +47,8 @@ func _run() -> void:
 
 	if absf(sounds.shoot_delay_seconds() - 0.6) > 0.001:
 		errors.append("Shoot sound delay must be 0.6 seconds")
-	if absf(sounds.shoot_volume_linear() - 0.9) > 0.001:
-		errors.append("Shoot sound must play at 90 percent of its previous volume")
+	if absf(sounds.shoot_volume_linear() - 0.63) > 0.001:
+		errors.append("Shoot sound must play at 63 percent volume")
 
 	sounds.clear_played_paths()
 	_click_actor(game, deputy)
@@ -107,8 +107,8 @@ func _run() -> void:
 		errors.append("Deputy attack must play Sheriff-Shooting.wav")
 	if shoot_delay < 0.55 or shoot_delay > 0.80:
 		errors.append("Deputy shoot sound must start about 0.6 seconds after the attack goes through")
-	if heard_shot and absf(sounds.last_combat_volume_linear() - 0.9) > 0.02:
-		errors.append("Deputy shoot sound must play at 90 percent volume")
+	if heard_shot and absf(sounds.last_combat_volume_linear() - 0.63) > 0.02:
+		errors.append("Deputy shoot sound must play at 63 percent volume")
 
 	sounds.clear_played_paths()
 	var sheriff_started: int = Time.get_ticks_msec()
@@ -127,8 +127,8 @@ func _run() -> void:
 		errors.append("Sheriff attack must still play Sheriff-Shooting.wav")
 	if sheriff_delay < 0.55 or sheriff_delay > 0.80:
 		errors.append("Sheriff shoot sound must start about 0.6 seconds after the attack goes through")
-	if heard_shot and absf(sounds.last_combat_volume_linear() - 0.9) > 0.02:
-		errors.append("Sheriff shoot sound must play at 90 percent volume")
+	if heard_shot and absf(sounds.last_combat_volume_linear() - 0.63) > 0.02:
+		errors.append("Sheriff shoot sound must play at 63 percent volume")
 
 	if sounds.current_bus() != GameAudioSettings.SFX_BUS:
 		errors.append("Deputy placeholder sounds must stay on the Sound Effects bus")
@@ -171,8 +171,8 @@ func _run() -> void:
 		errors.append("Live Deputy attack must play Sheriff-Shooting.wav")
 	if live_delay < 0.55 or live_delay > 0.80:
 		errors.append("Live Deputy shoot sound must start about 0.6 seconds after the attack goes through")
-	if heard_shot and absf(sounds.last_combat_volume_linear() - 0.9) > 0.02:
-		errors.append("Live Deputy shoot sound must play at 90 percent volume")
+	if heard_shot and absf(sounds.last_combat_volume_linear() - 0.63) > 0.02:
+		errors.append("Live Deputy shoot sound must play at 63 percent volume")
 
 	game.queue_free()
 	_finish(errors)
@@ -214,7 +214,7 @@ func _complete_attack_minigame(game: Node) -> int:
 			shot_ring.complete_perfect()
 			return resolved_at
 		if minigame != null and minigame.visible:
-			minigame._cursor_pos = minigame._sweet_start + minigame._sweet_width * 0.5 - MiniGame.CURSOR_WIDTH * 0.5
+			minigame._marker = MiniGame.BAR_SIZE.y * 0.5
 			var resolved_at: int = Time.get_ticks_msec()
 			minigame._resolve(false)
 			return resolved_at

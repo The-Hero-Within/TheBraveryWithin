@@ -3,7 +3,8 @@ class_name HealthBar
 
 @export var bar_width: float = 22.0
 @export var bar_height: float = 1.0
-@export var show_hp_text: bool = true
+# Names under units are off: the turn bar and the portrait name the unit.
+@export var show_hp_text: bool = false
 
 @onready var _background: Polygon2D = $Background
 @onready var _fill: Polygon2D = $Fill

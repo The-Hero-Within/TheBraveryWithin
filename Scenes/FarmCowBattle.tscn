@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/game.tscn" id="game"]
+[ext_resource type="Resource" path="res://Resources/BattleEncounters/FarmCowEncounter.tres" id="encounter"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/pasture battle ground.png" id="ground"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleComboTutorial.gd" id="tutorial"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleFightBanner.gd" id="banner"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleTutorialHint.gd" id="hint"]
+[ext_resource type="PackedScene" path="res://Scenes/BattleActors/FarmerBattleActor.tscn" id="farmer"]
+
+[node name="FarmCowBattle" instance=ExtResource("game")]
+encounter_data = ExtResource("encounter")
+next_scene_path = "res://Scenes/MoreToCome.tscn"
+
+[node name="Sand" parent="." index="0"]
+visible = false
+
+[node name="ArcadeRunCoordinator" parent="." index="9"]
+arcade_entry_scene = "res://Scenes/FarmCowBattle.tscn"
+
+[node name="BattleBackgroundMusic" parent="." index="11"]
+enabled = false
+
+[node name="PlayerPoint1" parent="BattleSpawnPoints" index="0"]
+position = Vector2(252, 250)
+
+[node name="PlayerPoint2" parent="BattleSpawnPoints" index="1"]
+position = Vector2(198, 210)
+
+[node name="PlayerPoint3" parent="BattleSpawnPoints" index="2"]
+position = Vector2(206, 292)
+
+[node name="EnemyPoint1" parent="BattleSpawnPoints" index="3"]
+position = Vector2(384, 206)
+
+[node name="EnemyPoint2" parent="BattleSpawnPoints" index="4"]
+position = Vector2(446, 300)
+
+[node name="Ground" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(-110, 0)
+texture = ExtResource("ground")
+centered = false
+
+[node name="Farmer" parent="." instance=ExtResource("farmer")]
+position = Vector2(206, 292)
+
+[node name="BattleComboTutorial" type="Node" parent="."]
+script = ExtResource("tutorial")
+
+[node name="Hint" type="CanvasLayer" parent="BattleComboTutorial"]
+layer = 180
+script = ExtResource("hint")
+
+[node name="FightBanner" type="CanvasLayer" parent="BattleComboTutorial"]
+script = ExtResource("banner")

@@ -11,8 +11,6 @@ func _init() -> void:
 func _run() -> void:
 	var errors: PackedStringArray = []
 	await _check_gold_waits_after_damage(errors)
-	await _check_status_then_gold(errors)
-	await _check_two_status_words(errors)
 	_finish(errors)
 
 
@@ -36,59 +34,6 @@ func _check_gold_waits_after_damage(errors: PackedStringArray) -> void:
 		errors.append("Damage must show first")
 	if not _has_floater(enemy, "+2 Gold"):
 		errors.append("Gold must show after the damage wait")
-	game.queue_free()
-
-
-func _check_status_then_gold(errors: PackedStringArray) -> void:
-	var setup: Dictionary = await _start_battle()
-	if setup.is_empty():
-		errors.append("Status popup test must start a battle")
-		return
-	var battle: BattleController = setup["battle"]
-	var enemy: BattleActor = setup["enemy"]
-	var game: Node = setup["game"]
-	battle.battle_ui.show_damage(enemy, {"damage": 5, "missed": false, "dodged": false, "was_crit": false, "was_weak": false})
-	if _has_floater(enemy, "Burning"):
-		errors.append("Status must not appear on top of damage")
-	var status_started: int = Time.get_ticks_msec()
-	await BattleCombatPopupQueue.show_status_words(battle.battle_ui, enemy, PackedStringArray(["Burning"]))
-	var status_wait: float = float(Time.get_ticks_msec() - status_started) / 1000.0
-	if status_wait < 0.18:
-		errors.append("Status must wait 0.2 seconds after damage")
-	if not _has_floater(enemy, "Burning"):
-		errors.append("Applied status must show as a popup word")
-	if _has_floater(enemy, "+3 Gold"):
-		errors.append("Gold must not appear on top of the status word")
-	var gold_started: int = Time.get_ticks_msec()
-	await BattleCombatPopupQueue.show_gold_after_hit(battle.battle_ui, enemy, 3)
-	var gold_wait: float = float(Time.get_ticks_msec() - gold_started) / 1000.0
-	if gold_wait < 0.18:
-		errors.append("Gold must wait 0.2 seconds after the status word")
-	if not _has_floater(enemy, "+3 Gold"):
-		errors.append("Gold must show after the status wait")
-	game.queue_free()
-
-
-func _check_two_status_words(errors: PackedStringArray) -> void:
-	var setup: Dictionary = await _start_battle()
-	if setup.is_empty():
-		errors.append("Multi-status popup test must start a battle")
-		return
-	var battle: BattleController = setup["battle"]
-	var enemy: BattleActor = setup["enemy"]
-	var game: Node = setup["game"]
-	battle.battle_ui.show_damage(enemy, {"damage": 6, "missed": false, "dodged": false, "was_crit": false, "was_weak": false})
-	var started: int = Time.get_ticks_msec()
-	await BattleCombatPopupQueue.show_status_words(
-		battle.battle_ui,
-		enemy,
-		PackedStringArray(["Burning", "Fear"])
-	)
-	var waited: float = float(Time.get_ticks_msec() - started) / 1000.0
-	if waited < 0.38:
-		errors.append("Each extra status word must wait an additional 0.2 seconds")
-	if not _has_floater(enemy, "Burning") or not _has_floater(enemy, "Fear"):
-		errors.append("Each status word must show as its own popup")
 	game.queue_free()
 
 

@@ -4,6 +4,8 @@ class_name BattleMoveData
 @export var display_name: String = "Move"
 @export var description: String = ""
 @export var animation_name: String = ""
+## Seconds into the animation when the move fires. A gunshot sounds then.
+@export var fire_seconds: float = 0.6
 
 @export var damage_multiplier: float = 1.0
 @export var random_damage_min: int = 0

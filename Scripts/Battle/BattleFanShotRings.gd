@@ -1,13 +1,13 @@
 extends Node2D
 class_name BattleFanShotRings
 
-## Spawns several shot rings for one move. Each ring appears after the authored
-## interval and decides its own shot. Clicks go to the closest open ring.
+## Spawns several shot rings for one move, one on each shot's target. Each ring appears
+## after the authored interval and decides its own shot. Clicks go to the closest open ring.
 
 signal shot_resolved(index: int, result: Dictionary)
 
 var battle_root: Node
-var target: BattleActor
+var targets: Array[BattleActor] = []
 
 var _rings: Array[BattleShotRingMinigame] = []
 var _results: Array[Dictionary] = []
@@ -46,11 +46,13 @@ func result_at(index: int) -> Dictionary:
 	return _results[index]
 
 
-func run(root: Node, shot_target: BattleActor, ring_count: int, interval_seconds: float) -> void:
+func run(root: Node, shot_targets: Array[BattleActor], interval_seconds: float) -> void:
 	_clear_rings()
 	battle_root = root
-	target = shot_target
-	_count = max(ring_count, 1)
+	targets = shot_targets
+	_count = targets.size()
+	# Emptied first: results left from the last use would make every new ring look decided.
+	_results.clear()
 	_results.resize(_count)
 	_spawn_times_msec.clear()
 	_spawned = 0
@@ -95,7 +97,7 @@ func _spawn_ring(index: int) -> void:
 	_spawn_times_msec.append(Time.get_ticks_msec())
 	_spawned += 1
 	ring.completed.connect(_on_ring_completed.bind(index), CONNECT_ONE_SHOT)
-	ring.run(battle_root, target)
+	ring.run(battle_root, targets[index])
 
 
 func _on_ring_completed(result: Dictionary, index: int) -> void:

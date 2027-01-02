@@ -157,6 +157,8 @@ func _wave_enemies(parent: Node) -> Array[BattleActor]:
 
 
 func _apply_terror(parent: Node) -> void:
+	if _encounter is BattleEncounterData and not _encounter.terrors_enabled:
+		return
 	var enemies: Array[BattleActor] = []
 	for node in get_tree().get_nodes_in_group("battle_enemies"):
 		if node == null or node.is_queued_for_deletion():

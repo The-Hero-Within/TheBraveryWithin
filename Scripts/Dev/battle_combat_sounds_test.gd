@@ -228,7 +228,7 @@ func _complete_attack_minigame(game: Node) -> bool:
 			shot_ring.complete_perfect()
 			return true
 		if minigame != null and minigame.visible:
-			minigame._cursor_pos = minigame._sweet_start + minigame._sweet_width * 0.5 - MiniGame.CURSOR_WIDTH * 0.5
+			minigame._marker = MiniGame.BAR_SIZE.y * 0.5
 			minigame._resolve(false)
 			return true
 	return false

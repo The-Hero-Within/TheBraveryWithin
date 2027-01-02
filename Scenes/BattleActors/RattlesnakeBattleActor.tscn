@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleActor.gd" id="a"]
+[ext_resource type="Resource" path="res://Resources/BattleUnits/Rattlesnake.tres" id="u"]
+[ext_resource type="SpriteFrames" path="res://Resources/RattlesnakeFrames.tres" id="f"]
+[ext_resource type="PackedScene" path="res://Scenes/HealthBar.tscn" id="h"]
+
+[node name="RattlesnakeBattleActor" type="Sprite2D" groups=["battle_enemies"]]
+script = ExtResource("a")
+unit_data = ExtResource("u")
+
+[node name="SnakeSprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -19)
+sprite_frames = ExtResource("f")
+animation = &"SnakeIdle"
+autoplay = "SnakeIdle"
+
+[node name="HealthBar" parent="." instance=ExtResource("h")]
+position = Vector2(0, 11)

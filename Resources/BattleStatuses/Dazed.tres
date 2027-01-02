@@ -8,3 +8,4 @@ id = "dazed"
 display_name = "Dazed"
 kind = "debuff"
 default_turns = 1
+description = "15% less likely to hit."

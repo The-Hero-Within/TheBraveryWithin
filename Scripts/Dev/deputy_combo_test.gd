@@ -33,24 +33,24 @@ func _check_chain_rules(errors: PackedStringArray) -> void:
 
 	chain.record_attack(true, true, false, false)
 	if chain.next_combo_move(attacker, quick_draw) != from_hip:
-		errors.append("A landed Quick Draw must combo into From The Hip")
+		errors.append("A landed Quick Draw must combo into Spin Shot")
 	chain.record_attack(true, false, false, false)
 	if chain.next_combo_move(attacker, from_hip) != null:
 		errors.append("Fan The Hammer must not combo without a critical hit this turn")
 	chain.record_attack(true, true, true, false)
 	if chain.next_combo_move(attacker, quick_draw) != from_hip:
-		errors.append("A critical Quick Draw must still combo into From The Hip first")
+		errors.append("A critical Quick Draw must still combo into Spin Shot first")
 	chain.record_attack(false, false, true, false)
 	if chain.next_combo_move(attacker, from_hip) != null:
 		errors.append("A failed minigame must stop the combo chain")
 	chain.record_attack(true, false, true, false)
 	if chain.next_combo_move(attacker, from_hip) != fan:
-		errors.append("Fan The Hammer must combo after a critical hit even if From The Hip missed")
+		errors.append("Fan The Hammer must combo after a critical hit even if Spin Shot missed")
 	attacker.start_move_cooldown(from_hip, true)
 	attacker.tick_cooldowns()
 	chain.record_attack(true, true, true, false)
 	if chain.next_combo_move(attacker, quick_draw) != fan:
-		errors.append("A cooled-down From The Hip must be skipped for Fan The Hammer")
+		errors.append("A cooled-down Spin Shot must be skipped for Fan The Hammer")
 	chain.reset_turn()
 	chain.record_attack(true, true, false, false)
 	if chain.next_combo_move(attacker, from_hip) != null:
@@ -131,7 +131,7 @@ func _check_live_combo(errors: PackedStringArray) -> void:
 	if not combo_seen:
 		errors.append("A combo must show Combo Activated on the comboing character")
 	if not shot_ring.is_running():
-		errors.append("From The Hip must open its own minigame as the Quick Draw attack finishes")
+		errors.append("Spin Shot must open its own minigame as the Quick Draw attack finishes")
 		game.queue_free()
 		return
 	shot_ring.click_at(shot_ring.spawn_position() + Vector2(80, 0))

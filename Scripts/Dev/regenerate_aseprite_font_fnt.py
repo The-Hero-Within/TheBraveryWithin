@@ -64,7 +64,7 @@ def main() -> None:
         f'info face="Aseprite" size={default_h} bold=0 italic=0 charset="" unicode=1 '
         f"stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=0,0 outline=0",
         f"common lineHeight={default_h} base={default_h} scaleW={w} scaleH={h} "
-        f"pages=1 packed=0 alphaChnl=1 redChnl=0 greenChnl=0 blueChnl=0",
+        f"pages=1 packed=0 alphaChnl=0 redChnl=3 greenChnl=3 blueChnl=3",
         'page id=0 file="aseprite_font.png"',
     ]
     for gi, gb in enumerate(glyphs):

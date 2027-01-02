@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/game.tscn" id="game"]
+[ext_resource type="Resource" path="res://Resources/BattleEncounters/FarmPathSnakeEncounter.tres" id="encounter"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/battle ground.png" id="ground"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleTutorial.gd" id="tutorial"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutscenePlayer.gd" id="player"]
+[ext_resource type="Resource" path="res://Resources/Story/FarmPathAfterSnake.tres" id="after"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleFightBanner.gd" id="banner"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleTutorialHint.gd" id="hint"]
+[ext_resource type="PackedScene" path="res://Scenes/BattleActors/FarmersBoyBattleActor.tscn" id="boy"]
+[ext_resource type="Resource" path="res://Resources/BattleItems/LambStuffie.tres" id="stuffie"]
+
+[node name="FarmPathBattle" instance=ExtResource("game")]
+encounter_data = ExtResource("encounter")
+next_scene_path = ""
+
+[node name="Sand" parent="." index="0"]
+visible = false
+
+[node name="ArcadeRunCoordinator" parent="." index="9"]
+arcade_entry_scene = "res://Scenes/FarmPathBattle.tscn"
+
+[node name="BattleBackgroundMusic" parent="." index="11"]
+enabled = false
+
+[node name="PlayerPoint1" parent="BattleSpawnPoints" index="0"]
+position = Vector2(246, 250)
+
+[node name="PlayerPoint2" parent="BattleSpawnPoints" index="1"]
+position = Vector2(184, 213)
+
+[node name="PlayerPoint3" parent="BattleSpawnPoints" index="2"]
+position = Vector2(184, 287)
+
+[node name="EnemyPoint1" parent="BattleSpawnPoints" index="3"]
+position = Vector2(385, 250)
+
+[node name="Ground" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(-110, 0)
+texture = ExtResource("ground")
+centered = false
+
+[node name="FarmersBoy" parent="." instance=ExtResource("boy")]
+position = Vector2(184, 287)
+
+[node name="BattleTutorial" type="Node" parent="."]
+script = ExtResource("tutorial")
+stuffie = ExtResource("stuffie")
+
+[node name="Hint" type="CanvasLayer" parent="BattleTutorial"]
+layer = 180
+script = ExtResource("hint")
+
+[node name="FightBanner" type="CanvasLayer" parent="BattleTutorial"]
+script = ExtResource("banner")
+
+[node name="AfterSnake" type="Node" parent="."]
+script = ExtResource("player")
+cutscene = ExtResource("after")
+
+[connection signal="battle_won" from="." to="AfterSnake" method="play"]

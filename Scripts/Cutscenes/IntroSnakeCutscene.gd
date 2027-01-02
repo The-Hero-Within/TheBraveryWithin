@@ -118,7 +118,7 @@ func start_walking() -> void:
 		return
 	walking_to_snake = true
 	play_animation_if_available(sheriff_sprite, "SheriffWalk")
-	play_animation_if_available(deputy_sprite, "SheriffWalk")
+	play_animation_if_available(deputy_sprite, "DeputyWalk")
 
 
 func move_sheriff(delta: float) -> void:

@@ -10,3 +10,4 @@ kind = "debuff"
 default_turns = 2
 tick_damage_min = 3
 tick_damage_max = 7
+description = "Loses 3-7 Health each turn."

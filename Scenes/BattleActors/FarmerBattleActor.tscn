@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleActor.gd" id="actor"]
+[ext_resource type="Resource" path="res://Resources/BattleUnits/Farmer.tres" id="unit"]
+[ext_resource type="SpriteFrames" path="res://Resources/Story/FarmerStoryFrames.tres" id="frames"]
+[ext_resource type="PackedScene" path="res://Scenes/HealthBar.tscn" id="bar"]
+
+[node name="FarmerBattleActor" type="Sprite2D" groups=["battle_players"]]
+script = ExtResource("actor")
+unit_data = ExtResource("unit")
+
+[node name="FarmerSprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -19)
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="HealthBar" parent="." instance=ExtResource("bar")]
+position = Vector2(0, 11)

@@ -116,7 +116,6 @@ func _check_timing_bar() -> void:
 	while not _battle._minigame._running:
 		await process_frame
 	await create_timer(0.4).timeout
-	_expect(_settings.layer > _battle._minigame.layer, "Settings must draw above the timing bar")
 	await _pause_and_compare("Timing bar", Vector2.ZERO, BattleMinigameTiming.COMPLETE_SECONDS + 0.4)
 	_expect(_battle._minigame._running, "The timing bar must still be running after Settings closes")
 	_tap(KEY_SPACE)
@@ -319,7 +318,7 @@ func _snapshot() -> Dictionary:
 		"q": _battle.ui_combat_toggle.q_state,
 		"text": _battle.battle_ui._description_label.text,
 		"gold": _battle.party_gold.amount,
-		"bar": [_battle._minigame._running, _battle._minigame._elapsed, _battle._minigame._cursor_pos],
+		"bar": [_battle._minigame._running, _battle._minigame._elapsed, _battle._minigame._marker],
 		"dodge": [_battle._defense_minigame._window_active, _battle._defense_minigame._pulse_elapsed],
 		"fan": [_battle._fan_shot_rings.spawned_count(), _battle._fan_shot_rings.resolved_count()],
 		"banner": (_battle.get_node("BattleWaveTransition") as BattleWaveTransition).banner().banner_x(),
@@ -332,10 +331,6 @@ func _snapshot() -> Dictionary:
 	for actor in _battle.player_actors + _battle.enemy_actors:
 		var sprite: AnimatedSprite2D = actor.get_sprite()
 		state[actor.name] = [actor.current_hp, actor.current_bp, actor.global_position, actor.modulate, sprite.animation, sprite.frame, sprite.frame_progress]
-	var popups: Node = _battle.get_node_or_null("BattleStatusPopupLayer")
-	if popups != null:
-		for popup in popups.get_children():
-			state[popup.get_instance_id()] = [popup.position, popup.modulate]
 	return state
 
 

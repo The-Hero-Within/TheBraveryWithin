@@ -79,7 +79,7 @@ func modifiers_from_quality(quality: float, timed_out: bool = false) -> Dictiona
 	}
 
 
-func run_for_move(move: BattleMoveData, target: BattleActor = null) -> Dictionary:
+func run_for_move(move: BattleMoveData, target: BattleActor = null, attacker: BattleActor = null) -> Dictionary:
 	if not has_minigame(move):
 		return modifiers_from_quality(0.0)
 	if animation_speed != null:
@@ -99,7 +99,7 @@ func run_for_move(move: BattleMoveData, target: BattleActor = null) -> Dictionar
 			if animation_speed != null:
 				animation_speed.restore()
 			return modifiers_from_quality(0.0)
-		minigame.run(kind)
+		minigame.run(kind, attacker)
 		result = await minigame.completed
 	if animation_speed != null:
 		animation_speed.restore()

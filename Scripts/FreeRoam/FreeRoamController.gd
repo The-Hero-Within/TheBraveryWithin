@@ -5,7 +5,9 @@ class_name FreeRoamController
 @onready var camera: Camera2D = $Camera2D
 @onready var sprite: AnimatedSprite2D = $Player/Sprite
 
-@export var move_speed: float = 80.0
+@export var move_speed: float = 140.0
+## Only walking right does anything, for stretches that lead the player one way.
+@export var right_only: bool = false
 
 var _controls_locked: bool = false
 
@@ -25,6 +27,8 @@ func _physics_process(_delta: float) -> void:
 		Input.get_axis("move_left", "move_right"),
 		Input.get_axis("move_up", "move_down")
 	)
+	if right_only:
+		direction = Vector2(maxf(direction.x, 0.0), 0.0)
 
 	player.velocity = direction.normalized() * move_speed
 	player.move_and_slide()

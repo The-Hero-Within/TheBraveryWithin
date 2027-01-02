@@ -9,6 +9,8 @@ class_name CutsceneMoveStep
 @export var point: Vector2
 ## Pixels per second. 0 places the actor there at once.
 @export var speed: float = 55.0
+## Played on the way instead of the walk, such as a run.
+@export var animation: StringName
 
 var _actor: CutsceneActor
 var _goal: Vector2
@@ -20,6 +22,8 @@ func begin(stage: CutsceneStage) -> void:
 	if _actor != null and speed > 0.0 and not _actor.position().is_equal_approx(_goal):
 		_actor.face_along(_goal - _actor.position())
 		_actor.walk()
+		if animation != &"":
+			_actor.play(animation)
 
 
 func tick(delta: float) -> bool:

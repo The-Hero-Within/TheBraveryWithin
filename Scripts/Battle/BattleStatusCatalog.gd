@@ -21,6 +21,17 @@ const PATHS := {
 	DAZED: "res://Resources/BattleStatuses/Dazed.tres",
 }
 
+## Set from the encounter when a battle starts.
+static var effects_enabled: bool = true
+
+
+## True for a status effect the current battle has switched off. Buffs are never blocked.
+static func is_blocked(status_id: String) -> bool:
+	if effects_enabled:
+		return false
+	var data: BattleStatusData = get_status(status_id)
+	return data != null and data.is_debuff()
+
 
 static func get_status(status_id: String) -> BattleStatusData:
 	var key: String = status_id.strip_edges()

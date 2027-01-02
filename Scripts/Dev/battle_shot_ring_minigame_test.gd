@@ -72,19 +72,8 @@ func _run() -> void:
 	if timing_bar.visible:
 		errors.append("A Sheriff shot must not open the timing bar")
 	var spawn: Vector2 = shot_ring.spawn_position()
-	var nearest_enemy: float = 9999.0
-	var locked_on_sprite: bool = false
-	for foe in battle.enemy_actors:
-		if foe == null or not is_instance_valid(foe) or foe.is_defeated():
-			continue
-		var dist: float = spawn.distance_to(foe.global_position)
-		nearest_enemy = minf(nearest_enemy, dist)
-		if dist <= 1.0:
-			locked_on_sprite = true
-	if locked_on_sprite:
-		errors.append("Shot rings must not lock onto an enemy sprite")
-	if nearest_enemy > BattleShotRingMinigame.MAX_SPAWN_OFFSET + 8.0:
-		errors.append("Shot rings must spawn randomly near the enemies")
+	if spawn.distance_to(enemy.get_sprite().global_position) > BattleShotRingMinigame.SPAWN_REACH * 1.5:
+		errors.append("A shot ring must appear on its target")
 
 	shot_ring.click_at(spawn + Vector2(80, 0))
 	var miss_started: int = Time.get_ticks_msec()
@@ -109,6 +98,19 @@ func _run() -> void:
 	await _wait_seconds(1.2)
 	if enemy.current_hp >= start_hp:
 		errors.append("A perfect ring click must proceed with the existing hit path")
+
+	# The fan crosshairs must finish on every use, not only the first one in a battle.
+	var fan_rings := battle.get_node("BattleFanShotRings") as BattleFanShotRings
+	var fan_targets: Array[BattleActor] = [battle.player_actors[0], battle.player_actors[0]]
+	for use in range(2):
+		fan_rings.run(battle, fan_targets, 0.0)
+		await process_frame
+		fan_rings.complete_oldest_perfect()
+		fan_rings.complete_oldest_perfect()
+		await process_frame
+		if fan_rings.is_running() or fan_rings.resolved_count() != 2:
+			errors.append("Fan crosshairs must finish on use %d" % (use + 1))
+		fan_rings.stop()
 
 	game.queue_free()
 	_finish(errors)

@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneData.gd" id="data"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneHandoff.gd" id="handoff"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneStep.gd" id="step"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneFadeStep.gd" id="fade"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneWaitStep.gd" id="wait"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneMoveStep.gd" id="move"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneDialogueStep.gd" id="dialogue"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneFaceStep.gd" id="face"]
+
+[sub_resource type="Resource" id="step_01"]
+script = ExtResource("fade")
+seconds = 0.8
+
+[sub_resource type="Resource" id="step_02"]
+script = ExtResource("wait")
+seconds = 0.8
+
+[sub_resource type="Resource" id="step_03"]
+script = ExtResource("move")
+actor = NodePath("Actors/FarmersBoy")
+target = NodePath("BoySpot")
+speed = 100.0
+
+[sub_resource type="Resource" id="step_04"]
+script = ExtResource("wait")
+seconds = 0.3
+
+[sub_resource type="Resource" id="step_05"]
+script = ExtResource("dialogue")
+speaker = "Farmer's Boy"
+text = "My dad sent me. Says it's an emergency."
+
+[sub_resource type="Resource" id="step_06"]
+script = ExtResource("dialogue")
+speaker = "Sheriff"
+text = "What happened?"
+
+[sub_resource type="Resource" id="step_07"]
+script = ExtResource("dialogue")
+speaker = "Farmer's Boy"
+text = "Pops said you'd better just come see for yourself."
+
+[sub_resource type="Resource" id="step_08"]
+script = ExtResource("dialogue")
+speaker = "Sheriff"
+text = "Alright, we're comin'."
+
+[sub_resource type="Resource" id="step_09"]
+script = ExtResource("face")
+actor = NodePath("Actors/Sheriff")
+direction = 1
+with_next = true
+
+[sub_resource type="Resource" id="step_10"]
+script = ExtResource("face")
+actor = NodePath("Actors/Deputy")
+direction = 1
+
+[sub_resource type="Resource" id="step_11"]
+script = ExtResource("wait")
+seconds = 0.5
+
+[sub_resource type="Resource" id="step_12"]
+script = ExtResource("move")
+actor = NodePath("Actors/FarmersBoy")
+target = NodePath("Exit")
+speed = 100.0
+with_next = true
+
+[sub_resource type="Resource" id="step_13"]
+script = ExtResource("move")
+actor = NodePath("Actors/Sheriff")
+target = NodePath("Exit")
+speed = 65.0
+with_next = true
+
+[sub_resource type="Resource" id="step_14"]
+script = ExtResource("move")
+actor = NodePath("Actors/Deputy")
+target = NodePath("Exit")
+speed = 65.0
+
+[sub_resource type="Resource" id="step_15"]
+script = ExtResource("fade")
+direction = 1
+seconds = 0.8
+
+[sub_resource type="Resource" id="to_town"]
+script = ExtResource("handoff")
+kind = 1
+scene_path = "res://Scenes/Town.tscn"
+
+[resource]
+script = ExtResource("data")
+steps = Array[ExtResource("step")]([SubResource("step_01"), SubResource("step_02"), SubResource("step_03"), SubResource("step_04"), SubResource("step_05"), SubResource("step_06"), SubResource("step_07"), SubResource("step_08"), SubResource("step_09"), SubResource("step_10"), SubResource("step_11"), SubResource("step_12"), SubResource("step_13"), SubResource("step_14"), SubResource("step_15")])
+handoff = SubResource("to_town")

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://d4neqfse07b35" path="res://Scripts/Battle/BattleMoveData.gd" id="1_biefp"]
 [ext_resource type="Script" uid="uid://ci3p28lx80p7r" path="res://Scripts/Battle/BattleUnitData.gd" id="2_akq3l"]
 [ext_resource type="Resource" path="res://Resources/BattleMoves/Quickdraw.tres" id="3_shqd"]
-[ext_resource type="Resource" path="res://Resources/BattleMoves/FromTheHip.tres" id="4_ship"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/SpinShot.tres" id="4_ship"]
 [ext_resource type="Resource" path="res://Resources/BattleMoves/FanTheHammer.tres" id="5_sfan"]
 
 [resource]
@@ -16,6 +16,9 @@ max_bp = 100
 speed = 6
 idle_animation = "SheriffIdle"
 walk_animation = "SheriffWalkRight"
+damage_animation = "SheriffDamage"
+death_animation = "SheriffDefeat"
+scared_animation = "SheriffScared"
 base_damage = 12
 defense = 2
 crit_chance = 0.15

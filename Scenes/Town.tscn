@@ -1,0 +1,387 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/FreeRoam/FreeRoamController.gd" id="free_roam"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutscenePlayer.gd" id="player"]
+[ext_resource type="SpriteFrames" path="res://Resources/FreeRoamSheriffFrames.tres" id="sheriff"]
+[ext_resource type="SpriteFrames" path="res://Resources/Story/DeputyStoryFrames.tres" id="deputy"]
+[ext_resource type="SpriteFrames" path="res://Resources/Story/FarmersBoyStoryFrames.tres" id="boy"]
+[ext_resource type="Resource" path="res://Resources/Story/TownOpening.tres" id="opening"]
+[ext_resource type="Resource" path="res://Resources/Story/TownExit.tres" id="leaving"]
+[ext_resource type="Texture2D" path="res://Assets/Town/ground.png" id="ground"]
+[ext_resource type="Texture2D" path="res://Assets/Town/sheriff office.png" id="sheriff_office"]
+[ext_resource type="Texture2D" path="res://Assets/Town/saloon.png" id="saloon"]
+[ext_resource type="Texture2D" path="res://Assets/Town/store.png" id="store"]
+[ext_resource type="Texture2D" path="res://Assets/Town/blacksmith.png" id="blacksmith"]
+[ext_resource type="Texture2D" path="res://Assets/Town/pet store.png" id="pet_store"]
+[ext_resource type="Texture2D" path="res://Assets/Town/water tower.png" id="water_tower"]
+[ext_resource type="Texture2D" path="res://Assets/Town/trough.png" id="trough"]
+[ext_resource type="Texture2D" path="res://Assets/Town/hay.png" id="hay"]
+[ext_resource type="Texture2D" path="res://Assets/Town/barrels.png" id="barrels"]
+[ext_resource type="Texture2D" path="res://Assets/Town/cactus.png" id="cactus"]
+[ext_resource type="Texture2D" path="res://Assets/Town/bush.png" id="bush"]
+[ext_resource type="Texture2D" path="res://Assets/Town/fence.png" id="fence"]
+[ext_resource type="Texture2D" path="res://Assets/Town/sign.png" id="sign"]
+[ext_resource type="Texture2D" path="res://Assets/Town/boulders.png" id="boulders"]
+[ext_resource type="Texture2D" path="res://Assets/Town/boulders wide.png" id="boulders_wide"]
+
+[sub_resource type="RectangleShape2D" id="box_165x110"]
+size = Vector2(165, 110)
+
+[sub_resource type="RectangleShape2D" id="box_240x216"]
+size = Vector2(240, 216)
+
+[sub_resource type="RectangleShape2D" id="box_227x174"]
+size = Vector2(227, 174)
+
+[sub_resource type="RectangleShape2D" id="box_227x164"]
+size = Vector2(227, 164)
+
+[sub_resource type="RectangleShape2D" id="box_214x176"]
+size = Vector2(214, 176)
+
+[sub_resource type="RectangleShape2D" id="box_88x24"]
+size = Vector2(88, 24)
+
+[sub_resource type="RectangleShape2D" id="box_32x14"]
+size = Vector2(32, 14)
+
+[sub_resource type="RectangleShape2D" id="box_58x14"]
+size = Vector2(58, 14)
+
+[sub_resource type="RectangleShape2D" id="box_33x14"]
+size = Vector2(33, 14)
+
+[sub_resource type="RectangleShape2D" id="box_16x10"]
+size = Vector2(16, 10)
+
+[sub_resource type="RectangleShape2D" id="box_8x8"]
+size = Vector2(8, 8)
+
+[sub_resource type="RectangleShape2D" id="box_90x360"]
+size = Vector2(90, 360)
+
+[sub_resource type="RectangleShape2D" id="box_1680x246"]
+size = Vector2(1680, 246)
+
+[sub_resource type="RectangleShape2D" id="box_1680x40"]
+size = Vector2(1680, 40)
+
+[sub_resource type="RectangleShape2D" id="box_14x8"]
+size = Vector2(14, 8)
+
+[sub_resource type="RectangleShape2D" id="box_20x360"]
+size = Vector2(20, 360)
+
+[node name="Town" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("free_roam")
+
+[node name="Ground" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("ground")
+centered = false
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(1280, 180)
+zoom = Vector2(1.5, 1.5)
+limit_left = 0
+limit_top = 0
+limit_right = 1600
+limit_bottom = 360
+
+[node name="Buildings" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Jail" type="StaticBody2D" parent="Buildings"]
+position = Vector2(206, 232)
+
+[node name="Sprite" type="Sprite2D" parent="Buildings/Jail"]
+position = Vector2(0.5, -48.5)
+texture = ExtResource("sheriff_office")
+
+[node name="Shape" type="CollisionShape2D" parent="Buildings/Jail"]
+position = Vector2(0, -31)
+shape = SubResource("box_165x110")
+
+[node name="Saloon" type="StaticBody2D" parent="Buildings"]
+position = Vector2(456, 236)
+
+[node name="Sprite" type="Sprite2D" parent="Buildings/Saloon"]
+position = Vector2(0, -105)
+texture = ExtResource("saloon")
+
+[node name="Shape" type="CollisionShape2D" parent="Buildings/Saloon"]
+position = Vector2(0, -88)
+shape = SubResource("box_240x216")
+
+[node name="Store" type="StaticBody2D" parent="Buildings"]
+position = Vector2(736, 236)
+
+[node name="Sprite" type="Sprite2D" parent="Buildings/Store"]
+position = Vector2(0.5, -84.5)
+texture = ExtResource("store")
+
+[node name="Shape" type="CollisionShape2D" parent="Buildings/Store"]
+position = Vector2(0, -67)
+shape = SubResource("box_227x174")
+
+[node name="Blacksmith" type="StaticBody2D" parent="Buildings"]
+position = Vector2(1012, 236)
+
+[node name="Sprite" type="Sprite2D" parent="Buildings/Blacksmith"]
+position = Vector2(0.5, -79)
+texture = ExtResource("blacksmith")
+
+[node name="Shape" type="CollisionShape2D" parent="Buildings/Blacksmith"]
+position = Vector2(0, -62)
+shape = SubResource("box_227x164")
+
+[node name="PetStore" type="StaticBody2D" parent="Buildings"]
+position = Vector2(1374, 236)
+
+[node name="Sprite" type="Sprite2D" parent="Buildings/PetStore"]
+position = Vector2(0, -85.5)
+texture = ExtResource("pet_store")
+
+[node name="Shape" type="CollisionShape2D" parent="Buildings/PetStore"]
+position = Vector2(0, -68)
+shape = SubResource("box_214x176")
+
+[node name="Props" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="WaterTower" type="StaticBody2D" parent="Props"]
+position = Vector2(1196, 252)
+
+[node name="Sprite" type="Sprite2D" parent="Props/WaterTower"]
+position = Vector2(0, -95)
+texture = ExtResource("water_tower")
+
+[node name="Shape" type="CollisionShape2D" parent="Props/WaterTower"]
+position = Vector2(0, -12)
+shape = SubResource("box_88x24")
+
+[node name="Barrels" type="StaticBody2D" parent="Props"]
+position = Vector2(312, 258)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Barrels"]
+position = Vector2(0, -18)
+texture = ExtResource("barrels")
+
+[node name="Shape" type="CollisionShape2D" parent="Props/Barrels"]
+position = Vector2(0, -7)
+shape = SubResource("box_32x14")
+
+[node name="Trough" type="StaticBody2D" parent="Props"]
+position = Vector2(866, 260)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Trough"]
+position = Vector2(0, -12.5)
+texture = ExtResource("trough")
+
+[node name="Shape" type="CollisionShape2D" parent="Props/Trough"]
+position = Vector2(0, -7)
+shape = SubResource("box_58x14")
+
+[node name="Hay" type="StaticBody2D" parent="Props"]
+position = Vector2(1510, 258)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Hay"]
+position = Vector2(0.5, -17.5)
+texture = ExtResource("hay")
+
+[node name="Shape" type="CollisionShape2D" parent="Props/Hay"]
+position = Vector2(0, -7)
+shape = SubResource("box_33x14")
+
+[node name="Cactus" type="StaticBody2D" parent="Props"]
+position = Vector2(1578, 242)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Cactus"]
+position = Vector2(0, -23.5)
+texture = ExtResource("cactus")
+
+[node name="Shape" type="CollisionShape2D" parent="Props/Cactus"]
+position = Vector2(0, -5)
+shape = SubResource("box_16x10")
+
+[node name="Sign" type="StaticBody2D" parent="Props"]
+position = Vector2(1560, 282)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Sign"]
+position = Vector2(0, -22.5)
+texture = ExtResource("sign")
+
+[node name="Shape" type="CollisionShape2D" parent="Props/Sign"]
+position = Vector2(0, -4)
+shape = SubResource("box_8x8")
+
+[node name="Bush1" type="Node2D" parent="Props"]
+position = Vector2(596, 260)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Bush1"]
+position = Vector2(0, -10)
+texture = ExtResource("bush")
+
+[node name="Bush2" type="Node2D" parent="Props"]
+position = Vector2(1142, 262)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Bush2"]
+position = Vector2(0, -10)
+texture = ExtResource("bush")
+
+[node name="Rocks0" type="Node2D" parent="Props"]
+position = Vector2(60, 110)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Rocks0"]
+position = Vector2(0, -39.5)
+texture = ExtResource("boulders_wide")
+
+[node name="Rocks1" type="Node2D" parent="Props"]
+position = Vector2(45, 205)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Rocks1"]
+position = Vector2(0.5, -66)
+texture = ExtResource("boulders")
+
+[node name="Rocks2" type="Node2D" parent="Props"]
+position = Vector2(38, 285)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Rocks2"]
+position = Vector2(0, -39.5)
+texture = ExtResource("boulders_wide")
+
+[node name="Rocks3" type="Node2D" parent="Props"]
+position = Vector2(28, 385)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Rocks3"]
+position = Vector2(0.5, -66)
+texture = ExtResource("boulders")
+
+[node name="Fence1" type="Node2D" parent="Props"]
+position = Vector2(312, 226)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Fence1"]
+position = Vector2(0, -13)
+texture = ExtResource("fence")
+
+[node name="Fence2" type="Node2D" parent="Props"]
+position = Vector2(600, 226)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Fence2"]
+position = Vector2(0, -13)
+texture = ExtResource("fence")
+
+[node name="Fence3" type="Node2D" parent="Props"]
+position = Vector2(874, 226)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Fence3"]
+position = Vector2(0, -13)
+texture = ExtResource("fence")
+
+[node name="Fence4" type="Node2D" parent="Props"]
+position = Vector2(1162, 226)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Fence4"]
+position = Vector2(0, -13)
+texture = ExtResource("fence")
+
+[node name="Fence5" type="Node2D" parent="Props"]
+position = Vector2(1230, 226)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Fence5"]
+position = Vector2(0, -13)
+texture = ExtResource("fence")
+
+[node name="Fence6" type="Node2D" parent="Props"]
+position = Vector2(1519, 226)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Fence6"]
+position = Vector2(0, -13)
+texture = ExtResource("fence")
+
+[node name="Fence7" type="Node2D" parent="Props"]
+position = Vector2(1586, 226)
+
+[node name="Sprite" type="Sprite2D" parent="Props/Fence7"]
+position = Vector2(0, -13)
+texture = ExtResource("fence")
+
+[node name="Edges" type="StaticBody2D" parent="."]
+
+[node name="Left" type="CollisionShape2D" parent="Edges"]
+position = Vector2(45, 180)
+shape = SubResource("box_90x360")
+
+[node name="Top" type="CollisionShape2D" parent="Edges"]
+position = Vector2(840, 123)
+shape = SubResource("box_1680x246")
+
+[node name="Bottom" type="CollisionShape2D" parent="Edges"]
+position = Vector2(840, 374)
+shape = SubResource("box_1680x40")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+collision_layer = 2
+motion_mode = 1
+position = Vector2(206, 195)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Player"]
+sprite_frames = ExtResource("sheriff")
+animation = &"idle"
+offset = Vector2(0, -27)
+
+[node name="Shape" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, -4)
+shape = SubResource("box_14x8")
+
+[node name="Deputy" type="Node2D" parent="."]
+position = Vector2(206, 195)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Deputy"]
+sprite_frames = ExtResource("deputy")
+animation = &"idle"
+offset = Vector2(0, -27)
+
+[node name="FarmersBoy" type="Node2D" parent="."]
+position = Vector2(206, 195)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="FarmersBoy"]
+sprite_frames = ExtResource("boy")
+animation = &"idle"
+offset = Vector2(0, -27)
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+z_index = 1
+position = Vector2(800, 180)
+amount = 150
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(900, 180)
+direction = Vector2(1, 0)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 18.0
+initial_velocity_max = 55.0
+scale_amount_max = 2.0
+color = Color(0.88, 0.76, 0.54, 0.45)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(1650, 180)
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Exit"]
+shape = SubResource("box_20x360")
+
+[node name="Opening" type="Node" parent="."]
+script = ExtResource("player")
+cutscene = ExtResource("opening")
+autoplay = true
+
+[node name="Leaving" type="Node" parent="."]
+script = ExtResource("player")
+cutscene = ExtResource("leaving")
+
+[connection signal="body_entered" from="Exit" to="Leaving" method="play" unbinds=1]

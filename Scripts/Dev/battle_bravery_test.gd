@@ -175,7 +175,10 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 		errors.append("Live Bravery test needs BattleController")
 		game.queue_free()
 		return
-	battle.start_battle()
+	var encounter: BattleEncounterData = load("res://Resources/BattleEncounters/FirstSnakeEncounter.tres").duplicate()
+	# A Terror of its own would make the party Terrified, not Afraid.
+	encounter.terrors_enabled = false
+	battle.start_battle(1, encounter)
 	await process_frame
 	await process_frame
 	if not await _wait_for_player_turn(battle):

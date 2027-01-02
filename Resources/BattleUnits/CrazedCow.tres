@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BattleUnitData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleMoveData.gd" id="move"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleUnitData.gd" id="unit"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/CowHeadbutt.tres" id="CowHeadbutt"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/CowStomp.tres" id="CowStomp"]
+
+[resource]
+script = ExtResource("unit")
+id = "crazed_cow"
+display_name = "Crazed Cow"
+tier = 1
+max_hp = 70
+speed = 3
+base_damage = 8
+idle_animation = "idle"
+walk_animation = "run"
+damage_animation = "damage"
+death_animation = "death"
+moves = Array[ExtResource("move")]([ExtResource("CowHeadbutt"), ExtResource("CowStomp")])
+metadata/_custom_type_script = "res://Scripts/Battle/BattleUnitData.gd"

@@ -189,10 +189,9 @@ func _expect_world_names(errors: PackedStringArray, battle: BattleController) ->
 	for enemy in battle.enemy_actors:
 		if enemy == null:
 			continue
-		var shown: String = enemy.get_display_name().to_upper()
 		var label := _world_name_label(enemy)
-		if label == null or label.text != shown:
-			errors.append("World label must show " + shown)
+		if label != null and label.is_visible_in_tree():
+			errors.append("Names must not show under units in combat")
 		if enemy.get_display_name() in ["A", "B", "C"] or enemy.get_display_name().ends_with(" A") or enemy.get_display_name().ends_with(" B") or enemy.get_display_name().ends_with(" C"):
 			errors.append("Enemy labels must show only the enemy name")
 

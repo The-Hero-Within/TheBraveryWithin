@@ -160,7 +160,7 @@ func _run() -> void:
 		sheriff_shot_started = Time.get_ticks_msec()
 	await _wait_seconds(0.20)
 	if sounds.played_paths().has("res://Assets/Audio/Sheriff-Shooting.wav"):
-		errors.append("Sheriff attack sound must wait 0.6 seconds after the attack goes through")
+		errors.append("Sheriff attack sound must wait for the shot in the animation")
 	var heard_shot: bool = false
 	var sheriff_shot_position: float = 999.0
 	while float(Time.get_ticks_msec() - sheriff_shot_started) / 1000.0 < 0.90:
@@ -171,11 +171,11 @@ func _run() -> void:
 		await process_frame
 	var sheriff_shot_delay: float = float(Time.get_ticks_msec() - sheriff_shot_started) / 1000.0
 	if not heard_shot:
-		errors.append("Sheriff attack must play Sheriff-Shooting.wav 0.6 seconds after the attack goes through")
-	if sheriff_shot_delay < 0.55 or sheriff_shot_delay > 0.80:
-		errors.append("Sheriff attack sound must start about 0.6 seconds after the attack goes through")
-	if heard_shot and absf(sounds.last_combat_volume_linear() - 0.9) > 0.02:
-		errors.append("Sheriff shoot sound must play at 90 percent volume")
+		errors.append("Sheriff attack must play Sheriff-Shooting.wav when the shot fires")
+	if sheriff_shot_delay < shoot.fire_seconds - 0.05 or sheriff_shot_delay > shoot.fire_seconds + 0.20:
+		errors.append("Sheriff attack sound must start when the move's animation fires")
+	if heard_shot and absf(sounds.last_combat_volume_linear() - 0.63) > 0.02:
+		errors.append("Sheriff shoot sound must play at 63 percent volume")
 	if sheriff_shot_position > 0.12:
 		errors.append("Sheriff attack playback must start at the beginning of the trimmed sound")
 	if not await _wait_until_attack_settled(battle, snake):
@@ -275,7 +275,7 @@ func _complete_attack_minigame(game: Node) -> int:
 			shot_ring.complete_perfect()
 			return resolved_at
 		if minigame != null and minigame.visible:
-			minigame._cursor_pos = minigame._sweet_start + minigame._sweet_width * 0.5 - MiniGame.CURSOR_WIDTH * 0.5
+			minigame._marker = MiniGame.BAR_SIZE.y * 0.5
 			var resolved_at: int = Time.get_ticks_msec()
 			minigame._resolve(false)
 			return resolved_at

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BattleUnitData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleMoveData.gd" id="move"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleUnitData.gd" id="unit"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/PitchforkJab.tres" id="PitchforkJab"]
+
+[resource]
+script = ExtResource("unit")
+id = "farmer"
+display_name = "Farmer"
+max_hp = 90
+max_bp = 100
+speed = 4
+base_damage = 10
+idle_animation = "idle"
+walk_animation = "walk"
+damage_animation = "damage"
+death_animation = "death"
+scared_animation = "scared"
+moves = Array[ExtResource("move")]([ExtResource("PitchforkJab")])
+metadata/_custom_type_script = "res://Scripts/Battle/BattleUnitData.gd"

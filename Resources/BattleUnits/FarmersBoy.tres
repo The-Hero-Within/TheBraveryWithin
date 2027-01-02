@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BattleUnitData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/BattleMoveData.gd" id="move"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleUnitData.gd" id="unit"]
+[ext_resource type="Resource" path="res://Resources/BattleMoves/ThrowRock.tres" id="rock"]
+
+[resource]
+script = ExtResource("unit")
+id = "farmers_boy"
+display_name = "Farmer's Boy"
+max_hp = 50
+max_bp = 100
+speed = 5
+idle_animation = "idle"
+walk_animation = "walk"
+damage_animation = "damage"
+death_animation = "death"
+scared_animation = "scared"
+base_damage = 6
+dodge_chance = 25.0
+save = 20.0
+moves = Array[ExtResource("move")]([ExtResource("rock")])
+metadata/_custom_type_script = "res://Scripts/Battle/BattleUnitData.gd"

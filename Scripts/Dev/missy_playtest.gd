@@ -62,6 +62,9 @@ func _run() -> void:
 	sheriff.clear_all_statuses()
 	var bandage: BattleMoveData = missy.unit_data.moves[1]
 	var minigame: MiniGame = game.get_node_or_null("MiniGame") as MiniGame
+	# Read the heal as it lands: a snake can bite the Sheriff before the next menu.
+	var healed_hp: Array[int] = []
+	battle.move_finished.connect(func(_a, _t, _m, _r) -> void: healed_hp.append(sheriff.current_hp))
 	battle.use_move(missy, sheriff, bandage, false)
 	var started: int = Time.get_ticks_msec()
 	while minigame != null and not minigame.visible and float(Time.get_ticks_msec() - started) / 1000.0 < 2.0:
@@ -74,7 +77,7 @@ func _run() -> void:
 	var finished: int = Time.get_ticks_msec()
 	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 6.0:
 		await process_frame
-	if sheriff.current_hp != 58:
+	if healed_hp.is_empty() or healed_hp[0] != 58:
 		errors.append("A perfect Bandage Up with no debuff must heal 18")
 	_finish(errors)
 

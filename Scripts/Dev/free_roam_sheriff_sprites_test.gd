@@ -29,7 +29,7 @@ func _run() -> void:
 	for anim_name in ["idle", "walk", "walk_right", "walk_left", "walk_front", "walk_back"]:
 		if not frames.has_animation(anim_name):
 			errors.append("Free Roam Sheriff frames must keep " + anim_name)
-	_expect_sheet(errors, frames, "idle", "sheriff walk right.png")
+	_expect_sheet(errors, frames, "idle", "sheriff idle.png")
 	_expect_sheet(errors, frames, "walk_right", "sheriff walk right.png")
 	_expect_sheet(errors, frames, "walk_left", "sheriff walk left.png")
 	_expect_sheet(errors, frames, "walk_front", "sheriff walk front.png")
@@ -53,7 +53,7 @@ func _run() -> void:
 		return
 	if sprite.animation != "idle":
 		errors.append("Free Roam must start on the current Sheriff idle")
-	_expect_sheet(errors, sprite.sprite_frames, "idle", "sheriff walk right.png")
+	_expect_sheet(errors, sprite.sprite_frames, "idle", "sheriff idle.png")
 
 	_press_action("move_right")
 	controller._physics_process(0.016)

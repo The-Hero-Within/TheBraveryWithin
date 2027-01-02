@@ -8,7 +8,7 @@ static func apply(target: BattleActor, status_id: String, turns: int = 0) -> boo
 	if target == null or target.is_defeated():
 		return false
 	var key: String = status_id.strip_edges()
-	if key.is_empty():
+	if key.is_empty() or BattleStatusCatalog.is_blocked(key):
 		return false
 	if key == BattleStatusCatalog.AFRAID or key == BattleStatusCatalog.TERRIFIED:
 		return BattleFearApply.apply_afraid(target, "status")

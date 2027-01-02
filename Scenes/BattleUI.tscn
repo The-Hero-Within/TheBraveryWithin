@@ -1,29 +1,42 @@
 [gd_scene format=3 uid="uid://bb52f8q0iqmya"]
 
-[ext_resource type="Script" uid="uid://o22agsfnvnro" path="res://Scripts/Battle/BattleUI.gd" id="1_gl3jw"]
-[ext_resource type="Texture2D" uid="uid://buyfmukm14no1" path="res://Assets/UI/Source/settings.png" id="2_settings"]
-[ext_resource type="Texture2D" uid="uid://ctcwnjfifo5e0" path="res://Assets/UI/Source/UI_Holster.png" id="3_holster"]
-[ext_resource type="Texture2D" uid="uid://c0lup0s3qogra" path="res://Assets/UI/Source/UI_Bottom_nobuttons.png" id="4_bottom"]
-[ext_resource type="Texture2D" uid="uid://c8d64x5httoi1" path="res://Assets/UI/Source/UI_buttons_items.png" id="6_items"]
-[ext_resource type="Texture2D" uid="uid://cfxs5pvu1orux" path="res://Assets/UI/Source/UI_Buttons_Items_pressed.png" id="7_items_p"]
-[ext_resource type="Texture2D" uid="uid://cboubjwml2ur" path="res://Assets/UI/Source/UI_buttons_Attack.png" id="8_attack"]
-[ext_resource type="Texture2D" uid="uid://bpp0ue7syndqj" path="res://Assets/UI/Source/UI_buttons_Attack_pressed.png" id="9_attack_p"]
-[ext_resource type="Script" uid="uid://csegbarhpbp01" path="res://Scripts/Battle/SegmentedHudBar.gd" id="10_segbar"]
-[ext_resource type="Texture2D" uid="uid://ddbty3s82kp6y" path="res://Assets/UI/Source/UI_HP_segment.png" id="11_hp_seg"]
-[ext_resource type="Texture2D" uid="uid://okrwdvi28q7m" path="res://Assets/UI/Source/UI_BP_Segment.png" id="12_bp_seg"]
-[ext_resource type="Texture2D" uid="uid://gt46s6uegy8j" path="res://Assets/UI/Source/UI_Settings_Bright.png" id="13_settings_p"]
+[ext_resource type="Script" path="res://Scripts/Battle/BattleUI.gd" id="ui"]
+[ext_resource type="Script" path="res://Scripts/Battle/ArcHudBar.gd" id="arc"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/settings.png" id="gear"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Settings_Bright.png" id="gear_p"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/turnbar.png" id="turnbar"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/disc_10.png" id="disc_10"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/disc_14.png" id="disc_14"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/corner_base.png" id="corner_base"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/corner_hp.png" id="corner_hp"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/corner_bp.png" id="corner_bp"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/btn_attack_normal.png" id="btn_attack_normal"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/btn_attack_hover.png" id="btn_attack_hover"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/btn_attack_pressed.png" id="btn_attack_pressed"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/btn_items_normal.png" id="btn_items_normal"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/btn_items_hover.png" id="btn_items_hover"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/btn_items_pressed.png" id="btn_items_pressed"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/plaque.png" id="plaque"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/plaque_hover.png" id="plaque_hover"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/plaque_pressed.png" id="plaque_pressed"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_holster"]
-texture = ExtResource("3_holster")
+[sub_resource type="StyleBoxTexture" id="box_panel"]
+texture = ExtResource("panel")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bottom"]
-texture = ExtResource("4_bottom")
-
-[node name="BattleUI" type="CanvasLayer" unique_id=1495456188]
+[node name="BattleUI" type="CanvasLayer"]
 layer = 100
-script = ExtResource("1_gl3jw")
+script = ExtResource("ui")
 
-[node name="HudRoot" type="Control" parent="." unique_id=1102991882]
+[node name="HudRoot" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
@@ -33,172 +46,194 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TurnHolsterDecor" type="Panel" parent="HudRoot" unique_id=1383914561]
+[node name="TurnHolsterDecor" type="TextureRect" parent="HudRoot"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_right = 69.0
-offset_bottom = 144.0
+offset_left = 6
+offset_top = 6
+offset_right = 36
+offset_bottom = 96
 scale = Vector2(2, 2)
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_holster")
+texture = ExtResource("turnbar")
 
-[node name="TurnOrderStrip" type="Control" parent="HudRoot" unique_id=469457008]
-unique_name_in_owner = true
-anchors_preset = 0
-offset_top = 10.0
-offset_right = 70.0
-offset_bottom = 318.0
-mouse_filter = 2
-
-[node name="TurnPlayer" type="Control" parent="HudRoot/TurnOrderStrip" unique_id=1700140832]
-anchors_preset = 0
-offset_left = 46.0
-offset_top = 36.0
-offset_right = 90.0
-offset_bottom = 78.0
-mouse_filter = 2
-
-[node name="NextTurn" type="Control" parent="HudRoot/TurnOrderStrip" unique_id=1731933429]
-anchors_preset = 0
-offset_left = 30.0
-offset_top = 124.0
-offset_right = 60.0
-offset_bottom = 154.0
-mouse_filter = 2
-
-[node name="LastTurn" type="Control" parent="HudRoot/TurnOrderStrip" unique_id=1389273344]
-anchors_preset = 0
-offset_left = 10.0
-offset_top = 196.0
-offset_right = 40.0
-offset_bottom = 226.0
-mouse_filter = 2
-
-[node name="BottomBarDecor" type="Panel" parent="HudRoot" unique_id=136671179]
+[node name="TurnOrderStrip" type="Control" parent="HudRoot"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 388.0
-offset_right = 960.0
-offset_bottom = 540.0
+offset_left = 6
+offset_top = 6
+offset_right = 36
+offset_bottom = 96
+scale = Vector2(2, 2)
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_bottom")
 
-[node name="HpBar" type="Control" parent="HudRoot" unique_id=394360706]
-unique_name_in_owner = true
-texture_filter = 1
-clip_contents = true
-anchors_preset = 0
-offset_left = 8.0
-offset_top = 467.0
-offset_right = 148.0
-offset_bottom = 482.0
-mouse_filter = 2
-script = ExtResource("10_segbar")
-segment_texture = ExtResource("11_hp_seg")
-
-[node name="BpBar" type="Control" parent="HudRoot" unique_id=1445005554]
-unique_name_in_owner = true
-texture_filter = 1
-clip_contents = true
-anchors_preset = 0
-offset_left = 8.0
-offset_top = 484.0
-offset_right = 148.0
-offset_bottom = 498.0
-mouse_filter = 2
-script = ExtResource("10_segbar")
-segment_texture = ExtResource("12_bp_seg")
-
-[node name="HpValueLabel" type="Label" parent="HudRoot" unique_id=1221048282]
-unique_name_in_owner = true
-z_index = 100
+[node name="TurnPlayer" type="TextureRect" parent="HudRoot/TurnOrderStrip"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 468.0
-offset_right = 148.0
-offset_bottom = 481.0
+offset_left = 5
+offset_top = 7
+offset_right = 25
+offset_bottom = 27
+clip_children = 1
+mouse_filter = 2
+texture = ExtResource("disc_10")
+
+[node name="NextTurn" type="TextureRect" parent="HudRoot/TurnOrderStrip"]
+layout_mode = 0
+offset_left = 5
+offset_top = 35
+offset_right = 25
+offset_bottom = 55
+clip_children = 1
+mouse_filter = 2
+texture = ExtResource("disc_10")
+
+[node name="LastTurn" type="TextureRect" parent="HudRoot/TurnOrderStrip"]
+layout_mode = 0
+offset_left = 5
+offset_top = 63
+offset_right = 25
+offset_bottom = 83
+clip_children = 1
+mouse_filter = 2
+texture = ExtResource("disc_10")
+
+[node name="ItemButton" type="TextureButton" parent="HudRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 432
+offset_right = 108
+offset_bottom = 540
+scale = Vector2(2, 2)
+pivot_offset = Vector2(0, 108)
+texture_normal = ExtResource("btn_items_normal")
+texture_pressed = ExtResource("btn_items_pressed")
+texture_hover = ExtResource("btn_items_hover")
+
+[node name="AttackButton" type="TextureButton" parent="HudRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 432
+offset_right = 108
+offset_bottom = 540
+scale = Vector2(2, 2)
+pivot_offset = Vector2(0, 108)
+texture_normal = ExtResource("btn_attack_normal")
+texture_pressed = ExtResource("btn_attack_pressed")
+texture_hover = ExtResource("btn_attack_hover")
+
+[node name="BottomBarDecor" type="TextureRect" parent="HudRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 324
+offset_right = 108
+offset_bottom = 432
+scale = Vector2(2, 2)
+mouse_filter = 2
+texture = ExtResource("corner_base")
+
+[node name="HpBar" type="TextureRect" parent="HudRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 324
+offset_right = 108
+offset_bottom = 432
+scale = Vector2(2, 2)
+mouse_filter = 2
+texture = ExtResource("corner_hp")
+script = ExtResource("arc")
+
+[node name="BpBar" type="TextureRect" parent="HudRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 324
+offset_right = 108
+offset_bottom = 432
+scale = Vector2(2, 2)
+mouse_filter = 2
+texture = ExtResource("corner_bp")
+script = ExtResource("arc")
+
+[node name="PortraitClip" type="TextureRect" parent="HudRoot"]
+layout_mode = 0
+offset_left = 10
+offset_top = 436
+offset_right = 38
+offset_bottom = 464
+scale = Vector2(2, 2)
+clip_children = 1
+mouse_filter = 2
+texture = ExtResource("disc_14")
+
+[node name="Portrait" type="TextureRect" parent="HudRoot/PortraitClip"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 32
+offset_bottom = 32
+mouse_filter = 2
+expand_mode = 1
+
+[node name="HpValueLabel" type="Label" parent="HudRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 40
+offset_bottom = 9
+visible = false
 text = "100/100"
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="NameLabel" type="Label" parent="HudRoot" unique_id=834512366]
+[node name="NameLabel" type="Label" parent="HudRoot"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 8.0
-offset_top = 511.0
-offset_right = 150.0
-offset_bottom = 538.0
-theme_override_font_sizes/font_size = 12
+offset_left = 2
+offset_top = 500
+offset_right = 59
+offset_bottom = 520
+scale = Vector2(2, 2)
 text = "NAME"
 horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
 
-[node name="ItemButton" type="TextureButton" parent="HudRoot" unique_id=680205118]
+[node name="FleeButton" type="Button" parent="HudRoot"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 156.0
-offset_top = 485.0
-offset_right = 214.0
-offset_bottom = 508.0
+offset_left = 224
+offset_top = 498
+offset_right = 282
+offset_bottom = 515
 scale = Vector2(2, 2)
-disabled = true
-texture_normal = ExtResource("6_items")
-texture_pressed = ExtResource("7_items_p")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="AttackButton" type="TextureButton" parent="HudRoot" unique_id=1161143976]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 156.0
-offset_top = 440.0
-offset_right = 214.0
-offset_bottom = 463.0
-scale = Vector2(2, 2)
-texture_normal = ExtResource("8_attack")
-texture_pressed = ExtResource("9_attack_p")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="FleeButton" type="Button" parent="HudRoot" unique_id=71393044]
-unique_name_in_owner = true
 visible = false
-layout_mode = 0
-offset_left = 197.0
-offset_top = 510.0
-offset_right = 317.0
-offset_bottom = 530.0
 text = "Flee"
 
-[node name="Portrait" type="TextureRect" parent="HudRoot" unique_id=984261703]
+[node name="DescriptionLabel" type="Label" parent="HudRoot"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 56.0
-offset_top = 409.0
-offset_right = 100.0
-offset_bottom = 451.0
-mouse_filter = 2
-expand_mode = 3
-stretch_mode = 5
-
-[node name="DescriptionLabel" type="Label" parent="HudRoot" unique_id=2018831044]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 287.0
-offset_top = 418.0
-offset_right = 945.0
-offset_bottom = 527.0
+offset_left = 240
+offset_top = 10
+offset_right = 480
+offset_bottom = 34
+scale = Vector2(2, 2)
+theme_override_styles/normal = SubResource("box_panel")
 text = "Combat messages appear here."
 autowrap_mode = 3
 
-[node name="SettingsButton" type="TextureButton" parent="HudRoot" unique_id=2104013232]
+[node name="SettingsButton" type="TextureButton" parent="HudRoot"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 909.0
-offset_top = 14.0
-offset_right = 925.0
-offset_bottom = 30.0
+offset_left = 909
+offset_top = 14
+offset_right = 925
+offset_bottom = 30
 scale = Vector2(2, 2)
-texture_normal = ExtResource("2_settings")
-texture_pressed = ExtResource("13_settings_p")
+texture_normal = ExtResource("gear")
+texture_pressed = ExtResource("gear_p")
 ignore_texture_size = true
 stretch_mode = 5

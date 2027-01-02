@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="BattleItemData" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Battle/BattleItemData.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/Items/healing_potion.png" id="icon"]
 
 [resource]
 script = ExtResource("1_item")
 id = "healing_potion"
+icon = ExtResource("icon")
 display_name = "Healing Potion"
 metadata/_custom_type_script = "res://Scripts/Battle/BattleItemData.gd"

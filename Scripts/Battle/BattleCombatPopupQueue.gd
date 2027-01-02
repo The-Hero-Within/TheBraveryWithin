@@ -1,39 +1,13 @@
 class_name BattleCombatPopupQueue
 extends RefCounted
 
-## Spaces combat popups so damage, status words, and gold do not stack.
+## Spaces combat popups so damage and gold do not stack.
 
 const STEP_SECONDS := 0.2
 
 
-static func status_word(status: String) -> String:
-	return BattleStatusCatalog.display_name(status)
-
-
-static func applied_status_words(move: BattleMoveData, result: Dictionary) -> PackedStringArray:
-	var words: PackedStringArray = []
-	if move == null:
-		return words
-	if move.on_hit_apply_status == "" or result.get("status_resisted", false):
-		return words
-	var word: String = status_word(move.on_hit_apply_status)
-	if word != "":
-		words.append(word)
-	return words
-
-
 static func wait_step() -> void:
 	await GamePause.wait(Engine.get_main_loop() as SceneTree, STEP_SECONDS)
-
-
-static func show_status_words(battle_ui: BattleUI, target: BattleActor, words: PackedStringArray) -> void:
-	if battle_ui == null or target == null:
-		return
-	for word in words:
-		if word == "":
-			continue
-		await wait_step()
-		battle_ui.show_status_word(target, word)
 
 
 static func show_gold_after_hit(battle_ui: BattleUI, target: BattleActor, amount: int) -> void:

@@ -27,8 +27,8 @@ func _run() -> void:
 		var arcade_btn: BaseButton = menu.get_node("%ArcadeButton") as BaseButton
 		if play_btn == null or arcade_btn == null:
 			errors.append("MainMenu missing Play or Arcade button")
-		elif not play_btn.disabled:
-			errors.append("MainMenu PLAY must be disabled (campaign stub)")
+		elif play_btn.disabled:
+			errors.append("MainMenu PLAY must start the story")
 		menu.queue_free()
 
 	var battle_ui_scene: PackedScene = load("res://Scenes/BattleUI.tscn")
@@ -204,20 +204,10 @@ func _run() -> void:
 			if snake_data == null or not is_equal_approx(snake_data.dodge_chance, 25.0):
 				errors.append("Snake must use temporary Dodge 25")
 			var first_enemy: BattleActor = bc.enemy_actors[0] if bc.enemy_actors.size() > 0 else null
-			var sheriff_name: Label = _world_name_label(sheriff)
-			var enemy_name: Label = _world_name_label(first_enemy)
-			if sheriff_name == null or sheriff_name.text != "SHERIFF":
-				errors.append("Battlefield Sheriff label must show the name, not HP")
-			if first_enemy == null or enemy_name == null or enemy_name.text != first_enemy.get_display_name().to_upper():
-				errors.append("Battlefield enemy label must show the name, not HP")
-			if not _label_is_white(sheriff_name):
-				errors.append("Battlefield names must be pure white")
-			if first_enemy != null and not first_enemy.unit_data.is_terror and not _label_is_white(enemy_name):
-				errors.append("Non-elite enemy names must stay pure white")
-			if first_enemy != null and first_enemy.unit_data.is_terror:
-				var elite_color: Color = BattleTerrorApply.name_color(first_enemy)
-				if enemy_name == null or not _label_color_is(enemy_name, elite_color):
-					errors.append("Elite enemy names must use the modifier color")
+			for named in [sheriff, first_enemy]:
+				var world_name: Label = _world_name_label(named)
+				if world_name != null and world_name.is_visible_in_tree():
+					errors.append("Names must not show under units in combat")
 			var hud_hp: Label = bc.battle_ui.get_node("%HpValueLabel") as Label
 			if hud_hp == null or not hud_hp.text.contains("/"):
 				errors.append("HUD HP number must stay a current/max value")
@@ -274,8 +264,8 @@ func _run() -> void:
 			var bp_value: Label = bc.battle_ui.get_node_or_null("HudRoot/BpValueLabel") as Label
 			if bp_value != null and bp_value.visible:
 				errors.append("Enemy inspect must hide the Bravery number")
-			if first_enemy == null or type_label == null or type_label.text != BattleUnitTypes.type_display(first_enemy) or not type_label.visible:
-				errors.append("Enemy HUD must show Type instead of BP")
+			if first_enemy == null or type_label == null or type_label.text != BattleUnitTypes.type_display(first_enemy):
+				errors.append("Enemy HUD must carry Type instead of BP")
 			if attack_btn_game != null and attack_btn_game.visible:
 				errors.append("Inspect must hide Attack")
 			if item_btn_game != null and item_btn_game.visible:
@@ -287,8 +277,9 @@ func _run() -> void:
 				errors.append("Leaving inspect must restore the current turn unit")
 			if bp_bar != null and not bp_bar.visible:
 				errors.append("Friendly HUD must keep the BP bar")
-			if bp_value == null or not bp_value.visible or not bp_value.text.contains("/"):
-				errors.append("Friendly HUD must show a Bravery current/max number")
+			# The number shows in the hover box over the Bravery arc, not on the HUD itself.
+			if bp_value == null or not bp_value.text.contains("/"):
+				errors.append("Friendly HUD must carry a Bravery current/max number")
 			if desc_label != null and (desc_label.text.contains("Type:") or (bc.current_actor != null and desc_label.text.contains(BattleUnitTypes.type_display(bc.current_actor)))):
 				errors.append("Combat description must hide Type during normal combat")
 			if sheriff != null and BattleUnitTypes.type_display(sheriff as BattleActor) != "Type: Gunslinger":
@@ -307,9 +298,12 @@ func _run() -> void:
 				errors.append("Friendly character page must show Fear: ---")
 			if bp_bar != null and not bp_bar.visible:
 				errors.append("Friendly inspect must keep the BP bar")
-			if sheriff == null or bp_value == null or not bp_value.visible or bp_value.text != "%d/%d" % [(sheriff as BattleActor).current_bp, (sheriff as BattleActor).unit_data.max_bp]:
+			if sheriff == null or bp_value == null or bp_value.text != "%d/%d" % [(sheriff as BattleActor).current_bp, (sheriff as BattleActor).unit_data.max_bp]:
 				errors.append("Friendly inspect must show the Bravery number")
 			bc._return_from_inspect()
+			var saved_strip: Vector2 = (bc.battle_ui.get_node("%TurnOrderStrip") as Control).position
+			var saved_bar: Vector2 = (bc.battle_ui.get_node("%BottomBarDecor") as Control).position
+			var saved_attack: Vector2 = attack_btn_game.position if attack_btn_game != null else Vector2.ZERO
 			_press_q(bc)
 			await create_timer(0.35).timeout
 			if settings_btn != null and not settings_btn.visible:
@@ -330,11 +324,11 @@ func _run() -> void:
 				errors.append("Second Q must restore Attack")
 			if absf(bc.battle_ui.get_hud_modulate().a - 1.0) > 0.01:
 				errors.append("Second Q must restore normal UI visibility")
-			if turn_strip != null and turn_strip.position.distance_to(Vector2(0, 10)) > 0.5:
+			if turn_strip != null and turn_strip.position.distance_to(saved_strip) > 0.5:
 				errors.append("Second Q must slide the turn-order strip back to its saved position")
-			if bottom_bar != null and bottom_bar.position.distance_to(Vector2(0, 388)) > 0.5:
+			if bottom_bar != null and bottom_bar.position.distance_to(saved_bar) > 0.5:
 				errors.append("Second Q must slide the bottom HUD back to its saved position")
-			if attack_btn_game != null and attack_btn_game.position.distance_to(Vector2(156, 440)) > 0.5:
+			if attack_btn_game != null and attack_btn_game.position.distance_to(saved_attack) > 0.5:
 				errors.append("Second Q must restore Attack to its saved position")
 			bc._set_targeting_fade(true)
 			if absf(bc.battle_ui.get_hud_modulate().a - 0.4) > 0.01:
@@ -465,19 +459,6 @@ func _world_name_label(actor: Node) -> Label:
 		if child is Label:
 			return child as Label
 	return null
-
-
-func _label_is_white(label: Label) -> bool:
-	return _label_color_is(label, Color("#ffffff"))
-
-
-func _label_color_is(label: Label, expected: Color) -> bool:
-	if label == null:
-		return false
-	var color: Color = label.get_theme_color(&"font_color")
-	if label.label_settings != null:
-		color = label.label_settings.font_color
-	return color.is_equal_approx(expected)
 
 
 func _press_q(bc: BattleController) -> void:

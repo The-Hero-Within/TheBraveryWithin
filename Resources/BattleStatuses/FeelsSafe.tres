@@ -9,3 +9,4 @@ display_name = "Feels Safe"
 kind = "buff"
 default_turns = 2
 blocks = PackedStringArray("afraid")
+description = "Can't become Afraid."

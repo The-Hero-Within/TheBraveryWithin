@@ -53,14 +53,12 @@ func _run() -> void:
 		errors.append("Party inventory must start empty")
 	if item_btn.disabled:
 		errors.append("Items must be available on a player turn")
-	if item_btn.position.distance_to(Vector2(156, 485)) > 0.5:
-		errors.append("Items must stay at saved (156, 485)")
-	if attack_btn.position.distance_to(Vector2(156, 440)) > 0.5:
-		errors.append("Attack must stay at saved (156, 440)")
-	if desc_label.position.distance_to(Vector2(287, 418)) > 0.5:
-		errors.append("Description box must stay at saved (287, 418)")
-	if item_list.position.distance_to(BattleHudLayout.DESCRIPTION_LABEL.position) > 0.5:
-		errors.append("Item list must sit inside the saved description box")
+	if item_btn.position.distance_to(BattleHudLayout.ITEM_BUTTON.position) > 0.5:
+		errors.append("Items must stay at its saved HUD position")
+	if attack_btn.position.distance_to(BattleHudLayout.ATTACK_BUTTON.position) > 0.5:
+		errors.append("Attack must stay at its saved HUD position")
+	if desc_label.position.distance_to(BattleHudLayout.DESCRIPTION_LABEL.position) > 0.5:
+		errors.append("Message box must stay at its saved HUD position")
 
 	item_btn.pressed.emit()
 	await process_frame
@@ -68,8 +66,8 @@ func _run() -> void:
 		errors.append("Items must open the items menu")
 	if not attack_btn.visible or not item_btn.visible:
 		errors.append("Attack and Items must stay visible while items are listed")
-	if item_btn.position.distance_to(Vector2(156, 485)) > 0.5:
-		errors.append("Items must stay at saved (156, 485) after opening items")
+	if not paused:
+		errors.append("The inventory must pause the game")
 	var listed: PackedStringArray = battle.battle_ui.listed_item_texts()
 	if listed.size() != 1 or listed[0] != "No Items Available":
 		errors.append("An empty party inventory must show exactly No Items Available")
@@ -80,8 +78,8 @@ func _run() -> void:
 		errors.append("No Items Available must use the Aseprite description font")
 	elif not empty_line.label_settings.font_color.is_equal_approx(Color("#b4947d")):
 		errors.append("No Items Available must use fill #b4947d")
-	elif not empty_line.modulate.is_equal_approx(Color(0.62, 0.62, 0.62, 1.0)):
-		errors.append("No Items Available must use the Attack-menu ready grey modulate 0.62")
+	elif not empty_line.modulate.is_equal_approx(Color.WHITE):
+		errors.append("No Items Available must not be dimmed")
 	elif empty_line.label_settings.outline_size != 0:
 		errors.append("No Items Available must not cover the fill with an outline")
 	elif not empty_line.label_settings.shadow_color.is_equal_approx(Color("#594235")):

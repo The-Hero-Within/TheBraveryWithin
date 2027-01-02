@@ -23,9 +23,8 @@ func _ready() -> void:
 	add_child(_player)
 	GameClickSounds.register(_player)
 	_connect_interactables(_button_root())
-	var root_node: Node = _button_root()
-	if root_node != null and not root_node.child_entered_tree.is_connected(_on_child_entered_tree):
-		root_node.child_entered_tree.connect(_on_child_entered_tree)
+	# Menus build their buttons when they open, at any depth under the root.
+	get_tree().node_added.connect(_on_node_added)
 
 
 func play_click() -> void:
@@ -60,8 +59,10 @@ func _button_root() -> Node:
 	return get_parent()
 
 
-func _on_child_entered_tree(child: Node) -> void:
-	_connect_interactables(child)
+func _on_node_added(node: Node) -> void:
+	var root_node: Node = _button_root()
+	if node is BaseButton and root_node != null and root_node.is_ancestor_of(node):
+		_connect_interactables(node)
 
 
 func _connect_interactables(node: Node) -> void:

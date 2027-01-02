@@ -40,11 +40,8 @@ func _run() -> void:
 	if click.is_playing():
 		errors.append("Clicking empty home-screen space must not play the click sound")
 
-	_click_control(play_btn)
-	await process_frame
-	await process_frame
-	if click.is_playing():
-		errors.append("Clicking the disabled Play button must not play the click sound")
+	if play_btn.disabled:
+		errors.append("Play must be an interactable home-screen button")
 
 	_click_control(settings_btn)
 	await process_frame

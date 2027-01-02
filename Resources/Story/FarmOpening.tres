@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneData.gd" id="data"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneStep.gd" id="step"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneFaceStep.gd" id="face"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneFadeStep.gd" id="fade"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneMoveStep.gd" id="move"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneDialogueStep.gd" id="dialogue"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneCameraStep.gd" id="camera"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneAnimationStep.gd" id="animation"]
+
+[sub_resource type="Resource" id="step_01"]
+script = ExtResource("face")
+actor = NodePath("Farmer")
+direction = 0
+with_next = true
+
+[sub_resource type="Resource" id="step_02"]
+script = ExtResource("fade")
+seconds = 0.8
+with_next = true
+
+[sub_resource type="Resource" id="step_03"]
+script = ExtResource("move")
+actor = NodePath("FarmersBoy")
+point = Vector2(300, 300)
+speed = 80.0
+with_next = true
+
+[sub_resource type="Resource" id="step_04"]
+script = ExtResource("move")
+actor = NodePath("Player")
+point = Vector2(345, 318)
+speed = 80.0
+with_next = true
+
+[sub_resource type="Resource" id="step_05"]
+script = ExtResource("move")
+actor = NodePath("Deputy")
+point = Vector2(275, 326)
+speed = 76.0
+
+[sub_resource type="Resource" id="step_06"]
+script = ExtResource("dialogue")
+speaker = "Farmer"
+text = "Hurry... look at this."
+
+[sub_resource type="Resource" id="step_07"]
+script = ExtResource("camera")
+point = Vector2(500, 180)
+seconds = 1.3
+with_next = true
+
+[sub_resource type="Resource" id="step_08"]
+script = ExtResource("move")
+actor = NodePath("FarmersBoy")
+point = Vector2(478, 298)
+speed = 170.0
+with_next = true
+
+[sub_resource type="Resource" id="step_09"]
+script = ExtResource("move")
+actor = NodePath("Player")
+point = Vector2(506, 320)
+speed = 170.0
+with_next = true
+
+[sub_resource type="Resource" id="step_10"]
+script = ExtResource("move")
+actor = NodePath("Deputy")
+point = Vector2(440, 328)
+speed = 170.0
+
+[sub_resource type="Resource" id="step_11"]
+script = ExtResource("face")
+actor = NodePath("Farmer")
+direction = 1
+with_next = true
+
+[sub_resource type="Resource" id="step_12"]
+script = ExtResource("camera")
+point = Vector2(1010, 180)
+seconds = 2.6
+
+[sub_resource type="Resource" id="step_13"]
+script = ExtResource("animation")
+actor = NodePath("Cow1")
+animation = &"idle"
+seconds = 0.5
+
+[sub_resource type="Resource" id="step_14"]
+script = ExtResource("dialogue")
+speaker = "Cow"
+text = "Mooooo"
+
+[sub_resource type="Resource" id="step_15"]
+script = ExtResource("dialogue")
+speaker = "Sheriff"
+text = "What's wrong with them?"
+
+[sub_resource type="Resource" id="step_16"]
+script = ExtResource("dialogue")
+speaker = "Farmer"
+text = "I don't know, all I know is they have been acting aggressive."
+
+[sub_resource type="Resource" id="step_17"]
+script = ExtResource("dialogue")
+speaker = "Farmer"
+text = "One even tried to bite me"
+
+[sub_resource type="Resource" id="step_18"]
+script = ExtResource("camera")
+target = NodePath("Player")
+seconds = 2.2
+
+[sub_resource type="Resource" id="step_19"]
+script = ExtResource("face")
+actor = NodePath("Farmer")
+direction = 0
+
+[sub_resource type="Resource" id="step_20"]
+script = ExtResource("dialogue")
+speaker = "Deputy"
+text = "What're we even supposed to do?"
+
+[sub_resource type="Resource" id="step_21"]
+script = ExtResource("dialogue")
+speaker = "Farmer"
+text = "Well, can't leave em like this."
+
+[sub_resource type="Resource" id="step_22"]
+script = ExtResource("dialogue")
+speaker = "Sheriff"
+text = "Best do what we must."
+
+[sub_resource type="Resource" id="step_23"]
+script = ExtResource("face")
+actor = NodePath("Farmer")
+direction = 1
+
+[resource]
+script = ExtResource("data")
+steps = Array[ExtResource("step")]([SubResource("step_01"), SubResource("step_02"), SubResource("step_03"), SubResource("step_04"), SubResource("step_05"), SubResource("step_06"), SubResource("step_07"), SubResource("step_08"), SubResource("step_09"), SubResource("step_10"), SubResource("step_11"), SubResource("step_12"), SubResource("step_13"), SubResource("step_14"), SubResource("step_15"), SubResource("step_16"), SubResource("step_17"), SubResource("step_18"), SubResource("step_19"), SubResource("step_20"), SubResource("step_21"), SubResource("step_22"), SubResource("step_23")])

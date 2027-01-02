@@ -1,7 +1,7 @@
 extends Control
 class_name BattleShopList
 
-## Shop listings shown inside the battle description box.
+## Shop listings on their own wooden panel.
 ## Items fill left to right in two columns. Done sits alone under the items.
 
 signal listing_clicked(index: int)
@@ -13,8 +13,11 @@ const COLUMN_COUNT: int = 2
 const GOLD_HEIGHT: float = 16.0
 const DONE_HEIGHT: float = 18.0
 const COLUMN_GAP: int = 24
+## Wood showing around the text, in screen pixels.
+const PANEL_MARGIN := Vector2(18, 14)
 
 var _listings: Array[Dictionary] = []
+var _panel: NinePatchRect
 var _lines: GridContainer
 var _gold_label: Label
 var _done_button: Button
@@ -24,7 +27,9 @@ var _done_label: Label
 func setup() -> void:
 	name = "ShopList"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clip_contents = true
+	_panel = DustyUi.panel(Rect2())
+	_panel.scale = DustyUi.PIXEL_SCALE
+	add_child(_panel)
 	_ensure_lines()
 	_ensure_gold_label()
 	_ensure_done_button()
@@ -212,3 +217,5 @@ func _layout_shop() -> void:
 		_done_button.position = Vector2(0.0, done_y)
 		_done_button.size = Vector2(done_size.x, maxf(done_size.y, DONE_HEIGHT))
 		_done_button.custom_minimum_size = _done_button.size
+		_panel.position = -PANEL_MARGIN
+		_panel.size = (Vector2(size.x, _done_button.position.y + _done_button.size.y) + PANEL_MARGIN * 2.0) / _panel.scale

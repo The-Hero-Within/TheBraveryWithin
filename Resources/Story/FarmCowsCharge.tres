@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneData.gd" id="data"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneHandoff.gd" id="handoff"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneStep.gd" id="step"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneCameraStep.gd" id="camera"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneAnimationStep.gd" id="animation"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneDialogueStep.gd" id="dialogue"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneMoveStep.gd" id="move"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneFadeStep.gd" id="fade"]
+
+[sub_resource type="Resource" id="step_01"]
+script = ExtResource("camera")
+point = Vector2(790, 180)
+seconds = 1.0
+
+[sub_resource type="Resource" id="step_02"]
+script = ExtResource("animation")
+actor = NodePath("Cow1")
+animation = &"huff"
+seconds = 1.6
+with_next = true
+
+[sub_resource type="Resource" id="step_03"]
+script = ExtResource("animation")
+actor = NodePath("Cow2")
+animation = &"huff"
+seconds = 1.6
+
+[sub_resource type="Resource" id="step_04"]
+script = ExtResource("animation")
+actor = NodePath("Cow1")
+animation = &"huff"
+seconds = 99.0
+with_next = true
+
+[sub_resource type="Resource" id="step_05"]
+script = ExtResource("animation")
+actor = NodePath("Cow2")
+animation = &"huff"
+seconds = 99.0
+with_next = true
+
+[sub_resource type="Resource" id="step_06"]
+script = ExtResource("dialogue")
+speaker = "Cows"
+text = "MOOOOO!"
+
+[sub_resource type="Resource" id="step_07"]
+script = ExtResource("move")
+actor = NodePath("Cow1")
+point = Vector2(800, 310)
+speed = 250.0
+animation = &"run"
+with_next = true
+
+[sub_resource type="Resource" id="step_08"]
+script = ExtResource("move")
+actor = NodePath("Cow2")
+point = Vector2(880, 330)
+speed = 250.0
+animation = &"run"
+
+[sub_resource type="Resource" id="step_09"]
+script = ExtResource("move")
+actor = NodePath("Cow1")
+point = Vector2(690, 312)
+speed = 250.0
+animation = &"run"
+with_next = true
+
+[sub_resource type="Resource" id="step_10"]
+script = ExtResource("move")
+actor = NodePath("Cow2")
+point = Vector2(760, 330)
+speed = 250.0
+animation = &"run"
+with_next = true
+
+[sub_resource type="Resource" id="step_11"]
+script = ExtResource("fade")
+direction = 1
+seconds = 0.45
+
+[sub_resource type="Resource" id="next_scene"]
+script = ExtResource("handoff")
+kind = 1
+scene_path = "res://Scenes/FarmCowBattle.tscn"
+
+[resource]
+script = ExtResource("data")
+steps = Array[ExtResource("step")]([SubResource("step_01"), SubResource("step_02"), SubResource("step_03"), SubResource("step_04"), SubResource("step_05"), SubResource("step_06"), SubResource("step_07"), SubResource("step_08"), SubResource("step_09"), SubResource("step_10"), SubResource("step_11")])
+handoff = SubResource("next_scene")

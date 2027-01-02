@@ -8,6 +8,9 @@ const MIN_BRAVERY := 0
 const TERRIFIED_EXTRA_MIN := 1
 const TERRIFIED_EXTRA_MAX := 3
 
+## Set from the encounter when a battle starts.
+static var loss_enabled: bool = true
+
 
 static func is_friendly(actor: BattleActor) -> bool:
 	return actor != null and actor.unit_data != null and not actor.is_in_group("battle_enemies")
@@ -36,7 +39,7 @@ static func gain(actor: BattleActor, amount: int, battle_ui: BattleUI = null) ->
 
 
 static func lose(actor: BattleActor, amount: int, battle_ui: BattleUI = null, extra_roll: int = -1) -> int:
-	if not is_friendly(actor) or amount <= 0:
+	if not loss_enabled or not is_friendly(actor) or amount <= 0:
 		return 0
 	var loss: int = amount
 	if actor.has_status(BattleStatusCatalog.TERRIFIED):

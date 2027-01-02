@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneData.gd" id="data"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneHandoff.gd" id="handoff"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneStep.gd" id="step"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneDialogueStep.gd" id="dialogue"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneMoveStep.gd" id="move"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneWaitStep.gd" id="wait"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutsceneFadeStep.gd" id="fade"]
+
+[sub_resource type="Resource" id="step_01"]
+script = ExtResource("dialogue")
+speaker = "Farmer's Boy"
+text = "Thank you... I really don't like snakes. They're just strange"
+
+[sub_resource type="Resource" id="step_02"]
+script = ExtResource("dialogue")
+speaker = "Farmer's Boy"
+text = "We'd better hurry."
+
+[sub_resource type="Resource" id="step_03"]
+script = ExtResource("move")
+actor = NodePath("FarmersBoy")
+point = Vector2(640, 287)
+speed = 95.0
+with_next = true
+
+[sub_resource type="Resource" id="step_04"]
+script = ExtResource("move")
+actor = NodePath("Sheriff")
+point = Vector2(660, 250)
+speed = 85.0
+with_next = true
+
+[sub_resource type="Resource" id="step_05"]
+script = ExtResource("move")
+actor = NodePath("Deputy")
+point = Vector2(640, 213)
+speed = 85.0
+with_next = true
+
+[sub_resource type="Resource" id="step_06"]
+script = ExtResource("wait")
+seconds = 1.6
+
+[sub_resource type="Resource" id="step_07"]
+script = ExtResource("fade")
+direction = 1
+seconds = 0.6
+
+[sub_resource type="Resource" id="next_scene"]
+script = ExtResource("handoff")
+kind = 1
+scene_path = "res://Scenes/Farm.tscn"
+
+[resource]
+script = ExtResource("data")
+steps = Array[ExtResource("step")]([SubResource("step_01"), SubResource("step_02"), SubResource("step_03"), SubResource("step_04"), SubResource("step_05"), SubResource("step_06"), SubResource("step_07")])
+handoff = SubResource("next_scene")

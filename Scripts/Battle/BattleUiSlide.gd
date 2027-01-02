@@ -9,16 +9,11 @@ const SLIDE_SECONDS: float = 0.28
 const LEFT_NODE_NAMES: Array[String] = ["TurnHolsterDecor", "TurnOrderStrip"]
 const BOTTOM_NODE_NAMES: Array[String] = [
 	"BottomBarDecor",
-	"Portrait",
+	"PortraitClip",
 	"HpBar",
-	"HpValueLabel",
 	"BpBar",
-	"BpValueLabel",
-	"TypeLabel",
 	"NameLabel",
-	"DescriptionLabel",
 	"MoveList",
-	"ItemList",
 	"ShopList",
 	"ItemButton",
 	"AttackButton",

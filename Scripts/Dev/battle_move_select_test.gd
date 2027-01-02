@@ -50,8 +50,8 @@ func _check_description_list(errors: PackedStringArray) -> void:
 		errors.append("BattleUI must create a description-box move list")
 		ui.queue_free()
 		return
-	if move_list.position.distance_to(BattleHudLayout.DESCRIPTION_LABEL.position) > 0.5:
-		errors.append("Move list must sit inside the saved description box")
+	if move_list.position.distance_to(BattleHudLayout.MOVE_LIST.position) > 0.5:
+		errors.append("Move list must sit at its saved spot beside the corner HUD")
 	var shoot := BattleMoveData.new()
 	shoot.display_name = "Shoot"
 	var quickdraw := BattleMoveData.new()
@@ -86,7 +86,7 @@ func _check_description_list(errors: PackedStringArray) -> void:
 	if chosen.size() != 1 or chosen[0] != quickdraw:
 		errors.append("Clicking a listed move must select that move")
 	var cooled := BattleMoveData.new()
-	cooled.display_name = "From The Hip"
+	cooled.display_name = "Spin Shot"
 	cooled.cooldown = 1
 	var holder := BattleActor.new()
 	holder.start_move_cooldown(cooled, true)
@@ -94,24 +94,24 @@ func _check_description_list(errors: PackedStringArray) -> void:
 	ui.show_move_buttons([shoot, cooled], holder)
 	await process_frame
 	var cooled_listed: PackedStringArray = ui.listed_move_texts()
-	if cooled_listed.size() != 2 or cooled_listed[1] != "2. From The Hip  CD 1":
+	if cooled_listed.size() != 2 or cooled_listed[1] != "2. Spin Shot  CD 1":
 		errors.append("A move on cooldown must stay listed with its remaining turns")
 	var ready_line: Label = ui.get_node_or_null("HudRoot/MoveList/MoveLines/MoveLine1") as Label
 	var cooled_line: Label = ui.get_node_or_null("HudRoot/MoveList/MoveLines/MoveLine2") as Label
 	if ready_line == null or ready_line.label_settings == null or not ready_line.label_settings.font_color.is_equal_approx(Color("#b4947d")):
 		errors.append("A ready move must use fill #b4947d")
-	elif not ready_line.modulate.is_equal_approx(Color(0.62, 0.62, 0.62, 1.0)):
-		errors.append("A ready move must use the old cooldown grey modulate 0.62")
+	elif not ready_line.modulate.is_equal_approx(Color.WHITE):
+		errors.append("A ready move must not be dimmed")
 	elif desc_label.label_settings == null or not desc_label.label_settings.font_color.is_equal_approx(Color("#b4947d")):
 		errors.append("The description box must use the same fill as ready moves")
-	elif not desc_label.modulate.is_equal_approx(Color(0.62, 0.62, 0.62, 1.0)):
-		errors.append("The description box must use the same grey modulate as ready moves")
+	elif not desc_label.modulate.is_equal_approx(Color.WHITE):
+		errors.append("The description box must not be dimmed")
 	elif ready_line.label_settings.shadow_color != Color("#594235") or ready_line.label_settings.outline_size != 0:
 		errors.append("A ready move must keep shadow #594235 and outline 0")
 	if cooled_line == null or cooled_line.label_settings == null or not cooled_line.label_settings.font_color.is_equal_approx(Color("#b4947d")):
 		errors.append("A move on cooldown must use fill #b4947d")
-	elif not cooled_line.modulate.is_equal_approx(Color.WHITE):
-		errors.append("A move on cooldown must not keep the grey modulate")
+	elif not cooled_line.modulate.is_equal_approx(BraveryUITypography.COOLDOWN_MODULATE):
+		errors.append("A move on cooldown must be dimmed")
 	elif cooled_line.label_settings.shadow_color != Color("#594235") or cooled_line.label_settings.outline_size != 0:
 		errors.append("A cooldown move must keep shadow #594235 and outline 0")
 	chosen.clear()
@@ -158,10 +158,10 @@ func _check_battle_selection(errors: PackedStringArray) -> void:
 		errors.append("Attack must open the current character's move list")
 	if not attack_btn.visible or not item_btn.visible:
 		errors.append("Attack and Items must stay visible while moves are listed")
-	if attack_btn.position.distance_to(Vector2(156, 440)) > 0.5:
-		errors.append("Attack must stay at saved (156, 440) after opening moves")
-	if item_btn.position.distance_to(Vector2(156, 485)) > 0.5:
-		errors.append("Items must stay at saved (156, 485) after opening moves")
+	if attack_btn.position.distance_to(BattleHudLayout.ATTACK_BUTTON.position) > 0.5:
+		errors.append("Attack must stay at its saved HUD position after opening moves")
+	if item_btn.position.distance_to(BattleHudLayout.ITEM_BUTTON.position) > 0.5:
+		errors.append("Items must stay at its saved HUD position after opening moves")
 	var expected_name: String = ""
 	if bc.current_actor != null and bc.current_actor.unit_data != null and not bc.current_actor.unit_data.moves.is_empty():
 		var first_move: BattleMoveData = bc.current_actor.unit_data.moves[0]
@@ -170,8 +170,8 @@ func _check_battle_selection(errors: PackedStringArray) -> void:
 	var listed: PackedStringArray = bc.battle_ui.listed_move_texts()
 	if expected_name.is_empty() or listed.is_empty() or listed[0] != "1. " + expected_name:
 		errors.append("Attack must list the current character's moves as numbered names")
-	if desc_label.position.distance_to(Vector2(287, 418)) > 0.5:
-		errors.append("Description box must stay at saved (287, 418)")
+	if desc_label.position.distance_to(BattleHudLayout.DESCRIPTION_LABEL.position) > 0.5:
+		errors.append("Message box must stay at its saved HUD position")
 	item_btn.pressed.emit()
 	await process_frame
 	var listed_items: PackedStringArray = bc.battle_ui.listed_item_texts()

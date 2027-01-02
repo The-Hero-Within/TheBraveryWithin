@@ -1,0 +1,279 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutscenePlayer.gd" id="player"]
+[ext_resource type="SpriteFrames" path="res://Resources/Story/SheriffStoryFrames.tres" id="sheriff"]
+[ext_resource type="SpriteFrames" path="res://Resources/Story/DeputyStoryFrames.tres" id="deputy"]
+[ext_resource type="SpriteFrames" path="res://Resources/Story/FarmersBoyStoryFrames.tres" id="boy"]
+[ext_resource type="SpriteFrames" path="res://Resources/RattlesnakeFrames.tres" id="snake"]
+[ext_resource type="Resource" path="res://Resources/Story/FarmPathOpening.tres" id="opening"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/ground.png" id="ground"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/dead tree.png" id="dead_tree"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/farm sign.png" id="farm_sign"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/corn.png" id="corn"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/scarecrow.png" id="scarecrow"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/dead tree small.png" id="dead_tree_small"]
+[ext_resource type="Texture2D" path="res://Assets/Town/boulders wide.png" id="boulders_wide"]
+[ext_resource type="Texture2D" path="res://Assets/Town/cactus.png" id="cactus"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/dry grass.png" id="dry_grass"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/wagon wheel.png" id="wagon_wheel"]
+[ext_resource type="Texture2D" path="res://Assets/Town/bush.png" id="bush"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/windmill.png" id="windmill"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/barn.png" id="barn"]
+[ext_resource type="Texture2D" path="res://Assets/Town/fence.png" id="fence"]
+[ext_resource type="Texture2D" path="res://Assets/Farm/broken fence.png" id="broken_fence"]
+
+[node name="FarmPath" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Ground" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("ground")
+centered = false
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 180)
+zoom = Vector2(1.5, 1.5)
+limit_left = 0
+limit_top = 0
+limit_right = 1100
+limit_bottom = 360
+
+[node name="Props" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="DeadTree1" type="Sprite2D" parent="Props"]
+position = Vector2(70, 232)
+texture = ExtResource("dead_tree")
+offset = Vector2(0, -58.5)
+
+[node name="FarmSign1" type="Sprite2D" parent="Props"]
+position = Vector2(372, 266)
+texture = ExtResource("farm_sign")
+offset = Vector2(0, -27)
+
+[node name="Corn1" type="Sprite2D" parent="Props"]
+position = Vector2(510, 222)
+texture = ExtResource("corn")
+offset = Vector2(0.5, -30)
+
+[node name="Corn2" type="Sprite2D" parent="Props"]
+position = Vector2(628, 222)
+texture = ExtResource("corn")
+offset = Vector2(0.5, -30)
+
+[node name="Corn3" type="Sprite2D" parent="Props"]
+position = Vector2(510, 182)
+texture = ExtResource("corn")
+offset = Vector2(0.5, -30)
+
+[node name="Corn4" type="Sprite2D" parent="Props"]
+position = Vector2(628, 182)
+texture = ExtResource("corn")
+offset = Vector2(0.5, -30)
+
+[node name="Corn5" type="Sprite2D" parent="Props"]
+position = Vector2(510, 142)
+texture = ExtResource("corn")
+offset = Vector2(0.5, -30)
+
+[node name="Corn6" type="Sprite2D" parent="Props"]
+position = Vector2(628, 142)
+texture = ExtResource("corn")
+offset = Vector2(0.5, -30)
+
+[node name="Scarecrow1" type="Sprite2D" parent="Props"]
+position = Vector2(569, 236)
+texture = ExtResource("scarecrow")
+offset = Vector2(0, -35)
+
+[node name="DeadTreeSmall1" type="Sprite2D" parent="Props"]
+position = Vector2(300, 206)
+texture = ExtResource("dead_tree_small")
+offset = Vector2(0.5, -45.5)
+
+[node name="BouldersWide1" type="Sprite2D" parent="Props"]
+position = Vector2(190, 214)
+texture = ExtResource("boulders_wide")
+offset = Vector2(0, -39.5)
+
+[node name="Cactus1" type="Sprite2D" parent="Props"]
+position = Vector2(228, 262)
+texture = ExtResource("cactus")
+offset = Vector2(0, -23.5)
+
+[node name="DryGrass1" type="Sprite2D" parent="Props"]
+position = Vector2(130, 262)
+texture = ExtResource("dry_grass")
+offset = Vector2(0.5, -9)
+
+[node name="DryGrass2" type="Sprite2D" parent="Props"]
+position = Vector2(330, 256)
+texture = ExtResource("dry_grass")
+offset = Vector2(0.5, -9)
+
+[node name="WagonWheel1" type="Sprite2D" parent="Props"]
+position = Vector2(735, 266)
+texture = ExtResource("wagon_wheel")
+offset = Vector2(0, -13)
+
+[node name="DryGrass3" type="Sprite2D" parent="Props"]
+position = Vector2(772, 262)
+texture = ExtResource("dry_grass")
+offset = Vector2(0.5, -9)
+
+[node name="Bush1" type="Sprite2D" parent="Props"]
+position = Vector2(16, 262)
+texture = ExtResource("bush")
+offset = Vector2(0, -10)
+
+[node name="Windmill1" type="Sprite2D" parent="Props"]
+position = Vector2(800, 222)
+texture = ExtResource("windmill")
+offset = Vector2(0, -89)
+
+[node name="Barn1" type="Sprite2D" parent="Props"]
+position = Vector2(946, 214)
+texture = ExtResource("barn")
+offset = Vector2(0, -76.5)
+
+[node name="Bush2" type="Sprite2D" parent="Props"]
+position = Vector2(1050, 262)
+texture = ExtResource("bush")
+offset = Vector2(0, -10)
+
+[node name="DryGrass4" type="Sprite2D" parent="Props"]
+position = Vector2(60, 356)
+texture = ExtResource("dry_grass")
+offset = Vector2(0.5, -9)
+
+[node name="DryGrass5" type="Sprite2D" parent="Props"]
+position = Vector2(455, 358)
+texture = ExtResource("dry_grass")
+offset = Vector2(0.5, -9)
+
+[node name="DryGrass6" type="Sprite2D" parent="Props"]
+position = Vector2(690, 357)
+texture = ExtResource("dry_grass")
+offset = Vector2(0.5, -9)
+
+[node name="DryGrass7" type="Sprite2D" parent="Props"]
+position = Vector2(905, 357)
+texture = ExtResource("dry_grass")
+offset = Vector2(0.5, -9)
+
+[node name="Fence1" type="Sprite2D" parent="Props"]
+position = Vector2(438, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="Fence2" type="Sprite2D" parent="Props"]
+position = Vector2(494, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="Fence3" type="Sprite2D" parent="Props"]
+position = Vector2(550, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="BrokenFence1" type="Sprite2D" parent="Props"]
+position = Vector2(606, 254)
+texture = ExtResource("broken_fence")
+offset = Vector2(0, -16.5)
+
+[node name="Fence4" type="Sprite2D" parent="Props"]
+position = Vector2(662, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="Fence5" type="Sprite2D" parent="Props"]
+position = Vector2(718, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="Fence6" type="Sprite2D" parent="Props"]
+position = Vector2(774, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="BrokenFence2" type="Sprite2D" parent="Props"]
+position = Vector2(830, 254)
+texture = ExtResource("broken_fence")
+offset = Vector2(0, -16.5)
+
+[node name="Fence7" type="Sprite2D" parent="Props"]
+position = Vector2(886, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="Fence8" type="Sprite2D" parent="Props"]
+position = Vector2(942, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="Fence9" type="Sprite2D" parent="Props"]
+position = Vector2(998, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="Fence10" type="Sprite2D" parent="Props"]
+position = Vector2(1054, 254)
+texture = ExtResource("fence")
+offset = Vector2(0, -13)
+
+[node name="Sheriff" type="Node2D" parent="."]
+position = Vector2(-90, 312)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Sheriff"]
+sprite_frames = ExtResource("sheriff")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -27)
+
+[node name="Deputy" type="Node2D" parent="."]
+position = Vector2(-145, 318)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Deputy"]
+sprite_frames = ExtResource("deputy")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -27)
+
+[node name="FarmersBoy" type="Node2D" parent="."]
+position = Vector2(-35, 308)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="FarmersBoy"]
+sprite_frames = ExtResource("boy")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -27)
+
+[node name="Snake" type="Node2D" parent="." groups=["battle_enemies"]]
+position = Vector2(1000, 300)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Snake"]
+sprite_frames = ExtResource("snake")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -28)
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+z_index = 1
+position = Vector2(550, 180)
+amount = 110
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(650, 180)
+direction = Vector2(1, 0)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 18.0
+initial_velocity_max = 55.0
+scale_amount_max = 2.0
+color = Color(0.88, 0.76, 0.54, 0.45)
+
+[node name="Opening" type="Node" parent="."]
+script = ExtResource("player")
+cutscene = ExtResource("opening")
+autoplay = true

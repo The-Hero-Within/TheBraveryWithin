@@ -155,8 +155,8 @@ func _check_shop_after_wave_five(errors: PackedStringArray) -> void:
 		errors.append("Done must use the Aseprite description font")
 	elif not done_label.label_settings.font_color.is_equal_approx(Color("#b4947d")):
 		errors.append("Done must use fill #b4947d")
-	elif not done_label.modulate.is_equal_approx(Color(0.62, 0.62, 0.62, 1.0)):
-		errors.append("Done must use the Attack-menu ready grey modulate 0.62")
+	elif not done_label.modulate.is_equal_approx(Color.WHITE):
+		errors.append("Done must not be dimmed")
 	elif done_label.label_settings.outline_size != 0:
 		errors.append("Done must not cover the fill with an outline")
 	elif not done_label.label_settings.shadow_color.is_equal_approx(Color("#594235")):

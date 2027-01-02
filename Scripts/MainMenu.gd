@@ -1,14 +1,20 @@
 extends Control
 
 @export_file("*.tscn") var arcade_scene: String = "res://Scenes/game.tscn"
+## The story opens in the jailhouse.
+@export_file("*.tscn") var story_scene: String = "res://Scenes/Jail.tscn"
 
 
 func _ready() -> void:
-	%PlayButton.disabled = true
+	%PlayButton.pressed.connect(_on_play_pressed)
 	%ArcadeButton.pressed.connect(_on_arcade_pressed)
 	%YoutubeButton.pressed.connect(_on_youtube_pressed)
 	%DiscordButton.pressed.connect(_on_discord_pressed)
 	%SettingsButton.pressed.connect(_on_settings_pressed)
+
+
+func _on_play_pressed() -> void:
+	get_tree().change_scene_to_file(story_scene)
 
 
 func _on_arcade_pressed() -> void:

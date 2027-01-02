@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Backgrounds/jail interior.png" id="room"]
+[ext_resource type="Texture2D" path="res://Assets/Backgrounds/jail door front.png" id="door"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Story/sheriff chair.png" id="sheriff_chair"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Story/deputy chair.png" id="deputy_chair"]
+[ext_resource type="SpriteFrames" path="res://Resources/Story/SheriffStoryFrames.tres" id="sheriff"]
+[ext_resource type="SpriteFrames" path="res://Resources/Story/DeputyStoryFrames.tres" id="deputy"]
+[ext_resource type="SpriteFrames" path="res://Resources/Story/FarmersBoyStoryFrames.tres" id="boy"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/CutscenePlayer.gd" id="player"]
+[ext_resource type="Resource" path="res://Resources/Story/JailOpening.tres" id="opening"]
+
+[node name="Jail" type="Node2D"]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(160, 90)
+zoom = Vector2(3, 3)
+
+[node name="Room" type="Sprite2D" parent="."]
+texture = ExtResource("room")
+centered = false
+
+[node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="SheriffChair" type="Sprite2D" parent="Actors"]
+position = Vector2(98, 148)
+texture = ExtResource("sheriff_chair")
+offset = Vector2(0, -27)
+
+[node name="Sheriff" type="Node2D" parent="Actors"]
+position = Vector2(98, 148)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Actors/Sheriff"]
+sprite_frames = ExtResource("sheriff")
+animation = &"sit"
+offset = Vector2(0, -27)
+
+[node name="DeputyChair" type="Sprite2D" parent="Actors"]
+position = Vector2(52, 158)
+texture = ExtResource("deputy_chair")
+offset = Vector2(0, -27)
+
+[node name="Deputy" type="Node2D" parent="Actors"]
+position = Vector2(52, 158)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Actors/Deputy"]
+sprite_frames = ExtResource("deputy")
+animation = &"sit"
+offset = Vector2(0, -27)
+
+[node name="FarmersBoy" type="Node2D" parent="Actors"]
+position = Vector2(350, 148)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Actors/FarmersBoy"]
+sprite_frames = ExtResource("boy")
+animation = &"idle"
+offset = Vector2(0, -27)
+
+[node name="DoorFront" type="Sprite2D" parent="."]
+texture = ExtResource("door")
+centered = false
+
+[node name="BoySpot" type="Marker2D" parent="."]
+position = Vector2(190, 152)
+
+[node name="Exit" type="Marker2D" parent="."]
+position = Vector2(350, 148)
+
+[node name="CutscenePlayer" type="Node" parent="."]
+script = ExtResource("player")
+cutscene = ExtResource("opening")
+autoplay = true

@@ -7,8 +7,6 @@ class_name SettingsMenu
 const MAIN_MENU_SCENE := "res://Scenes/MainMenu.tscn"
 ## Above the timing bar (200), which stays on screen while paused.
 const LAYER := 210
-const PANEL_FILL := Color("#6e5442")
-const PANEL_BORDER := Color("#361d19")
 
 @onready var _mute_box: CheckBox = %MuteCheck
 @onready var _music_slider: HSlider = %MusicSlider
@@ -145,35 +143,37 @@ func _on_main_menu_pressed() -> void:
 		_set_game_paused(false)
 
 
+## Dusty wood panel, plaques, sliders and checkbox, drawn at 2x like the battle HUD. Text stays white.
 func _apply_placeholder_look() -> void:
 	BraveryUITypography.apply_white_label(_title_label, BraveryUITypography.DESCRIPTION_FONT_SIZE)
 	BraveryUITypography.apply_white_label(_music_label)
 	BraveryUITypography.apply_white_label(_sfx_label)
 	BraveryUITypography.apply_white_label(_ambiance_label)
-	_apply_placeholder_button(_mute_box)
 	_apply_placeholder_button(_close_button)
 	_apply_placeholder_button(_main_menu_button)
+	BraveryUITypography.apply_white_button(_mute_box)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		_mute_box.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	for icon in ["checked", "unchecked"]:
+		_mute_box.add_theme_icon_override(icon, DustyUi.tex("check_on_2x" if icon == "checked" else "check_off_2x"))
+	_mute_box.add_theme_constant_override("h_separation", 8)
+	for slider: HSlider in [_music_slider, _sfx_slider, _ambiance_slider]:
+		slider.custom_minimum_size.y = 26
+		slider.add_theme_stylebox_override("slider", DustyUi.box("slider_track_2x", 4, Vector2(0, 7)))
+		slider.add_theme_stylebox_override("grabber_area", DustyUi.box("slider_fill_2x", 4, Vector2(0, 7)))
+		slider.add_theme_stylebox_override("grabber_area_highlight", DustyUi.box("slider_fill_2x", 4, Vector2(0, 7)))
+		for icon in ["grabber", "grabber_highlight", "grabber_disabled"]:
+			slider.add_theme_icon_override(icon, DustyUi.tex("slider_grabber_2x"))
 	if _panel != null:
-		var style := StyleBoxFlat.new()
-		style.bg_color = PANEL_FILL
-		style.border_color = PANEL_BORDER
-		style.set_border_width_all(2)
-		style.set_content_margin_all(8)
-		_panel.add_theme_stylebox_override("panel", style)
+		_panel.add_theme_stylebox_override("panel", DustyUi.box("panel_2x", 16, Vector2(12, 10)))
 
 
 func _apply_placeholder_button(button: BaseButton) -> void:
 	if button == null:
 		return
 	BraveryUITypography.apply_white_button(button)
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = PANEL_FILL
-	normal.border_color = PANEL_BORDER
-	normal.set_border_width_all(2)
-	normal.set_content_margin_all(6)
-	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color("#594235")
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", normal)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("focus", normal)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_stylebox_override("normal", DustyUi.box("plaque_2x", 16, Vector2(14, 8)))
+	button.add_theme_stylebox_override("hover", DustyUi.box("plaque_hover_2x", 16, Vector2(14, 8)))
+	button.add_theme_stylebox_override("pressed", DustyUi.box("plaque_pressed_2x", 16, Vector2(14, 8)))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())

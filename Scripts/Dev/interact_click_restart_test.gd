@@ -169,7 +169,8 @@ func _check_battle_clicks(errors: PackedStringArray) -> void:
 
 	await _wait_seconds(0.20)
 	var click2_mid: float = click2.playback_position()
-	_click_control(attack_btn)
+	# Attack folded the ring away; the attack list's close button is the next battle button.
+	_click_control(battle.battle_ui._move_list.find_child("CloseButton", true, false) as Control)
 	await process_frame
 	await process_frame
 	if not click2.is_playing():
@@ -240,7 +241,10 @@ func _click_actor(game: Node, actor: BattleActor) -> void:
 func _click_control(control: Control) -> void:
 	if control == null:
 		return
-	_click_at(control.get_global_rect().get_center())
+	var local := Rect2(Vector2.ZERO, control.size)
+	if control is TextureButton:
+		local = Rect2((control as TextureButton).texture_normal.get_image().get_used_rect())
+	_click_at(control.get_global_transform_with_canvas() * local.get_center())
 
 
 func _click_at(viewport_position: Vector2) -> void:

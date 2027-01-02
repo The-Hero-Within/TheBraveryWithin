@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Headless status popup test — run:
+## Headless status icon test — run:
 ## Godot --path . --headless -s res://Scripts/Dev/status_popup_test.gd
 
 
@@ -10,11 +10,11 @@ func _init() -> void:
 
 func _run() -> void:
 	var errors: PackedStringArray = []
-	await _check_status_popups(errors)
+	await _check_status_icons(errors)
 	_finish(errors)
 
 
-func _check_status_popups(errors: PackedStringArray) -> void:
+func _check_status_icons(errors: PackedStringArray) -> void:
 	var game_scene: PackedScene = load("res://Scenes/game.tscn")
 	if game_scene == null:
 		errors.append("Failed to load game.tscn")
@@ -47,100 +47,68 @@ func _check_status_popups(errors: PackedStringArray) -> void:
 		errors.append("A unit with a status must keep BattleStatusDisplay")
 		game.queue_free()
 		return
-	if display.has_static_label() or display.get_node_or_null("StatusLabel") != null:
-		errors.append("The static status label on the character must be gone")
-	if not display.shown_text().contains("Bleeding") or not display.shown_text().contains("Dazed"):
-		errors.append("Active statuses must stay listed for inspect and rotation")
-	if display.active_popup_text() != "":
-		errors.append("A status word must wait for the pop interval before the first popup")
-
-	display.pop_now()
-	await process_frame
-	var first: String = display.active_popup_text()
-	if first != "Bleeding" and first != "Dazed":
-		errors.append("The first status popup must show one active status word")
-	_check_popup_draw_order(game, battle, enemy, display, "enemy", errors)
-
-	display.pop_now()
-	await process_frame
-	var second: String = display.active_popup_text()
-	if second == first or (second != "Bleeding" and second != "Dazed"):
-		errors.append("Several statuses must rotate one word per pop")
-
-	var fade_started: int = Time.get_ticks_msec()
-	while display.active_popup_text() != "" and float(Time.get_ticks_msec() - fade_started) / 1000.0 < 1.0:
-		await process_frame
-	var started: int = Time.get_ticks_msec()
-	var saw_interval_pop: bool = false
-	while float(Time.get_ticks_msec() - started) / 1000.0 < 2.4:
-		if display.active_popup_text() != "":
-			saw_interval_pop = true
-			break
-		await process_frame
-	if not saw_interval_pop:
-		errors.append("An active status must pop its word within 2.25 seconds")
+	var red: Rect2 = display.icon_rect(BattleStatusDisplay.Icon.STATUS)
+	if display.position.y <= enemy.health_bar.position.y:
+		errors.append("Status icons must sit under the unit's bars")
+	_expect_only(errors, display, BattleStatusDisplay.Icon.STATUS, "Bleeding (3 turns): Loses 3-7 Health each turn.\nDazed (3 turns): 15% less likely to hit.")
+	if display.hover_text(Vector2(0, -30)) != "":
+		errors.append("Nothing must show away from the icons")
+	for child in enemy.get_children():
+		if child is Label:
+			errors.append("Status words must not float over the unit")
 
 	enemy.clear_all_statuses()
-	await process_frame
-	if display.shown_text() != "" or display.active_popup_text() != "":
-		errors.append("Status popups must stop when the status ends")
+	if display.visible or display.hover_text(red.get_center()) != "":
+		errors.append("Icons must go when the status ends")
 
 	BattleStatusApply.apply(deputy, "feels_safe", 3)
-	deputy.refresh_status_display()
-	var deputy_display: BattleStatusDisplay = deputy.get_node_or_null("BattleStatusDisplay") as BattleStatusDisplay
-	if deputy_display == null or not deputy_display.shown_text().contains("Feels Safe"):
-		errors.append("Buffs such as Feels Safe must use the same status popups")
-	else:
-		deputy_display.pop_now()
-		await process_frame
-		if deputy_display.active_popup_text() != "Feels Safe":
-			errors.append("Feels Safe must pop out of the character")
-		_check_popup_draw_order(game, battle, deputy, deputy_display, "friendly", errors)
+	var deputy_display: BattleStatusDisplay = deputy.get_node("BattleStatusDisplay")
+	_expect_only(errors, deputy_display, BattleStatusDisplay.Icon.IMMUNITY, "Feels Safe (3 turns): Can't become Afraid.")
+	deputy.clear_all_statuses()
+	deputy.apply_speed_bonus(7, 3)
+	_expect_only(errors, deputy_display, BattleStatusDisplay.Icon.BUFF, "Sugar Rush (3 turns): Speed is 7 higher.")
+	for turn in 4:
+		deputy.tick_speed_bonus()
+		BattleStatusTick.start_of_turn(deputy)
+	if deputy_display.visible:
+		errors.append("The buff icon must go when the speed boost ends")
+
+	BattleBravery.lose(deputy, 100)
+	_expect_only(errors, deputy_display, BattleStatusDisplay.Icon.INABILITY, "Too Afraid: Can't use attacks or skills at 0 Bravery.")
+	BattleBravery.gain(deputy, 1)
+	if deputy_display.visible:
+		errors.append("Too Afraid must end once the unit has Bravery")
+
+	var missy: BattleActor = game.get_node("Missy")
+	missy.refresh_status_display()
+	_expect_only(errors, missy.get_node("BattleStatusDisplay"), BattleStatusDisplay.Icon.PASSIVE, "Dazzle (Passive): " + BattleDazzle.DESCRIPTION)
+	BattleStatusApply.apply(missy, "bleeding", 2)
+	BattleBravery.lose(missy, 100)
+	BattleStatusApply.apply(missy, "feels_safe", 2)
+	missy.apply_speed_bonus(7, 3)
+	var right_edge: float = -INF
+	for icon in BattleStatusDisplay.Icon.values():
+		var rect: Rect2 = missy.get_node("BattleStatusDisplay").icon_rect(icon)
+		if not rect.has_area() or rect.position.x < right_edge:
+			errors.append("All five icons must sit side by side")
+		right_edge = rect.end.x
 
 	BattleStatusApply.apply(enemy, "bleeding", 2)
-	enemy.refresh_status_display()
 	enemy.current_hp = 0
 	enemy.refresh_health_bar()
-	await process_frame
-	display = enemy.get_node_or_null("BattleStatusDisplay") as BattleStatusDisplay
-	if display != null and (display.shown_text() != "" or display.active_popup_text() != ""):
-		errors.append("Status popups must stop when the unit dies")
+	if display.visible:
+		errors.append("Icons must go when the unit dies")
 
 	game.queue_free()
 
 
-func _check_popup_draw_order(game: Node, battle: BattleController, actor: BattleActor, display: BattleStatusDisplay, title: String, errors: PackedStringArray) -> void:
-	var popup: Label = display.active_popup()
-	var layer: CanvasLayer = game.get_node_or_null("BattleStatusPopupLayer") as CanvasLayer
-	var battle_ui: CanvasLayer = battle.battle_ui as CanvasLayer
-	if popup == null:
-		errors.append("The %s status word must pop out of the character" % title)
-		return
-	if layer == null or popup.get_parent() != layer:
-		errors.append("The %s status popup must sit on the shared status popup layer" % title)
-		return
-	if battle_ui == null or layer.layer <= battle_ui.layer:
-		errors.append("The %s status popup must draw in front of every character sprite and name" % title)
-	if popup.z_index < 20:
-		errors.append("The %s status popup must keep a front draw order through the pop" % title)
-	if popup.label_settings == null or popup.label_settings.font_color != Color(0.75, 0.9, 1.0, 1.0):
-		errors.append("The %s status popup must keep its status word color" % title)
-	var start: Vector2 = actor.get_global_transform_with_canvas().origin
-	if popup.position.distance_to(start) > 180.0:
-		errors.append("The %s status popup must start at the character" % title)
-	var start_y: float = popup.position.y
-	var rise_started: int = Time.get_ticks_msec()
-	while float(Time.get_ticks_msec() - rise_started) / 1000.0 < 0.2:
-		await process_frame
-		if display.active_popup() == null:
-			break
-	var risen: Label = display.active_popup()
-	if risen == null:
-		errors.append("The %s status popup must stay visible while it rises" % title)
-	elif risen.position.y >= start_y - 4.0:
-		errors.append("The %s status popup must rise clear of the character" % title)
-	elif risen.get_parent() != layer or layer.layer <= battle_ui.layer:
-		errors.append("The %s status popup must stay in front through the rise" % title)
+func _expect_only(errors: PackedStringArray, display: BattleStatusDisplay, wanted: BattleStatusDisplay.Icon, words: String) -> void:
+	for icon in BattleStatusDisplay.Icon.values():
+		if display.icon_rect(icon).has_area() != (icon == wanted):
+			errors.append("Only the %s icon must show for: %s" % [BattleStatusDisplay.Icon.keys()[wanted], words])
+	var shown: String = display.hover_text(display.icon_rect(wanted).get_center())
+	if shown != words:
+		errors.append("Expected \"%s\", got \"%s\"" % [words, shown])
 
 
 func _finish(errors: PackedStringArray) -> void:

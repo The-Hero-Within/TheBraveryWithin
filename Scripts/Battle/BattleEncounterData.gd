@@ -8,6 +8,15 @@ class_name BattleEncounterData
 # if BattleWaveData.gd has not finished saving/reloading yet.
 # BattleController can still call get_enemy_scenes() on each wave.
 @export var encounter_name: String = "Battle Encounter"
+## Off for fights that need ordinary enemies, such as the tutorial.
+@export var terrors_enabled: bool = true
+## Off keeps the party's Bravery from dropping, for fights that teach something else.
+@export var bravery_loss_enabled: bool = true
+## Off keeps status effects (Bleeding, Slow, Afraid and the like) from being applied.
+@export var status_effects_enabled: bool = true
+
+## Off keeps the dodge prompt from appearing, for fights before dodging is taught.
+@export var dodging_enabled: bool = true
 
 @export var wave_1: Resource
 @export var wave_2: Resource

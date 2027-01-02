@@ -221,6 +221,9 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 	sheriff.clear_all_statuses()
 	var deputy_bp_before: int = deputy.current_bp
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
+	# Read as the move lands, before another turn can change it.
+	var bravery_after: Array[int] = []
+	battle.move_finished.connect(func(_attacker, _target, _move, _result) -> void: bravery_after.append(sheriff.current_bp), CONNECT_ONE_SHOT)
 	battle.use_move(deputy, sheriff, encourage, false)
 	var started: int = Time.get_ticks_msec()
 	while shot_ring != null and not shot_ring.is_running() and float(Time.get_ticks_msec() - started) / 1000.0 < 1.5:
@@ -244,7 +247,7 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 	var finished: int = Time.get_ticks_msec()
 	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - finished) / 1000.0 < 6.0:
 		await process_frame
-	if not _encourage_bravery_ok(battle, sheriff):
+	if bravery_after != [58]:
 		errors.append("A perfect Encourage must grant 18 Bravery to the chosen ally only")
 	if deputy.current_bp > deputy_bp_before:
 		errors.append("Encourage must not change another ally's Bravery")
@@ -254,17 +257,6 @@ func _check_live_battle(errors: PackedStringArray) -> void:
 	if sheriff_display == null or not sheriff_display.shown_text().contains("Feels Safe"):
 		errors.append("Battle must show Feels Safe on the encouraged ally")
 	game.queue_free()
-
-
-func _encourage_bravery_ok(battle: BattleController, ally: BattleActor) -> bool:
-	if ally == null:
-		return false
-	if ally.current_bp == 58:
-		return true
-	# Encourage grants 18 from 40. If the ally's next turn already started, Bravery drains.
-	if battle != null and battle.current_actor == ally:
-		return ally.current_bp >= 50 and ally.current_bp <= 56
-	return false
 
 
 func _wait_for_player_turn(battle: BattleController) -> bool:

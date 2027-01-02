@@ -8,3 +8,4 @@ id = "slow"
 display_name = "Slow"
 kind = "debuff"
 default_turns = 2
+description = "Speed is 20% lower."

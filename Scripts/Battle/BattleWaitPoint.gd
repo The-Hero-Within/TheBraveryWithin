@@ -2,8 +2,8 @@ extends Node
 class_name BattleWaitPoint
 
 ## A hold on the battle that something outside it (a tutorial, a cutscene) can set and release.
-## BattleController stops here only between steps: before a turn's menu or enemy action, after a
-## dodge, and after a move's effects. A hold set during a dodge window or a minigame takes effect
+## BattleController stops here only between steps: before a turn's menu or enemy action, before an
+## attack's minigame, after a dodge, and after a move's effects. A hold set during a dodge window or a minigame takes effect
 ## at the next of those points, so no timer is ever stalled.
 
 signal released

@@ -23,14 +23,14 @@ func _check_live_names(errors: PackedStringArray) -> void:
 	var coyote: BattleUnitData = load("res://Resources/BattleUnits/Coyote.tres") as BattleUnitData
 	if sheriff == null or sheriff.idle_animation != "SheriffIdle" or sheriff.walk_animation != "SheriffWalkRight":
 		errors.append("Sheriff idle and walk names must come from Sheriff.tres")
-	if deputy == null or deputy.idle_animation != "DeputyIdle" or deputy.damage_animation != "DeputyDamage":
-		errors.append("Deputy idle and damage names must come from Deputy.tres")
-	if deputy != null and (deputy.death_animation != "" or deputy.scared_animation != "" or deputy.walk_animation != ""):
-		errors.append("Deputy must keep walk, death, and scared empty until those sheets exist")
+	if deputy == null or deputy.idle_animation != "DeputyIdle" or deputy.damage_animation != "DeputyDamage" or deputy.walk_animation != "DeputyWalk":
+		errors.append("Deputy idle, walk, and damage names must come from Deputy.tres")
+	if deputy != null and (deputy.death_animation != "DeputyDeath" or deputy.scared_animation != "DeputyScared"):
+		errors.append("Deputy death and scared names must come from Deputy.tres")
 	if coyote == null or coyote.idle_animation != "CoyoteIdle":
 		errors.append("Coyote idle name must come from Coyote.tres")
-	if sheriff != null and (sheriff.damage_animation != "" or sheriff.death_animation != "" or sheriff.scared_animation != ""):
-		errors.append("Sheriff must not gain damage, death, or scared names before those sheets exist")
+	if sheriff != null and (sheriff.damage_animation != "SheriffDamage" or sheriff.death_animation != "SheriffDefeat" or sheriff.scared_animation != "SheriffScared"):
+		errors.append("Sheriff damage, death, and scared names must come from Sheriff.tres")
 
 
 func _check_missing_animations_keep_today(errors: PackedStringArray) -> void:
@@ -56,24 +56,31 @@ func _check_missing_animations_keep_today(errors: PackedStringArray) -> void:
 		errors.append("Sheriff idle must stay SheriffIdle")
 	if sheriff.get_walk_animation_name() != StringName("SheriffWalkRight"):
 		errors.append("Sheriff walk must stay SheriffWalkRight from character data")
-	if deputy.get_walk_animation_name() != StringName("SheriffWalk"):
-		errors.append("Deputy walk must keep the SheriffWalk fallback")
+	if deputy.get_walk_animation_name() != StringName("DeputyWalk"):
+		errors.append("Deputy walk must be DeputyWalk from character data")
 	var sheriff_sprite: AnimatedSprite2D = sheriff.get_sprite()
 	if sheriff_sprite == null or sheriff_sprite.animation != StringName("SheriffIdle"):
 		errors.append("Sheriff must still open battle on SheriffIdle")
+	# Missy has no damage or death sheets yet, so she shows what missing art does.
+	var missy: BattleActor = game.get_node_or_null("Missy") as BattleActor
+	if missy == null:
+		errors.append("Live animation check must find Missy")
+		game.queue_free()
+		return
+	var missy_sprite: AnimatedSprite2D = missy.get_sprite()
 	var started: int = Time.get_ticks_msec()
-	sheriff.play_damage()
+	missy.play_damage()
 	if Time.get_ticks_msec() - started > 50:
 		errors.append("Missing damage art must not add a wait")
-	if sheriff_sprite != null and sheriff_sprite.animation != StringName("SheriffIdle"):
-		errors.append("Missing damage art must leave Sheriff on idle")
+	if missy_sprite != null and missy_sprite.animation != StringName("SheriffIdle"):
+		errors.append("Missing damage art must leave the unit on idle")
 	var death_started: int = Time.get_ticks_msec()
-	var played_death: bool = await sheriff.play_death()
+	var played_death: bool = await missy.play_death()
 	if played_death:
 		errors.append("Missing death art must not play a death pose")
 	if Time.get_ticks_msec() - death_started > 50:
 		errors.append("Missing death art must return immediately")
-	if not sheriff.visible:
+	if not missy.visible:
 		errors.append("Death playback must leave hiding to a separate step")
 	game.queue_free()
 	await process_frame

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://cmainmenustubarcade"]
+[gd_scene load_steps=15 format=3 uid="uid://cmainmenustubarcade"]
 
 [ext_resource type="Script" path="res://Scripts/MainMenu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://Scripts/UI/GameVersionMarker.gd" id="13_version"]
@@ -6,7 +6,8 @@
 [ext_resource type="Script" path="res://Scripts/Audio/Click2Sound.gd" id="11_click2"]
 [ext_resource type="PackedScene" path="res://Scenes/SettingsMenu.tscn" id="12_settings_menu"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Title.png" id="2_title"]
-[ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Play_greyed.png" id="3_play"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/play_button.png" id="3_play"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Dusty/play_button_pressed.png" id="3_play_p"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Arcade.png" id="4_arcade"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_Buttons_Arcade_Pressed.png" id="5_arcade_p"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Source/UI_YT.png" id="6_yt"]
@@ -81,6 +82,7 @@ custom_minimum_size = Vector2(264, 92)
 layout_mode = 2
 size_flags_horizontal = 4
 texture_normal = ExtResource("3_play")
+texture_pressed = ExtResource("3_play_p")
 ignore_texture_size = true
 stretch_mode = 5
 

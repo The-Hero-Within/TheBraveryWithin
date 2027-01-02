@@ -1,6 +1,9 @@
 extends Node2D
 class_name BattleController
 
+## How long a turn shows "too afraid" before it passes.
+const FROZEN_TURN_SECONDS := 1.2
+
 signal battle_won
 signal battle_lost
 signal wave_won(wave_number: int, total_waves: int)
@@ -10,8 +13,9 @@ signal turn_started(actor: BattleActor, is_player: bool)
 ## `result` keys: landed_hit, any_crit, is_combo, and minigame ("none", "missed", "hit" or "perfect").
 signal move_finished(attacker: BattleActor, target: BattleActor, move: BattleMoveData, result: Dictionary)
 signal dodge_finished(target: BattleActor, dodged: bool)
+signal minigame_starting(attacker: BattleActor, move: BattleMoveData)
 
-@onready var turn_ring: Node2D = $TurnRing
+@onready var turn_ring: TurnIndicator = $TurnRing
 @onready var camera: Camera2D = $Camera2D
 @onready var battle_ui: BattleUI = $BattleUI
 @onready var camera_rig: BattleCameraRig = $BattleCameraRig
@@ -50,6 +54,8 @@ var turn_index: int = 0
 var _turn_serial: int = 0
 var _turn_random_ranks: Dictionary = {}
 var current_actor: BattleActor = null
+## While set and still standing, every enemy attacks this teammate. Lessons use it.
+var enemy_target_override: BattleActor = null
 var menu_mode: String = "main"
 var _hold_camera_on_arrived_wave: bool = false
 var pending_attacker: BattleActor = null
@@ -58,6 +64,9 @@ var selected_item: BattleItemData = null
 var item_turn_use: BattleItemTurnUse
 var target_candidates: Array[BattleActor] = []
 var last_fallen_player: BattleActor = null
+
+## The tutorial fight turns combos off.
+var combos_enabled: bool = true
 
 # Combo state — reset each turn
 var _combo_active: bool = false
@@ -129,6 +138,7 @@ func _ready() -> void:
 	battle_ui.flee_pressed.connect(_on_flee_pressed)
 	battle_ui.move_chosen.connect(_on_move_chosen)
 	battle_ui.item_chosen.connect(_on_item_chosen)
+	battle_ui.menu_closed.connect(_close_menu)
 	battle_ui.set_battle_hud_visible(false)
 	var dialogue_text: Label = get_node_or_null("DialogueBox/Panel/DialogueText") as Label
 	if dialogue_text != null:
@@ -180,13 +190,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("ui_cancel"):
-		if menu_mode == "moves" or menu_mode == "items" or menu_mode == "targeting":
-			menu_mode = "main"
-			selected_item = null
-			selected_move = null
-			_set_targeting_fade(false)
-			battle_ui.show_main_menu()
-			_ease_camera_toward_actor(current_actor)
+		_close_menu()
 
 	if event is InputEventMouseButton:
 		var mouse_event := event as InputEventMouseButton
@@ -214,6 +218,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_battle(wave_count_override: int = -1, encounter_override: Resource = null) -> void:
 	if encounter_override != null:
 		encounter_data = encounter_override
+	var encounter: BattleEncounterData = encounter_data as BattleEncounterData
+	BattleBravery.loss_enabled = encounter == null or encounter.bravery_loss_enabled
+	BattleStatusCatalog.effects_enabled = encounter == null or encounter.status_effects_enabled
+	_defense_minigame.enabled = encounter == null or encounter.dodging_enabled
 
 	if party_gold != null:
 		party_gold.reset()
@@ -307,7 +315,9 @@ func handle_wave_won() -> void:
 	wave_won.emit(wave_manager.current_wave_number, wave_manager.intended_wave_count)
 	if not _is_endless_encounter() and wave_manager.current_wave_number >= wave_manager.intended_wave_count:
 		battle_won.emit()
-		get_tree().change_scene_to_file(next_scene_path)
+		# Empty when something else, such as a cutscene, takes over after the win.
+		if next_scene_path != "":
+			get_tree().change_scene_to_file(next_scene_path)
 		return
 	wave_manager.waiting_for_wave_start = true
 	waiting_for_next_wave.emit(wave_manager.current_wave_number + 1, wave_manager.intended_wave_count)
@@ -487,7 +497,7 @@ func begin_turn() -> void:
 		return
 	BattleBraveryTurn.start_of_turn(actor, battle_ui)
 
-	turn_ring.global_position = actor.global_position
+	turn_ring.mark(actor)
 	turn_ring.visible = true
 
 	battle_ui.set_battle_hud_visible(true)
@@ -507,6 +517,9 @@ func begin_turn() -> void:
 			return
 
 	if player_actors.has(actor):
+		if BattleZeroBravery.is_blocked(actor) and party_inventory.is_empty():
+			await _skip_frozen_turn(actor)
+			return
 		menu_mode = "main"
 		pending_attacker = actor
 		battle_ui.show_main_menu()
@@ -514,6 +527,15 @@ func begin_turn() -> void:
 	else:
 		battle_ui.hide_ui()
 		call_deferred("run_enemy_turn", actor)
+
+
+## At 0 Bravery with no items there is nothing to choose, so the turn passes.
+func _skip_frozen_turn(actor: BattleActor) -> void:
+	menu_mode = "busy"
+	battle_ui.show_message(actor.get_display_name() + ": " + BattleZeroBravery.refuse_line())
+	await get_tree().create_timer(FROZEN_TURN_SECONDS, false).timeout
+	if battle_active:
+		next_turn()
 
 
 ## Stops here while the wait point is held. Returns false if the battle moved on meanwhile.
@@ -545,6 +567,8 @@ func run_enemy_turn(actor: BattleActor) -> void:
 		return
 
 	var target: BattleActor = _get_random_living_player()
+	if is_instance_valid(enemy_target_override) and not enemy_target_override.is_defeated():
+		target = enemy_target_override
 	if target == null:
 		_end_battle_state()
 		battle_lost.emit()
@@ -616,10 +640,15 @@ func use_move(
 	var combat_sounds: BattleCombatSounds = get_node_or_null("BattleCombatSounds") as BattleCombatSounds
 	var player_attack_minigame: bool = attacker.is_in_group("battle_players") and _attack_minigame != null and _attack_minigame.has_minigame(move)
 	if not player_attack_minigame and combat_sounds != null:
-		combat_sounds.on_attack(attacker)
+		combat_sounds.on_attack(attacker, move)
 
 	if not is_combo:
 		await BattleMinigameTiming.wait_declare_pause(get_tree())
+
+	if player_attack_minigame:
+		minigame_starting.emit(attacker, move)
+		if not await _pass_wait_point():
+			return
 
 	var combo_base_bonus: float = 0.0
 	if is_combo and _combo_chain != null:
@@ -647,7 +676,7 @@ func use_move(
 		await _finish_move(attacker, target, move, applied)
 		return
 	if player_attack_minigame:
-		var performance: Dictionary = await _attack_minigame.run_for_move(move, target)
+		var performance: Dictionary = await _attack_minigame.run_for_move(move, target, attacker)
 		if performance.get("timed_out", false) and not move.is_buff():
 			battle_ui.show_damage(target, {"missed": true})
 			BattleBraveryCombat.friendly_timeout_miss(attacker, battle_ui)
@@ -675,14 +704,14 @@ func use_move(
 		minigame_success = minigame_grade != "bad"
 		perfect_minigame = minigame_grade == "perfect"
 		if combat_sounds != null:
-			combat_sounds.on_attack(attacker)
+			combat_sounds.on_attack(attacker, move)
 
 	hit_modifiers["base_damage_bonus"] = float(hit_modifiers.get("base_damage_bonus", 0.0)) + combo_base_bonus
 
 	await attacker.play_move_animation(move)
 
 	if move.is_buff():
-		applied = await _apply_buff_move(attacker, target, move, minigame_grade)
+		applied = _apply_buff_move(attacker, target, move, minigame_grade)
 	else:
 		applied = await _combat_apply.apply_move(
 			attacker,
@@ -738,18 +767,6 @@ func _apply_buff_move(attacker: BattleActor, target: BattleActor, move: BattleMo
 			battle_ui.show_status_word(target, "+%d Bravery" % int(applied.get("bravery_gained", 0)))
 		if int(applied.get("healed", 0)) != 0:
 			battle_ui.show_status_word(target, "+%d HP" % int(applied.get("healed", 0)))
-		var cleansed: PackedStringArray = applied.get("cleansed", PackedStringArray())
-		if not cleansed.is_empty():
-			var cleanse_words: PackedStringArray = []
-			for status_id in cleansed:
-				cleanse_words.append(BattleStatusCatalog.display_name(str(status_id)))
-			await BattleCombatPopupQueue.show_status_words(battle_ui, target, cleanse_words)
-		if bool(applied.get("status_applied", false)):
-			await BattleCombatPopupQueue.show_status_words(
-				battle_ui,
-				target,
-				PackedStringArray([BattleStatusCatalog.display_name(str(applied.get("status_id", "")))])
-			)
 	return {
 		"landed_hit": bool(applied.get("landed", false)),
 		"any_crit": false,
@@ -757,8 +774,17 @@ func _apply_buff_move(attacker: BattleActor, target: BattleActor, move: BattleMo
 
 
 func _finish_move(attacker: BattleActor, target: BattleActor, move: BattleMoveData, applied: Dictionary) -> void:
+	# A move that spreads its hits can fell more than its chosen target.
+	var fallen: Array[BattleActor] = []
 	if target.is_defeated():
-		await _resolve_defeated_actor(target)
+		fallen.append(target)
+	for enemy in enemy_actors:
+		if enemy.is_defeated() and not fallen.has(enemy):
+			fallen.append(enemy)
+	if not fallen.is_empty():
+		for actor in fallen:
+			await _remove_defeated_actor(actor)
+		_continue_after_defeat()
 		return
 
 	if battle_active:
@@ -771,6 +797,12 @@ func _finish_move(attacker: BattleActor, target: BattleActor, move: BattleMoveDa
 func _resolve_defeated_actor(target: BattleActor) -> void:
 	if target == null:
 		return
+	await _remove_defeated_actor(target)
+	_continue_after_defeat()
+
+
+## Rewards, the death animation, then off the field. Does not move the battle on.
+func _remove_defeated_actor(target: BattleActor) -> void:
 	if enemy_actors.has(target):
 		if target.unit_data != null and target.unit_data.is_terror:
 			BattleFearApply.clear_terror(player_actors, target, battle_ui)
@@ -799,14 +831,10 @@ func _resolve_defeated_actor(target: BattleActor) -> void:
 	player_actors.erase(target)
 	enemy_actors.erase(target)
 	turn_times.erase(target)
-	_hide_defeated_actor(target)
-
-
-func _hide_defeated_actor(target: BattleActor) -> void:
-	if target == null:
-		return
 	target.visible = false
 
+
+func _continue_after_defeat() -> void:
 	if enemy_actors.is_empty():
 		handle_wave_won()
 		return
@@ -830,7 +858,7 @@ func _record_combo_attack(minigame_success: bool, applied: Dictionary, perfect: 
 
 
 func _try_chain_next_combo(attacker: BattleActor, target: BattleActor, current_move: BattleMoveData) -> void:
-	if attacker == null or attacker.unit_data == null or _combo_chain == null:
+	if not combos_enabled or attacker == null or attacker.unit_data == null or _combo_chain == null:
 		next_turn()
 		return
 	if target == null or not is_instance_valid(target) or target.is_defeated():
@@ -865,6 +893,7 @@ func _on_item_pressed() -> void:
 	if current_actor == null:
 		return
 	menu_mode = "items"
+	selected_item = null
 	_set_targeting_fade(false)
 	battle_ui.show_item_list(party_inventory)
 
@@ -874,6 +903,17 @@ func _on_flee_pressed() -> void:
 	if not battle_ui.is_flee_enabled():
 		return
 	handle_wave_won()
+
+
+## Backs out of the attack list, the inventory or target selection to Attack and Items.
+func _close_menu() -> void:
+	if menu_mode == "moves" or menu_mode == "items" or menu_mode == "targeting":
+		menu_mode = "main"
+		selected_item = null
+		selected_move = null
+		_set_targeting_fade(false)
+		battle_ui.show_main_menu()
+		_ease_camera_toward_actor(current_actor)
 
 
 func _on_move_chosen(move: BattleMoveData) -> void:
@@ -906,9 +946,12 @@ func _on_item_chosen(item: BattleItemData) -> void:
 	pending_attacker = current_actor
 	menu_mode = "targeting"
 	target_candidates.clear()
-	for actor in player_actors:
-		if actor != null and not actor.is_defeated():
-			target_candidates.append(actor)
+	if item.self_only:
+		target_candidates.append(current_actor)
+	else:
+		for actor in player_actors:
+			if actor != null and not actor.is_defeated():
+				target_candidates.append(actor)
 	battle_ui.enter_targeting_mode()
 	_set_targeting_fade(true)
 

@@ -8,3 +8,4 @@ id = "terrified"
 display_name = "Terrified"
 kind = "debuff"
 default_turns = 99
+description = "Loses 2-3 extra Bravery each turn, and every loss is 1-3 bigger."

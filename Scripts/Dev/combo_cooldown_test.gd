@@ -46,7 +46,7 @@ func _check_live_combo_cooldown(errors: PackedStringArray) -> void:
 	var shot_ring: BattleShotRingMinigame = game.get_node_or_null("BattleShotRingMinigame") as BattleShotRingMinigame
 	var fan_rings: BattleFanShotRings = game.get_node_or_null("BattleFanShotRings") as BattleFanShotRings
 	var quick_draw: BattleMoveData = load("res://Resources/BattleMoves/Quickdraw.tres") as BattleMoveData
-	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/FromTheHip.tres") as BattleMoveData
+	var from_hip: BattleMoveData = load("res://Resources/BattleMoves/SpinShot.tres") as BattleMoveData
 	if sheriff == null or enemy == null or shot_ring == null or fan_rings == null or quick_draw == null or from_hip == null:
 		errors.append("Combo cooldown test must find Sheriff, an enemy, and Sheriff's shots")
 		game.queue_free()
@@ -64,11 +64,11 @@ func _check_live_combo_cooldown(errors: PackedStringArray) -> void:
 		game.queue_free()
 		return
 	if not await _finish_combo_from_hip(battle, shot_ring, fan_rings, enemy):
-		errors.append("A landed Quick Draw must combo into From The Hip")
+		errors.append("A landed Quick Draw must combo into Spin Shot")
 		game.queue_free()
 		return
 	if sheriff.is_move_on_cooldown(from_hip):
-		errors.append("From The Hip used through a combo activation must not start its cooldown")
+		errors.append("Spin Shot used through a combo activation must not start its cooldown")
 	if sheriff.is_move_on_cooldown(quick_draw):
 		errors.append("Quick Draw must stay off cooldown")
 
@@ -78,15 +78,15 @@ func _check_live_combo_cooldown(errors: PackedStringArray) -> void:
 		return
 	battle.use_move(sheriff, enemy, from_hip, false)
 	if not await _complete_single_ring(shot_ring):
-		errors.append("A manual From The Hip must open its own shot ring")
+		errors.append("A manual Spin Shot must open its own shot ring")
 		game.queue_free()
 		return
 	if not await _wait_until_idle(battle):
-		errors.append("A manual From The Hip must finish")
+		errors.append("A manual Spin Shot must finish")
 		game.queue_free()
 		return
 	if not sheriff.is_move_on_cooldown(from_hip):
-		errors.append("From The Hip used on its own must start its cooldown")
+		errors.append("Spin Shot used on its own must start its cooldown")
 	game.queue_free()
 
 
@@ -123,7 +123,8 @@ func _complete_single_ring(shot_ring: BattleShotRingMinigame) -> bool:
 
 func _wait_until_idle(battle: BattleController) -> bool:
 	var started: int = Time.get_ticks_msec()
-	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - started) / 1000.0 < 6.0:
+	# Three snakes can all act before the next party member.
+	while battle.menu_mode == "busy" and float(Time.get_ticks_msec() - started) / 1000.0 < 20.0:
 		await process_frame
 	return battle.menu_mode != "busy"
 

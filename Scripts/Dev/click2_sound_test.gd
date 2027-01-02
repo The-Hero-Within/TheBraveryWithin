@@ -134,6 +134,9 @@ func _check_battle_and_settings(errors: PackedStringArray) -> void:
 		await process_frame
 		if not click2.is_playing():
 			errors.append("Clicking Items must play Click2")
+		# The inventory pauses the game; close it and let the ring fold back out.
+		battle._close_menu()
+		await _wait_seconds(0.4)
 
 	var attack_btn: BaseButton = battle.battle_ui.get_node_or_null("%AttackButton") as BaseButton
 	if attack_btn == null:
@@ -152,7 +155,8 @@ func _check_battle_and_settings(errors: PackedStringArray) -> void:
 	if mid_position < 0.10:
 		errors.append("Click2 playback must advance after a battle click")
 
-	_click_control(attack_btn)
+	# Attack folded the ring away; the attack list's close button is the next battle button.
+	_click_control(battle.battle_ui._move_list.find_child("CloseButton", true, false) as Control)
 	await process_frame
 	await process_frame
 	if not click2.is_playing():
@@ -216,7 +220,10 @@ func _wait_for_player_turn(battle: BattleController) -> bool:
 func _click_control(control: Control) -> void:
 	if control == null:
 		return
-	_click_at(control.get_global_rect().get_center())
+	var local := Rect2(Vector2.ZERO, control.size)
+	if control is TextureButton:
+		local = Rect2((control as TextureButton).texture_normal.get_image().get_used_rect())
+	_click_at(control.get_global_transform_with_canvas() * local.get_center())
 
 
 func _click_at(viewport_position: Vector2) -> void:
