@@ -12,18 +12,20 @@ func _init() -> void:
 
 func _run() -> void:
 	var errors: PackedStringArray = []
-	if VERSION.display_text() != "Pre-Alpha V 1.14.2":
-		errors.append("This build must display Pre-Alpha V 1.14.2")
-	if VERSION.format_blocks(1, 14, 2) != "1.14.2":
-		errors.append("A last-block bump must display 1.14.2")
-	if VERSION.format_blocks(1, 23, 0) != "1.23.0":
-		errors.append("A middle-block bump must display 1.23.0")
-	if VERSION.format_block(0) != "0" or VERSION.format_block(1) != "1" or VERSION.format_block(13) != "13":
-		errors.append("A version block must drop a leading zero unless the block is 00")
-	if VERSION.format_blocks(1, 13, 100) != "1.14.0":
+	if VERSION.display_text() != "Pre-Alpha V 1.5":
+		errors.append("This build must display Pre-Alpha V 1.5")
+	if VERSION.format_blocks(1, 5, 0) != "1.5":
+		errors.append("A last block of 0 must be left out")
+	if VERSION.format_blocks(1, 5, 1) != "1.5.1" or VERSION.format_blocks(1, 5, 12) != "1.5.12":
+		errors.append("A bug patch must show as the last block")
+	if VERSION.format_blocks(2, 0, 0) != "2.0" or VERSION.format_blocks(2, 0, 3) != "2.0.3":
+		errors.append("A middle block of 0 must still be shown")
+	if VERSION.format_blocks(1, 1, 100) != "1.2":
 		errors.append("A last block past 99 must roll to 0 and carry 1 to the middle block")
-	if VERSION.format_blocks(1, 100, 0) != "2.0.0":
-		errors.append("A middle block past 99 must roll to 0 and carry 1 to the first block")
+	if VERSION.format_blocks(1, 10, 0) != "2.0":
+		errors.append("A middle block past 9 must roll to 0 and carry 1 to the first block")
+	if VERSION.format_blocks(1, 9, 100) != "2.0":
+		errors.append("A carry out of the last block must keep carrying into the first block")
 
 	if root.get_node_or_null("GameVersionMarker") != null:
 		errors.append("The version marker must not load as a gameplay autoload")
@@ -53,7 +55,7 @@ func _run() -> void:
 		if _find_version_marker(game) != null or _find_version_marker(root) != null:
 			errors.append("The version marker must be absent during battle")
 		if _scene_has_version_text(game) or _scene_has_version_text(root):
-			errors.append("Battle must not show Pre-Alpha V 1.14.2")
+			errors.append("Battle must not show Pre-Alpha V 1.5")
 		game.queue_free()
 		await process_frame
 
@@ -71,8 +73,8 @@ func _check_menu_marker(menu: Node, errors: PackedStringArray) -> void:
 	if label == null:
 		errors.append("The version marker must keep its label on the main menu")
 		return
-	if label.text != "Pre-Alpha V 1.14.2":
-		errors.append("The main menu version marker must say Pre-Alpha V 1.14.2")
+	if label.text != "Pre-Alpha V 1.5":
+		errors.append("The main menu version marker must say Pre-Alpha V 1.5")
 	if not label.visible:
 		errors.append("The version marker must stay visible on the main menu")
 	if label.label_settings == null or label.label_settings.font == null:
@@ -119,7 +121,7 @@ func _find_version_marker(node: Node) -> Node:
 func _scene_has_version_text(node: Node) -> bool:
 	if node == null:
 		return false
-	if node is Label and (node as Label).text == "Pre-Alpha V 1.14.2":
+	if node is Label and (node as Label).text == "Pre-Alpha V 1.5":
 		return true
 	for child in node.get_children():
 		if _scene_has_version_text(child):
